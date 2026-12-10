@@ -438,9 +438,43 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
   .diffbar button{flex:1;padding:6px 6px;font-size:15px;min-width:0}
   .seghead h2{font-size:19px}
 }
+/* ===== 账号登录门 ===== */
+#authGate{position:fixed;inset:0;z-index:10000;background:#eaf4e6;display:flex;align-items:center;justify-content:center;padding:18px}
+#authGate.hide{display:none}
+.authCard{background:#fff;border-radius:22px;padding:30px 24px;width:100%;max-width:410px;box-shadow:0 10px 34px rgba(40,80,35,.14)}
+.authCard .alogo{width:62px;height:62px;border-radius:18px;background:#397c3e;color:#fff;font-size:34px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.authCard h1{font-size:23px;color:#2e6b34;text-align:center}
+.authCard .asub{text-align:center;color:var(--muted);font-size:16px;margin-top:4px}
+.authTabs{display:flex;gap:5px;background:#eef4ec;padding:5px;border-radius:13px;margin:20px 0 8px}
+.authTabs button{flex:1;border:0;background:transparent;border-radius:9px;padding:10px;font-family:inherit;font-size:17px;font-weight:600;color:var(--muted);cursor:pointer}
+.authTabs button.on{background:#fff;color:#2e6b34;box-shadow:0 1px 5px rgba(40,80,35,.12)}
+.authCard label{display:block;font-size:16px;color:var(--muted);margin:14px 0 5px}
+.authCard input{width:100%;font-size:17px;padding:11px 12px}
+.authCard .btn{width:100%;margin-top:20px;padding:13px;font-size:18px;background:#397c3e}
+.authErr{color:#c94a4a;font-size:15px;margin-top:12px;min-height:22px;line-height:1.5}
+.authFoot{text-align:center;font-size:15px;color:var(--muted);margin-top:14px}
+.authFoot a{color:#3d7bbf;cursor:pointer}
 </style>
 </head>
 <body>
+<div id="authGate">
+  <div class="authCard">
+    <div class="alogo">🌱</div>
+    <h1>家庭学习工作台</h1>
+    <div class="asub" id="authSub">登录后，家里和公司看到同一份数据</div>
+    <div class="authTabs">
+      <button class="on" data-at="in">登录</button>
+      <button data-at="up">注册</button>
+    </div>
+    <label>邮箱</label>
+    <input id="authEmail" type="email" inputmode="email" autocomplete="username" placeholder="例如 name@qq.com">
+    <label>密码</label>
+    <input id="authPass" type="password" autocomplete="current-password" placeholder="至少 6 位">
+    <button class="btn" id="authGo">登录</button>
+    <div class="authErr" id="authErr"></div>
+    <div class="authFoot" id="authFoot">还没账号？点上面「注册」，用邮箱建一个</div>
+  </div>
+</div>
 <div class="wrap">
   <div class="kidbar" id="kidbar"></div>
   <div class="nav" id="nav">
@@ -728,19 +762,19 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
         <input type="file" id="importFile" accept="application/json" style="display:none"></div>
       <div class="fieldrow"><label>提醒时间<input id="remindTime" type="time" style="width:110px"></label><button class="btn ghost" id="notifyBtn">开启提醒</button></div>
       <div class="note">同步码用于换设备：生成后复制这串码，到新设备导入即可恢复全部数据（含打卡、积分、宠物、错题、目标、奖励）。</div>
-      <div class="section-head" style="margin-top:20px"><h2>多设备自动同步 <span class="hint">填一次，以后不用管</span></h2></div>
-      <div class="sgrid">
-        <label>项目地址<input id="syUrl" value="https://wvcmkpyimagkeigcqrws.supabase.co" placeholder="https://xxxx.supabase.co"></label>
-        <label>可发布密钥<input id="syKey" value="sb_publishable_tR9X_ILBCNXpiSHfWUGH_Q_Mta4k6fO" placeholder="sb_publishable_...（旧项目也可填 eyJ... 的 anon key）"></label>
-        <label class="wide">家庭密钥（两台设备填同一串，自己编，越长越安全）<input id="syRoom" placeholder="例如 jia-3f9a2b7c-d41e-8888-aaaa-1234567890ab"></label>
+      <div class="section-head" style="margin-top:20px"><h2>账号与多设备同步 <span class="hint">登录同一个邮箱即可</span></h2></div>
+      <div class="card" style="border:1px solid #e2eade;border-radius:14px;padding:14px;margin-bottom:12px">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+          <div style="width:44px;height:44px;border-radius:50%;background:#397c3e;color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700" id="acAvatar">?</div>
+          <div style="flex:1;min-width:150px">
+            <div style="font-size:18px;font-weight:600" id="acEmail">未登录</div>
+            <div class="sub" id="acHint" style="font-size:15px">登录后，家里和公司看到同一份数据</div>
+          </div>
+          <button class="btn ghost" id="acOut" style="display:none">退出登录</button>
+        </div>
       </div>
-      <div class="fieldrow" style="margin-top:10px">
-        <button class="btn" id="sySaveBtn">保存并测试</button>
-        <button class="btn ghost" id="syOffBtn">关闭同步</button>
-        <a href="javascript:;" id="sySqlToggle" style="font-size:16px;color:#3d7bbf;align-self:center">建表 SQL</a>
-      </div>
-      <textarea id="sySql" rows="7" readonly style="display:none;width:100%;font-family:monospace;font-size:15px;margin-top:8px"></textarea>
-      <div class="note" id="syStatus">未开启。填好上面三项后，家里设备打卡会自动同步，你在公司打开同一页面就能看到最新。</div>
+      <div class="note" id="syStatus">登录状态检查中…</div>
+      <div class="note">每个邮箱账号一份独立数据：你登自己的，同事登他的，互相看不到。孩子的 iPad、学习机第一次让家长登录一次，之后一直记住。</div>
     </div>
   </div>
 </div>
@@ -771,8 +805,8 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
 </div></div>
 <div id="syncNag" style="display:none;position:relative;z-index:5;background:#fff8e6;border-bottom:1.5px solid #f0dfa8;
   padding:10px 14px;text-align:center;font-size:16px;color:#7a6420;line-height:1.6">
-  <span id="syncNagTxt">这台设备还没连上家里的学习台，看到的只是空白本机数据。</span>
-  <button class="btn mini" id="syncNagBtn" style="margin-left:8px">点这里连接</button>
+  <span id="syncNagTxt">还没登录，看到的只是这台设备上的旧数据。</span>
+  <button class="btn mini" id="syncNagBtn" style="margin-left:8px">登录 / 注册</button>
 </div>
 <div class="modal" id="pinModal"><div class="mbox" style="max-width:340px">
   <div class="section-head"><h2>家长验证</h2><button class="btn ghost mini" id="pinCancel">取消</button></div>
@@ -3134,20 +3168,79 @@ document.getElementById('gAddBtn').onclick=function(){
 function exportCode(){return btoa(unescape(encodeURIComponent(JSON.stringify(data))));}
 function importCode(code){try{var d=JSON.parse(decodeURIComponent(escape(atob(code.trim()))));
   if(!d.kids||!d.records)throw 0;data=d;cur=0;save();renderAll();toast('同步码导入成功');}catch(e){toast('同步码无效');}}
-/* ================= 多设备自动同步（Supabase 直连） ================= */
-var SYSCFG='home edu.sync';
-var SYNC_DEFAULT_URL='https://wvcmkpyimagkeigcqrws.supabase.co';
-var SYNC_DEFAULT_KEY='sb_publishable_tR9X_ILBCNXpiSHfWUGH_Q_Mta4k6fO';
+/* ================= 账号（Supabase Auth：邮箱 + 密码） ================= */
+var AUTHCFG='home edu.auth';
+var AUTH_URL='https://wvcmkpyimagkeigcqrws.supabase.co';
+var AUTH_KEY='sb_publishable_tR9X_ILBCNXpiSHfWUGH_Q_Mta4k6fO';
+var auth={token:'',refresh:'',uid:'',email:'',exp:0};
+function authLoad(){try{var s=localStorage.getItem(AUTHCFG);if(s){var o=JSON.parse(s)||{};auth={token:o.token||'',refresh:o.refresh||'',uid:o.uid||'',email:o.email||'',exp:o.exp||0};}}catch(e){}}
+function authSave(){try{localStorage.setItem(AUTHCFG,JSON.stringify(auth));}catch(e){}}
+function authClear(){auth={token:'',refresh:'',uid:'',email:'',exp:0};try{localStorage.removeItem(AUTHCFG);}catch(e){}}
+function authLogged(){return !!(auth.token&&auth.uid);}
+function authApi(path,body){
+  return fetch(AUTH_URL+'/auth/v1/'+path,{
+    method:'POST',
+    headers:{'apikey':AUTH_KEY,'Content-Type':'application/json'},
+    body:body?JSON.stringify(body):undefined
+  }).then(function(r){
+    return r.text().then(function(t){
+      var j={};try{j=JSON.parse(t)||{};}catch(e){}
+      if(!r.ok){
+        var e2=new Error(j.msg||j.error_description||j.message||j.error||('HTTP '+r.status));
+        e2.status=r.status;
+        throw e2;
+      }
+      return j;
+    });
+  });
+}
+function authSetSession(j){
+  auth.token=j.access_token||'';
+  auth.refresh=j.refresh_token||'';
+  auth.exp=Date.now()+(j.expires_in||3600)*1000;
+  auth.uid=(j.user&&j.user.id)||'';
+  auth.email=(j.user&&j.user.email)||'';
+  authSave();
+}
+function authSignUp(email,pass){
+  return authApi('signup',{email:email,password:pass}).then(function(j){
+    if(j.session&&j.session.access_token){authSetSession(j.session);return {needConfirm:false};}
+    return {needConfirm:true};
+  });
+}
+function authSignIn(email,pass){
+  return authApi('token?grant_type=password',{email:email,password:pass}).then(function(j){
+    authSetSession(j);return j;
+  });
+}
+function authRefresh(){
+  if(!auth.refresh)return Promise.reject(new Error('登录已过期'));
+  return authApi('token?grant_type=refresh_token',{refresh_token:auth.refresh}).then(function(j){
+    authSetSession(j);return j;
+  }).catch(function(e){
+    // 只有服务端明确说凭证无效（4xx）才清；纯网络不通保留，等下次再试
+    if(e&&e.status>=400&&e.status<500){authClear();}
+    throw e;
+  });
+}
+function authEnsure(){
+  if(!auth.token)return Promise.reject(new Error('未登录'));
+  if(Date.now()<auth.exp-90000)return Promise.resolve();
+  return authRefresh();
+}
+function authSignOut(){
+  var t=auth.token;
+  authClear();
+  try{
+    if(t)fetch(AUTH_URL+'/auth/v1/logout',{method:'POST',
+      headers:{'apikey':AUTH_KEY,'Authorization':'Bearer '+t}}).catch(function(){});
+  }catch(e){}
+  location.href=location.pathname;
+}
+/* ================= 多设备自动同步（按账号隔离） ================= */
+var SYNC_DEFAULT_URL=AUTH_URL;
+var SYNC_DEFAULT_KEY=AUTH_KEY;
 var syncCfg={url:SYNC_DEFAULT_URL,key:SYNC_DEFAULT_KEY};
-try{var _sc=localStorage.getItem(SYSCFG);if(_sc){var _p=JSON.parse(_sc)||{};syncCfg={url:_p.url||SYNC_DEFAULT_URL,key:_p.key||SYNC_DEFAULT_KEY,room:_p.room||''};}}catch(e){}
-// 链接里带 ?r=家庭密钥 时，自动接入（新设备打开专属链接即可看到同一份数据）
-try{
-  var _qm=new URLSearchParams(location.search),_r=(_qm.get('r')||'').trim();
-  if(_r){
-    syncCfg.room=_r;
-    try{localStorage.setItem(SYSCFG,JSON.stringify(syncCfg));}catch(e){}
-  }
-}catch(e){}
 var syncTimer=null,syncBusy=false;
 var SYNC_SQL=[
 'create table if not exists public.board (',
@@ -3160,19 +3253,23 @@ var SYNC_SQL=[
 'create policy "family rw" on public.board for all to anon, authenticated using (true) with check (true);',
 'grant select, insert, update, delete on public.board to anon, authenticated;'
 ].join('\n');
-function syncReady(){return !!(syncCfg.url&&syncCfg.key&&syncCfg.room);}
+function syncReady(){return !!(authLogged()&&syncCfg.url&&syncCfg.key);}
 function syncBase(){return String(syncCfg.url||'').replace(/\/+$/,'');}
 function syncHdr(extra){
   var h={'apikey':syncCfg.key,'Content-Type':'application/json'};
-  // 新版 sb_publishable_ 不是 JWT，只放 apikey；旧版 eyJ... anon key 才用 Bearer
-  if(!/^sb_publishable_/.test(syncCfg.key))h['Authorization']='Bearer '+syncCfg.key;
+  // 用登录用户的 access_token 作为 Bearer，RLS 靠 auth.uid() 判断归属
+  if(auth.token)h['Authorization']='Bearer '+auth.token;
   if(extra)for(var k in extra)h[k]=extra[k];
   return h;
 }
+function syncUid(){return auth.uid;}
 function syncPull(){
   if(!syncReady())return Promise.resolve(null);
-  var u=syncBase()+'/rest/v1/board?id=eq.'+encodeURIComponent(syncCfg.room)+'&select=doc';
-  return fetch(u,{headers:syncHdr()}).then(function(r){
+  var u=syncBase()+'/rest/v1/board?id=eq.'+encodeURIComponent(syncUid())+'&select=doc';
+  return authEnsure().then(function(){
+    return fetch(u,{headers:syncHdr()});
+  }).then(function(r){
+    if(r.status===401){authClear();throw new Error('登录已过期，请重新登录');}
     if(!r.ok)return r.text().then(function(t){throw new Error(r.status+' '+(t||'').slice(0,100));});
     return r.json();
   }).then(function(rows){return (rows&&rows.length)?rows[0].doc:null;});
@@ -3264,12 +3361,15 @@ function syncPush(){
     }
     data._ts=Date.now();
     var u=syncBase()+'/rest/v1/board?on_conflict=id';
-    return fetch(u,{method:'POST',headers:syncHdr({'Prefer':'resolution=merge-duplicates'}),body:JSON.stringify([{id:syncCfg.room,doc:data}])})
-      .then(function(r){
-        syncBusy=false;
-        if(!r.ok)return r.text().then(function(t){throw new Error(r.status+' '+(t||'').slice(0,100));});
-        return true;
-      });
+    return authEnsure().then(function(){
+      return fetch(u,{method:'POST',headers:syncHdr({'Prefer':'resolution=merge-duplicates'}),body:JSON.stringify([{id:syncUid(),doc:data}])})
+        .then(function(r){
+          syncBusy=false;
+          if(r.status===401){authClear();throw new Error('登录已过期，请重新登录');}
+          if(!r.ok)return r.text().then(function(t){throw new Error(r.status+' '+(t||'').slice(0,100));});
+          return true;
+        });
+    });
   }).catch(function(e){syncBusy=false;throw e;});
 }
 function syncStatus(msg,bad){var el=document.getElementById('syStatus');if(!el)return;el.textContent=msg;el.style.color=bad?'#c94a4a':'';}
@@ -3304,13 +3404,10 @@ function syncNag(show){
   n.style.display=show?'':'none';
 }
 function syncBoot(){
-  var eu=document.getElementById('syUrl');if(!eu)return;
-  eu.value=syncCfg.url||SYNC_DEFAULT_URL;
-  document.getElementById('syKey').value=syncCfg.key||SYNC_DEFAULT_KEY;
-  document.getElementById('syRoom').value=syncCfg.room||'';
   if(!syncReady()){
+    syncStatus('还没登录，登录后自动同步。');
     syncNag(true);
-    syncStatus('未开启。地址已预填，再贴 anon key、编一个家庭密钥，就能同步。');return;
+    return;
   }
   syncNag(false);
   syncStatus('正在拉取云端…');
@@ -3320,38 +3417,83 @@ function syncBoot(){
     var changed=applyMerged(mergeBoard(data,remote));
     syncStatus(changed?'已合并云端更新 '+hhmm():'已是最新 '+hhmm());
     syncWatch();
+    /* 合并结果回传一次，保证两台设备各改一半时也能收敛成同一份 */
+    if(changed)syncPush().catch(function(){});
     return null;
-  }).catch(function(e){syncStatus('同步失败：'+e.message+'（检查建表 SQL 是否执行、key 是否抄对）',true);});
+  }).catch(function(e){
+    if(!authLogged()||/登录已过期/.test(e.message)){
+      toast('登录已过期，请重新登录');
+      syncStatus('登录已过期，请重新登录。');
+      authGateShow();
+      return;
+    }
+    syncStatus('同步失败：'+e.message+'（检查 RLS 是否已按账号收紧）',true);
+  });
 }
-document.getElementById('syncNagBtn').onclick=function(){
-  document.querySelector('#nav button[data-v=custom]').click();
-  setTimeout(function(){var e=document.getElementById('syRoom');if(e){e.scrollIntoView({behavior:'smooth',block:'center'});e.focus();}},120);
-};
-document.getElementById('sySqlToggle').onclick=function(){
-  var t=document.getElementById('sySql');t.value=SYNC_SQL;
-  t.style.display=(t.style.display==='none'||!t.style.display)?'':'none';
-};
-document.getElementById('sySaveBtn').onclick=function(){
-  var u=document.getElementById('syUrl').value.trim();
-  var k=document.getElementById('syKey').value.trim();
-  var r=document.getElementById('syRoom').value.trim();
-  if(!u||!k||!r){toast('三项都要填');return;}
-  if(!/^https?:\/\//i.test(u)){toast('地址要以 https:// 开头');return;}
-  syncCfg={url:u,key:k,room:r};
-  try{localStorage.setItem(SYSCFG,JSON.stringify(syncCfg));}catch(e){}
-  syncStatus('正在测试连接…');
-  syncPull().then(function(remote){
-    if(remote===null)return syncPush().then(function(){return '连接成功，已把本机数据传上去';});
-    return '连接成功，云端已有数据';
-  }).then(function(m){syncNag(false);toast('同步已开启');syncBoot();})
-    .catch(function(e){syncStatus('连接失败：'+e.message+'（多半是建表 SQL 还没执行，或 key 抄错了）',true);});
-};
-document.getElementById('syOffBtn').onclick=function(){
-  syncCfg={url:SYNC_DEFAULT_URL,key:SYNC_DEFAULT_KEY};
-  try{localStorage.removeItem(SYSCFG);}catch(e){}
-  document.getElementById('syUrl').value=SYNC_DEFAULT_URL;document.getElementById('syKey').value=SYNC_DEFAULT_KEY;document.getElementById('syRoom').value='';
-  syncStatus('已关闭。数据只存在本机。');syncNag(true);toast('已关闭同步');
-};
+/* ---- 登录门控制 ---- */
+function authGateShow(){
+  var g=document.getElementById('authGate');if(g)g.classList.remove('hide');
+  var e=document.getElementById('authEmail');
+  if(e&&auth.email)e.value=auth.email;
+  setTimeout(function(){var p=document.getElementById('authPass');if(p)p.focus();},120);
+}
+function authGateHide(){
+  var g=document.getElementById('authGate');if(g)g.classList.add('hide');
+}
+var authMode='in';
+document.querySelectorAll('.authTabs button').forEach(function(b){
+  b.onclick=function(){
+    authMode=b.getAttribute('data-at');
+    document.querySelectorAll('.authTabs button').forEach(function(x){x.classList.toggle('on',x===b);});
+    document.getElementById('authGo').textContent=authMode==='in'?'登录':'注册';
+    document.getElementById('authFoot').textContent=authMode==='in'
+      ?'还没账号？点上面「注册」，用邮箱建一个'
+      :'注册后用同一个邮箱登录，家里公司都能看';
+    document.getElementById('authErr').textContent='';
+  };
+});
+function authSubmit(){
+  var em=(document.getElementById('authEmail').value||'').trim();
+  var pw=(document.getElementById('authPass').value||'');
+  var err=document.getElementById('authErr');
+  var go=document.getElementById('authGo');
+  err.style.color='#c94a4a';
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){err.textContent='邮箱格式不对，检查一下';return;}
+  if(pw.length<6){err.textContent='密码至少 6 位';return;}
+  go.disabled=true;go.textContent=authMode==='in'?'登录中…':'注册中…';
+  err.textContent='';
+  var fn=authMode==='in'?authSignIn:authSignUp;
+  fn(em,pw).then(function(res){
+    go.disabled=false;
+    go.textContent=authMode==='in'?'登录':'注册';
+    if(res&&res.needConfirm){
+      err.style.color='#2e6b34';
+      err.textContent='注册成功！去邮箱点一下确认链接，然后回来登录。';
+      return;
+    }
+    authGateHide();
+    renderAccount();
+    syncBoot();
+    toast(authMode==='in'?'登录成功':'账号已创建');
+  }).catch(function(e){
+    go.disabled=false;
+    go.textContent=authMode==='in'?'登录':'注册';
+    var m=String(e.message||'');
+    if(/Invalid login credentials/i.test(m))m='邮箱或密码不对';
+    else if(/already registered|User already exists/i.test(m))m='这个邮箱已经注册过了，直接登录';
+    else if(/Email not confirmed/i.test(m))m='邮箱还没确认，去收件箱点一下确认链接';
+    else if(/Password should be at least/i.test(m))m='密码至少 6 位';
+    err.textContent=m;
+  });
+}
+document.getElementById('authGo').onclick=authSubmit;
+var _snb=document.getElementById('syncNagBtn');
+if(_snb)_snb.onclick=function(){authGateShow();};
+['authEmail','authPass'].forEach(function(id){
+  document.getElementById(id).addEventListener('keydown',function(e){
+    if(e.key==='Enter'){e.preventDefault();authSubmit();}
+  });
+});
 function briefDateStr(){
   var d=new Date(),w=['日','一','二','三','四','五','六'];
   return (d.getMonth()+1)+'月'+d.getDate()+'日 周'+w[d.getDay()];
@@ -3453,9 +3595,41 @@ document.querySelectorAll('#diffBar button').forEach(function(b){
   b.onclick=function(){data.settings.trainLevel=parseInt(b.getAttribute('data-d'),10);save();renderDiffBar();toast('难度已设为 '+b.textContent);};
 });
 document.getElementById('tfStart').onclick=function(){openTrain(trainSel);};
+/* ---- 账号卡片渲染 ---- */
+function renderAccount(){
+  var em=document.getElementById('acEmail'),av=document.getElementById('acAvatar'),
+      hint=document.getElementById('acHint'),out=document.getElementById('acOut');
+  if(!em)return;
+  if(authLogged()){
+    em.textContent=auth.email||'已登录';
+    av.textContent=(auth.email||'?').slice(0,1).toUpperCase();
+    hint.textContent='已连上云端，改动会自动同步';
+    out.style.display='';
+  }else{
+    em.textContent='未登录';
+    av.textContent='?';
+    hint.textContent='登录后，家里和公司看到同一份数据';
+    out.style.display='none';
+  }
+}
+var acOutBtn=document.getElementById('acOut');
+if(acOutBtn)acOutBtn.onclick=function(){
+  if(!confirm('退出后，这台设备要重新登录才能看到数据。确定退出？'))return;
+  authSignOut();
+};
+/* ---- 启动 ---- */
 buildShell();
 renderAll();setView('home');
-syncBoot();
+authLoad();
+renderAccount();
+if(authLogged()){
+  authGateHide();
+  /* 直接把同步交给 syncBoot：只有真的 401 才弹登录门，网络抖动只提示 */
+  syncBoot();
+}else{
+  authGateShow();
+  syncStatus('还没登录，登录后自动同步。');
+}
 </script>
 </body>
 </html>
