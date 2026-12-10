@@ -172,6 +172,30 @@ td input,td select{width:100%;padding:6px 8px;font-size:16px}
 .trmask{background:#f7f9fc;border-radius:12px;padding:12px 14px;font-size:17px;line-height:1.9;color:var(--muted)}
 .trmask b{color:var(--ink);font-weight:600}
 .zirow{padding:12px 0;border-bottom:1px dashed var(--line)}
+.micbtn{position:relative}
+.micbtn.on{background:#ffe9e3!important;color:#c0392b!important;animation:micPulse 1.2s infinite}
+@keyframes micPulse{
+  0%{box-shadow:0 0 0 0 rgba(214,80,60,.45)}
+  70%{box-shadow:0 0 0 12px rgba(214,80,60,0)}
+  100%{box-shadow:0 0 0 0 rgba(214,80,60,0)}
+}
+.vchip{display:inline-block;margin:0 6px 8px 0;min-width:54px;padding:8px 14px;border-radius:12px;
+  border:1.5px solid #d9e5d2;background:#fff;font-size:24px;font-family:"Kaiti SC","KaiTi",serif;
+  color:var(--g);cursor:pointer;font-weight:700}
+.vchip:hover{border-color:#8ec97a;background:#f3faf1}
+/* 查字笔顺 */
+.zsbox{display:flex;gap:20px;align-items:center;justify-content:center;flex-wrap:wrap;
+  padding:8px 0 4px}
+.zsmain{text-align:center;min-width:120px}
+.zbig{font-size:64px;font-weight:700;color:var(--g);line-height:1.1;
+  font-family:"Kaiti SC","KaiTi","STKaiti",serif}
+.zpy2{font-size:20px;color:#5b7a55;margin-top:6px;letter-spacing:.02em}
+.zscanvas{width:220px;height:220px;background:#fff;border:1.5px solid #e6ecdf;
+  border-radius:16px;display:flex;align-items:center;justify-content:center;
+  background-image:linear-gradient(rgba(120,160,110,.10) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(120,160,110,.10) 1px,transparent 1px);
+  background-size:55px 55px;background-position:center}
+.zscanvas svg{display:block}
 .ziq{display:flex;align-items:baseline;justify-content:center;gap:12px;margin-bottom:9px}
 .zpy{font-size:17px;color:var(--muted);letter-spacing:.02em}
 .zw{font-size:25px;font-weight:700;letter-spacing:.16em}
@@ -310,7 +334,10 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
 .segico{font-size:30.5px;line-height:1}
 .seghead h2{color:var(--g);font-size:21px;font-weight:700;margin:0}
 .seghead .sub{color:var(--gt);font-size:15.5px;margin-top:1px}
-#trainGrid{gap:10px;grid-template-columns:repeat(5,1fr)}
+#trainGrid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#trainGrid .gcard{flex:0 0 calc(25% - 7.5px);min-width:0}
+#trainGrid .gsub{display:inline-block;margin-top:6px;font-size:13.5px;padding:1px 8px;border-radius:20px;
+  background:var(--acs,#f2f6ee);color:var(--ac,#6b8f3a);font-weight:600;letter-spacing:.02em}
 #trainGrid .gcard{border:1.5px solid #e8eee2;border-radius:16px;padding:15px 4px 13px;box-shadow:0 2px 8px rgba(40,80,35,.05)}
 #trainGrid .gcard:hover{border-color:#a9d29f;transform:translateY(-1px)}
 #trainGrid .gcard.on{border:2.5px solid #3f9c46;background:#f3faf1;padding:14.5px 3.5px 12.5px}
@@ -328,12 +355,45 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
 .tfpoem .t{font-size:24px;font-weight:700;color:var(--g)}
 .tfpoem .a{font-size:16px;color:var(--gt);margin:2px 0 12px}
 .tfpoem .l{font-size:20px;line-height:2;letter-spacing:.06em;color:#3d4c38}
+/* ---- 学科切换 ---- */
+.subjRow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.subjRow button{flex:1 1 0;min-width:78px;border:1.5px solid #e2eade;background:#fff;border-radius:14px;
+  padding:9px 8px;font-family:inherit;font-size:17.5px;font-weight:600;color:#5d6b58;cursor:pointer;
+  transition:.15s;display:flex;align-items:center;justify-content:center;gap:8px}
+.subjRow .siTile{width:27px;height:27px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+  font-size:15.5px;font-weight:700;color:#fff;background:var(--sc,#8aa);flex:none}
+.subjRow button.on{color:#fff;border-color:transparent;box-shadow:0 3px 10px rgba(40,80,35,.16);background:var(--sc)}
+.subjRow button.on .siTile{background:rgba(255,255,255,.26)}
+/* ---- 课本内容：单元列表 ---- */
+#bookUnits{display:grid;grid-template-columns:1fr 1fr;gap:9px;align-items:start}
+.unitrow{border:1px solid #e8eee2;border-radius:14px;margin:0;background:#fff;overflow:hidden}
+.unitrow .uhead{display:flex;align-items:center;gap:11px;padding:12px 13px;cursor:pointer;user-select:none}
+.unitrow .unum{width:27px;height:27px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:15.5px;background:var(--acs,#f2f6ee);color:var(--ac,#6b8f3a);flex:none}
+.unitrow .uname{flex:1;font-size:17.5px;font-weight:600;color:#2b3a2b;min-width:0;word-break:break-word}
+.unitrow .uarrow{color:#9fb09a;font-size:15px;flex:none;transition:transform .18s}
+.unitrow.open .uarrow{transform:rotate(90deg)}
+.unitrow .ubody{display:none;padding:0 13px 13px 51px}
+.unitrow.open .ubody{display:block}
+.unitrow .ubody li{font-size:16px;color:#4a5c4a;margin:6px 0;line-height:1.6;list-style:none;position:relative}
+.unitrow .ubody li:before{content:"·";position:absolute;left:-13px;color:#a9c79c;font-weight:700}
+.unitrow .ubody .uact{margin-top:10px}
+.unitrow.open{grid-column:1 / -1}
+.unitrow.done{border-color:#cbe6c1;background:#fbfdfa}
+.unitrow.done .uname{color:#7d927a;text-decoration:line-through;text-decoration-color:#b9d4b0}
+.unitrow.done .unum{background:#d8efcf;color:#3a8c42}
+.bookbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:12px}
+.bookbar .volbtn{border:1.5px solid #d9e5d2;background:#fff;border-radius:22px;padding:6px 15px;
+  font-family:inherit;font-size:16.5px;color:#6b7a66;cursor:pointer}
+.bookbar .volbtn.on{background:var(--g2);border-color:var(--g2);color:#fff;font-weight:700}
+.bookprog{height:8px;background:#eef4e8;border-radius:8px;overflow:hidden;flex:1;min-width:90px}
+.bookprog i{display:block;height:100%;background:linear-gradient(90deg,#8ec97a,#4aa653);border-radius:8px}
 /* ---- 平板：iPad 竖屏 / 学习机 ---- */
 @media(max-width:1024px){
   #sidebar{width:104px}
   .wrap{margin-left:104px}
   #sidebar #nav button{font-size:16px;padding:10px 2px 9px}
-  #trainGrid{grid-template-columns:repeat(4,1fr)}
+  #trainGrid .gcard{flex:0 0 calc(25% - 7.5px)}
   #content{padding:14px 16px 60px}
 }
 /* ---- 手机：侧栏改底部标签栏 ---- */
@@ -350,14 +410,28 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
   #content{padding:12px 12px calc(78px + env(safe-area-inset-bottom));min-height:calc(100vh - 112px)}
   /* 宽表格在手机上允许卡片内横向滑动，不撑破整页 */
   #content .card{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  #bookUnits{grid-template-columns:1fr}
+  .subjRow{gap:6px}
+  .subjRow button{padding:7px 3px;gap:5px;font-size:16px;min-width:0;border-radius:12px}
+  .subjRow .siTile{width:23px;height:23px;font-size:14px;border-radius:7px}
+  #zsq{flex:1 1 100%!important;width:100%!important}
+  #zsQueryRow{gap:8px!important}
+  #zsQueryRow .btn{flex:1 1 0;min-width:0;padding:8px 4px;font-size:16px}
+  .bookbar .bookprog{display:none}
+  .bookbar{gap:7px}
+  .bookbar .volbtn{padding:5px 12px;font-size:15.5px}
+  #bookProgTxt{min-width:0!important;font-size:15px}
   #topbar{height:auto;min-height:54px;flex-wrap:wrap;padding:8px 12px}
   #topbar .right{width:100%;order:3}
   #topbar .kidbar{max-width:none;width:100%}
   #topbar .kid .gd{display:none}
+  /* 弹层避开底部标签栏，避免内容被压住 */
+  .modal{padding:8px 10px calc(74px + env(safe-area-inset-bottom))}
+  .mbox{max-height:calc(100vh - 130px);padding:18px}
 }
 @media(max-width:620px){
   #topbar .ttl{font-size:19px}
-  #trainGrid{grid-template-columns:repeat(2,1fr)}
+  #trainGrid .gcard{flex:0 0 calc(50% - 5px)}
   .sharecard{flex-direction:column;align-items:stretch;text-align:center;gap:10px}
   .diffbar{padding:10px;gap:5px}
   .diffbar .lb{display:none}
@@ -371,7 +445,7 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
   <div class="kidbar" id="kidbar"></div>
   <div class="nav" id="nav">
     <button data-v="home" class="active">打卡</button>
-    <button data-v="practice">小练</button>
+    <button data-v="practice">课本</button>
     <button data-v="mistakes">错题</button>
     <button data-v="goals">目标</button>
     <button data-v="shop">商店</button>
@@ -449,24 +523,40 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
   </div>
 
   <div id="v-practice" style="display:none">
-    <div class="hero green">
-      <div style="flex:1"><div class="ht">错题小练</div>
-        <div class="hs">录入学校作业错题，考前捞出来集中复习</div>
-        <div class="ptxt">答对拉长间隔，答错明天再来</div></div>
+    <div class="card">
+      <div class="subjRow" id="bookSubj">
+        <button data-s="语文" style="--sc:#3d7bbf"><span class="siTile">语</span>语文</button>
+        <button data-s="数学" style="--sc:#22a97a"><span class="siTile">数</span>数学</button>
+        <button data-s="英语" style="--sc:#d0592e"><span class="siTile">英</span>英语</button>
+        <button data-s="科学" style="--sc:#8b6fd4"><span class="siTile">科</span>科学</button>
+      </div>
+      <div class="seghead" style="margin-bottom:10px"><div class="segico" id="bookIco">📘</div>
+        <div><h2>课本内容</h2><div class="sub" id="bookHint"></div></div></div>
+      <div class="bookbar" id="bookVolBox">
+        <button class="volbtn" data-v="上">上册</button>
+        <button class="volbtn" data-v="下">下册</button>
+        <div class="bookprog" id="bookProg"><i style="width:0%"></i></div>
+        <span class="sub" id="bookProgTxt" style="min-width:132px"></span>
+      </div>
+      <div id="bookUnits"></div>
+      <div class="fieldrow" style="margin-top:12px">
+        <button class="btn ghost mini" id="bookAdd">＋ 加一个单元</button>
+        <span class="sub" style="align-self:center">目录以学校课本为准，不全可以自己补</span>
+      </div>
     </div>
     <div class="card">
-      <div class="seghead"><div class="segico">📖</div><div><h2>语文·专项训练</h2><div class="sub" id="trGradeHint"></div></div></div>
+      <div class="seghead"><div class="segico" id="trIco">🧩</div><div><h2 id="trTitle2">专题练习</h2><div class="sub" id="trGradeHint"></div></div></div>
       <div class="grid" id="trainGrid"></div>
       <div class="diffbar" id="diffBar"><span class="lb">难度：</span>
         <button data-d="0">简单★</button><button data-d="1">普通★★</button><button data-d="2">困难★★★</button></div>
       <div class="sub" id="trTip" style="margin-top:12px"></div>
     </div>
-    <div class="card tfcard">
+    <div class="card tfcard" id="tfCard">
       <div class="section-head"><h2 id="tfTitle">📜 每日古诗背诵</h2><span class="hint" id="tfDate"></span></div>
       <div id="tfBody"></div>
       <div class="fieldrow" style="margin-top:10px"><button class="btn" id="tfStart">开始练习</button></div>
     </div>
-    <div class="card">
+    <div class="card" id="writeCard">
       <div class="section-head"><h2>作文本</h2><span class="hint">写过的存这里，家长可以打星</span></div>
       <div id="writingList"></div>
     </div>
@@ -679,6 +769,11 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
   <textarea id="codeArea" rows="9" style="width:100%;font-family:monospace;font-size:15px" placeholder="把同步码粘贴到这里"></textarea>
   <div class="fieldrow" style="margin-top:12px"><button class="btn" id="codeCopy">复制</button><button class="btn ok" id="codeImport">导入这段码</button></div>
 </div></div>
+<div id="syncNag" style="display:none;position:relative;z-index:5;background:#fff8e6;border-bottom:1.5px solid #f0dfa8;
+  padding:10px 14px;text-align:center;font-size:16px;color:#7a6420;line-height:1.6">
+  <span id="syncNagTxt">这台设备还没连上家里的学习台，看到的只是空白本机数据。</span>
+  <button class="btn mini" id="syncNagBtn" style="margin-left:8px">点这里连接</button>
+</div>
 <div class="modal" id="pinModal"><div class="mbox" style="max-width:340px">
   <div class="section-head"><h2>家长验证</h2><button class="btn ghost mini" id="pinCancel">取消</button></div>
   <p class="note" style="margin-bottom:10px">进入「报告」「定制」需要 4 位 PIN。</p>
@@ -1543,6 +1638,282 @@ var READ={
      qs:[['魏校长问了大家什么？','为什么而读书'],['别的同学怎么回答？','为家父、为明理而读书'],['周恩来怎么回答？','为中华之崛起而读书']]}]
 };
 function volName(g,v){return ['一','二','三','四','五','六'][Math.min(6,Math.max(1,g))-1]+'年级'+v+'册';}
+/* ===== 课本内容：按 学科 → 册（如 '1上'）→ 单元 =====
+   u 单元名 / k 要点。目录以学校课本为准，家长可在页面上一键补自己的单元。 */
+var BOOKS={
+ '语文':{
+  '1上':[
+   {u:'识字（一）· 天地人',k:['认读：天地人 金木水火土 口耳目 日月水火','会写：一 二 三 四 五 上 下','认识基本笔画：横 竖 撇 捺 点']},
+   {u:'汉语拼音（一）· a o e',k:['单韵母：a o e i u ü','声母：b p m f d t n l g k h j q x','两拼音节拼读，四个声调']},
+   {u:'汉语拼音（二）· ai ei ui',k:['复韵母：ai ei ui ao ou iu ie üe er','鼻韵母：an en in un ün ang eng ing ong','16 个整体认读音节']},
+   {u:'课文（一）· 秋天',k:['秋天 / 小小的船 / 江南 / 四季','背诵《江南》《画》','看图说话：谁 在哪里 做什么']},
+   {u:'识字（二）· 画',k:['画 / 大小多少 / 小书包 / 日月明 / 升国旗','认识反义词，会写 30 字','背诵《画》《古朗月行》']},
+   {u:'课文（二）· 影子',k:['影子 / 比尾巴 / 青蛙写诗 / 雨点儿','背诵《咏鹅》《风》','把句子说完整：谁 + 怎么样']},
+   {u:'课文（三）· 雪地里的小画家',k:['雪地里的小画家 / 乌鸦喝水 / 小蜗牛','借图画讲故事，说清起因经过结果','背诵《静夜思》《春晓》']}
+  ],
+  '1下':[
+   {u:'识字（一）· 春夏秋冬',k:['春夏秋冬 / 姓氏歌 / 小青蛙 / 猜字谜','认读 44 字，会写 28 字','背诵《春晓》《赠汪伦》']},
+   {u:'课文（一）· 吃水不忘挖井人',k:['吃水不忘挖井人 / 我多想去看看 / 一个接一个 / 四个太阳','读好长句子，注意停顿','背诵《池上》《小池》']},
+   {u:'课文（二）· 小公鸡和小鸭子',k:['小公鸡和小鸭子 / 树和喜鹊 / 怎么都快乐','分角色朗读，读出语气','积累「安安静静」这类叠词']},
+   {u:'课文（三）· 古诗二首',k:['古诗二首（池上·小池）/ 荷叶圆圆 / 要下雨了','背诵并说出诗句意思','认识夏天的景物']},
+   {u:'课文（四）· 文具的家',k:['文具的家 / 一分钟 / 动物王国开大会 / 小猴子下山','把故事讲给家人听','认识「通知」的写法']},
+   {u:'课文（五）· 棉花姑娘',k:['棉花姑娘 / 咕咚 / 小壁虎借尾巴','背诵《悯农》','说出动物尾巴的作用']}
+  ],
+  '4上':[
+   {u:'第一单元 · 自然之美',k:['观潮 / 走月亮 / 现代诗二首 / 繁星','边读边想象画面','背诵《鹿柴》']},
+   {u:'第二单元 · 学贵有疑',k:['一个豆荚里的五粒豆 / 夜间飞行的秘密 / 呼风唤雨的世纪 / 蝴蝶的家','从不同角度提问','学写观察日记']},
+   {u:'第三单元 · 连续观察',k:['古诗三首（暮江吟·题西林壁·雪梅）/ 爬山虎的脚 / 蟋蟀的住宅','体会准确生动的表达','写观察日记']},
+   {u:'第四单元 · 神话故事',k:['盘古开天地 / 精卫填海 / 普罗米修斯 / 女娲补天','把握起因、经过、结果','展开想象写故事']},
+   {u:'第五单元 · 把事写清楚',k:['麻雀 / 爬天都峰','按顺序写清一件事','把看到的、听到的、想到的写下来']},
+   {u:'第六单元 · 童年成长',k:['牛和鹅 / 一只窝囊的大老虎 / 陀螺','学习用批注的方法阅读','写一次游戏']},
+   {u:'第七单元 · 家国情怀',k:['古诗三首（出塞·凉州词·夏日绝句）/ 为中华之崛起而读书 / 梅兰芳蓄须 / 延安，我把你追寻','把握文章主要内容','学写书信']},
+   {u:'第八单元 · 历史传说',k:['王戎不取道旁李 / 西门豹治邺 / 故事二则','复述故事','文言文读准停顿']}
+  ],
+  '4下':[
+   {u:'第一单元 · 乡村生活',k:['古诗词三首（宿新市徐公店·四时田园杂兴·清平乐·村居）/ 乡下人家 / 天窗 / 三月桃花水','抓住关键语句体会感情']},
+   {u:'第二单元 · 科学世界',k:['琥珀 / 飞向蓝天的恐龙 / 纳米技术就在我们身边 / 千年梦圆在今朝','提出不懂的问题并想办法解决','写奇妙的想象']},
+   {u:'第三单元 · 现代诗',k:['短诗三首 / 绿 / 白桦 / 在天晴了的时候','了解现代诗的特点','试着写一首小诗']},
+   {u:'第四单元 · 动物朋友',k:['猫 / 母鸡 / 白鹅','体会作者对动物的感情','写自己喜欢的动物']},
+   {u:'第五单元 · 游记',k:['海上日出 / 记金华的双龙洞','按游览顺序写景','写一篇游记']},
+   {u:'第六单元 · 成长故事',k:['小英雄雨来 / 我们家的男子汉 / 芦花鞋','长文章怎么把握','给文章列小标题']},
+   {u:'第七单元 · 人物品质',k:['古诗三首（芙蓉楼送辛渐·塞下曲·墨梅）/ 文言文二则（囊萤夜读·铁杵成针）/ “诺曼底号”遇难记 / 黄继光','从语言、动作感受人物品质']},
+   {u:'第八单元 · 中外经典',k:['宝葫芦的秘密 / 巨人的花园 / 海的女儿','感受童话的奇妙','按自己的想法新编故事']}
+  ]
+ },
+ '数学':{
+  '1上':[
+   {u:'1 准备课',k:['数一数：1~10 的数法','比多少：一一对应比较']},
+   {u:'2 位置',k:['上下 前后 左右','用「第几排第几个」说清位置']},
+   {u:'3 1~5 的认识和加减法',k:['5 以内数的分与合','5 以内加减法口算','认识 > < =']},
+   {u:'4 认识图形（一）',k:['长方体 正方体 圆柱 球','按形状分类']},
+   {u:'5 6~10 的认识和加减法',k:['10 以内加减法','连加连减、加减混合','一图四式']},
+   {u:'6 11~20 各数的认识',k:['十几的组成','10 加几、十几减几']},
+   {u:'7 认识钟表',k:['整时、半时','认读「几时」「几时半」']},
+   {u:'8 20 以内的进位加法',k:['凑十法：9 加几、8 加几','20 以内进位加法口算']}
+  ],
+  '1下':[
+   {u:'1 认识图形（二）',k:['认识平行四边形','用七巧板拼图形']},
+   {u:'2 20 以内的退位减法',k:['破十法、想加算减','十几减 9、8、7、6']},
+   {u:'3 分类与整理',k:['按不同标准分类','用简单统计表记录']},
+   {u:'4 100 以内数的认识',k:['数位：个位 十位 百位','数的组成与大小比较']},
+   {u:'5 认识人民币',k:['元 角 分','元角分换算与简单计算']},
+   {u:'6 100 以内的加法和减法（一）',k:['整十数加减','两位数加减一位数、整十数']},
+   {u:'7 找规律',k:['图形与数字的排列规律','接着往下画、往下填']}
+  ],
+  '4上':[
+   {u:'1 大数的认识',k:['亿以内数的读写','改写与求近似数（四舍五入）','十进制计数法']},
+   {u:'2 公顷和平方千米',k:['1 公顷 = 10000 平方米','1 平方千米 = 100 公顷']},
+   {u:'3 角的度量',k:['直线 射线 线段','量角器量角、画角','锐角 直角 钝角 平角 周角']},
+   {u:'4 三位数乘两位数',k:['笔算方法','积的变化规律','单价×数量=总价、速度×时间=路程']},
+   {u:'5 平行四边形和梯形',k:['平行与垂直','画垂线、画平行线','平行四边形与梯形的特征']},
+   {u:'6 除数是两位数的除法',k:['试商与调商','商不变的规律','三位数除以两位数']},
+   {u:'7 条形统计图',k:['认识条形统计图','1 格表示多个单位']},
+   {u:'8 数学广角——优化',k:['沏茶问题：合理安排','烙饼问题','田忌赛马：对策问题']}
+  ],
+  '4下':[
+   {u:'1 四则运算',k:['加减乘除的意义与关系','含括号的运算顺序','有关 0 的运算']},
+   {u:'2 观察物体（二）',k:['从前面、上面、左面观察','根据视图摆小正方体']},
+   {u:'3 运算定律',k:['加法交换律、结合律','乘法交换律、结合律、分配律','简便计算']},
+   {u:'4 小数的意义和性质',k:['小数的意义与数位','小数的性质与大小比较','小数点移动引起大小变化']},
+   {u:'5 三角形',k:['三角形的特性与三边关系','内角和 180°','按角、按边分类']},
+   {u:'6 小数的加法和减法',k:['小数点对齐','小数加减混合运算','整数运算定律推广到小数']},
+   {u:'7 图形的运动（二）',k:['轴对称','平移']},
+   {u:'8 平均数与条形统计图',k:['平均数的意义与求法','复式条形统计图']},
+   {u:'9 数学广角——鸡兔同笼',k:['用假设法解鸡兔同笼']}
+  ]
+ },
+ '英语':{
+  '1上':[
+   {u:'字母 A~M',k:['认读 A B C D E F G H I J K L M','会写大小写','听到字母能指出来']},
+   {u:'Colours 颜色',k:['red yellow blue green black white','What colour is it? — It\'s red.']},
+   {u:'Numbers 数字',k:['one two three four five','How old are you? — I\'m six.']}
+  ],
+  '1下':[
+   {u:'字母 N~Z',k:['认读 N O P Q R S T U V W X Y Z','会写大小写']},
+   {u:'Animals 动物',k:['cat dog bird fish duck pig','What\'s this? — It\'s a cat.']},
+   {u:'Family 家人',k:['father mother brother sister','This is my mother.']}
+  ],
+  '4上':[
+   {u:'Unit 1 My classroom',k:['classroom window blackboard light picture door','Where is it? — It\'s near the window.','Let\'s clean the classroom.']},
+   {u:'Unit 2 My schoolbag',k:['schoolbag maths book English book Chinese book storybook','What\'s in your schoolbag?','Put your book in your desk.']},
+   {u:'Unit 3 My friends',k:['friend long hair short hair thin strong quiet','He / She has... He / She is...','Who is he?']},
+   {u:'Unit 4 My home',k:['bedroom living room study kitchen bathroom','Where is the cat? — It\'s in the...','Are they in the living room?']},
+   {u:'Unit 5 Dinner\'s ready',k:['beef chicken noodles soup vegetable bread','What would you like? — I\'d like...','Pass me the fork, please.']},
+   {u:'Unit 6 Meet my family',k:['parents uncle aunt cousin baby brother','How many people are there in your family?','What\'s your father\'s job?']}
+  ],
+  '4下':[
+   {u:'Unit 1 My school',k:['second floor teachers\' office library playground art room','Is this the teachers\' office? — Yes, it is.','Where is the library? — It\'s on the second floor.']},
+   {u:'Unit 2 What time is it?',k:['breakfast lunch dinner English class music class PE class','What time is it? — It\'s 9 o\'clock.','It\'s time for...']},
+   {u:'Unit 3 Weather',k:['cold cool warm hot sunny windy cloudy snowy rainy','What\'s the weather like?','It\'s cold outside.']},
+   {u:'Unit 4 At the farm',k:['tomato potato green beans carrot horse cow sheep hen','Are these carrots? — Yes, they are.','How many horses?']},
+   {u:'Unit 5 My clothes',k:['clothes hat shirt dress skirt sweater socks shorts','Whose is it? — It\'s mine.','Put on your shirt.']},
+   {u:'Unit 6 Shopping',k:['gloves scarf umbrella sunglasses size pretty expensive cheap','How much is it? — It\'s...','Can I help you?']}
+  ]
+ },
+ '科学':{
+  '1上':[
+   {u:'第一单元 · 植物',k:['观察一棵植物的根 茎 叶','植物生长需要水和阳光','比较不同植物的叶']},
+   {u:'第二单元 · 比较与测量',k:['用尺子测量长度','比较长短 高矮 远近','用身体部位估测长度']}
+  ],
+  '1下':[
+   {u:'第一单元 · 我们周围的物体',k:['物体的颜色 形状 轻重','有生命的与没有生命的','把物体按特征分类']},
+   {u:'第二单元 · 动物',k:['观察动物的外形与运动','动物吃什么、住在哪里','动物与植物的不同']}
+  ],
+  '4上':[
+   {u:'第一单元 · 声音',k:['声音由物体振动产生','声音在固体、液体、气体中都能传播，真空不能','音高与振动快慢有关，音量与振幅有关']},
+   {u:'第二单元 · 呼吸与消化',k:['呼吸器官与呼吸过程','食物经过口腔 食道 胃 小肠 大肠','保护呼吸器官和消化器官']},
+   {u:'第三单元 · 运动和力',k:['力可以改变物体的运动状态','重力 弹力 摩擦力','用弹簧测力计测力']}
+  ],
+  '4下':[
+   {u:'第一单元 · 植物的生长变化',k:['种子的结构与萌发条件','根 茎 叶 花 果实 种子','植物的一生']},
+   {u:'第二单元 · 电路',k:['电路的组成：电源 导线 用电器 开关','导体与绝缘体','串联与并联','安全用电']},
+   {u:'第三单元 · 岩石与土壤',k:['观察并描述岩石特征','土壤的成分','岩石与土壤的用途']}
+  ]
+ }
+};
+var SUBJECTS=[
+  {n:'语文',i:'📖',c:'#3d7bbf'},
+  {n:'数学',i:'🔢',c:'#22a97a'},
+  {n:'英语',i:'🔤',c:'#d0592e'},
+  {n:'科学',i:'🔬',c:'#8b6fd4'}
+];
+/* 英语单词卡：lv1 启蒙（1-2 年级）/ lv2 中年级 */
+var ENWORDS=[
+  {w:'red',c:'红色',l:1},{w:'yellow',c:'黄色',l:1},{w:'blue',c:'蓝色',l:1},{w:'green',c:'绿色',l:1},
+  {w:'black',c:'黑色',l:1},{w:'white',c:'白色',l:1},{w:'one',c:'一',l:1},{w:'two',c:'二',l:1},
+  {w:'three',c:'三',l:1},{w:'four',c:'四',l:1},{w:'five',c:'五',l:1},{w:'cat',c:'猫',l:1},
+  {w:'dog',c:'狗',l:1},{w:'bird',c:'鸟',l:1},{w:'fish',c:'鱼',l:1},{w:'duck',c:'鸭子',l:1},
+  {w:'pig',c:'猪',l:1},{w:'mother',c:'妈妈',l:1},{w:'father',c:'爸爸',l:1},{w:'sister',c:'姐妹',l:1},
+  {w:'brother',c:'兄弟',l:1},{w:'book',c:'书',l:1},{w:'pen',c:'钢笔',l:1},{w:'bag',c:'包',l:1},
+  {w:'classroom',c:'教室',l:2},{w:'window',c:'窗户',l:2},{w:'blackboard',c:'黑板',l:2},{w:'light',c:'灯',l:2},
+  {w:'picture',c:'图画',l:2},{w:'door',c:'门',l:2},{w:'schoolbag',c:'书包',l:2},{w:'storybook',c:'故事书',l:2},
+  {w:'friend',c:'朋友',l:2},{w:'quiet',c:'安静的',l:2},{w:'strong',c:'强壮的',l:2},{w:'thin',c:'瘦的',l:2},
+  {w:'bedroom',c:'卧室',l:2},{w:'kitchen',c:'厨房',l:2},{w:'bathroom',c:'浴室',l:2},{w:'study',c:'书房',l:2},
+  {w:'beef',c:'牛肉',l:2},{w:'chicken',c:'鸡肉',l:2},{w:'noodles',c:'面条',l:2},{w:'soup',c:'汤',l:2},
+  {w:'vegetable',c:'蔬菜',l:2},{w:'bread',c:'面包',l:2},{w:'parents',c:'父母',l:2},{w:'cousin',c:'堂(表)兄弟姐妹',l:2},
+  {w:'library',c:'图书馆',l:2},{w:'playground',c:'操场',l:2},{w:'weather',c:'天气',l:2},{w:'windy',c:'有风的',l:2},
+  {w:'sunny',c:'晴朗的',l:2},{w:'rainy',c:'下雨的',l:2},{w:'potato',c:'土豆',l:2},{w:'tomato',c:'西红柿',l:2},
+  {w:'carrot',c:'胡萝卜',l:2},{w:'horse',c:'马',l:2},{w:'sheep',c:'羊',l:2},{w:'clothes',c:'衣服',l:2},
+  {w:'hat',c:'帽子',l:2},{w:'dress',c:'连衣裙',l:2},{w:'skirt',c:'短裙',l:2},{w:'sweater',c:'毛衣',l:2},
+  {w:'gloves',c:'手套',l:2},{w:'scarf',c:'围巾',l:2},{w:'umbrella',c:'雨伞',l:2},{w:'expensive',c:'昂贵的',l:2}
+];
+/* 科学判断题：按册给，答错看解析 */
+var SCIQ={
+ '1上':[
+  {q:'植物生长需要阳光和水。',t:1,e:'阳光、水、空气是植物生长的基本条件。'},
+  {q:'植物的根只是用来把植物固定在土里的。',t:0,e:'根还要吸收水分和养料。'},
+  {q:'尺子可以测量课桌的长度。',t:1,e:'测量长度要用尺子，从 0 刻度开始量。'},
+  {q:'同一棵树上，每片叶子的大小形状都一模一样。',t:0,e:'叶子有大小、形状的差别，要仔细观察。'},
+  {q:'用手掌也可以量长度，但不同人的手掌不一样长。',t:1,e:'所以要用尺子这类统一的工具才准确。'},
+  {q:'向日葵的花会朝着太阳的方向转。',t:1,e:'这是植物对光的反应。'}
+ ],
+ '1下':[
+  {q:'石头是没有生命的物体。',t:1,e:'石头不会生长、不会繁殖，没有生命。'},
+  {q:'所有动物都会飞。',t:0,e:'猫、狗、鱼都不会飞。'},
+  {q:'蚂蚁的身体分成头、胸、腹三部分。',t:1,e:'昆虫都是这样的结构，还有六条腿。'},
+  {q:'水没有固定的形状，倒进什么容器就是什么形状。',t:1,e:'液体都没有固定形状。'},
+  {q:'植物不会动，所以它没有生命。',t:0,e:'植物会生长、需要水和阳光，是有生命的。'},
+  {q:'把物体按颜色分类，和按形状分类，结果可能不一样。',t:1,e:'分类标准不同，结果就不同。'}
+ ],
+ '4上':[
+  {q:'声音是由物体振动产生的。',t:1,e:'振动停止，发声也停止。'},
+  {q:'声音可以在真空中传播。',t:0,e:'声音传播需要介质，真空不能传声。'},
+  {q:'音高跟物体振动的快慢有关。',t:1,e:'振动越快，音高越高。'},
+  {q:'食物主要在胃里被消化和吸收。',t:0,e:'胃主要初步消化，营养主要在小肠吸收。'},
+  {q:'呼出的气体中二氧化碳比吸入的空气多。',t:1,e:'呼吸消耗氧气，产生二氧化碳。'},
+  {q:'摩擦力总是有害的，应该全部消除。',t:0,e:'走路、握笔都要靠摩擦力，有时需要增大。'}
+ ],
+ '4下':[
+  {q:'种子萌发需要阳光。',t:0,e:'萌发需要水、空气和适宜温度，不一定需要阳光。'},
+  {q:'电路断开时，小灯泡不会亮。',t:1,e:'电流要形成通路，灯泡才亮。'},
+  {q:'铁钉是导体，干木棒是绝缘体。',t:1,e:'金属一般导电，干燥的木头不导电。'},
+  {q:'串联电路里取下一个灯泡，另一个还会亮。',t:0,e:'串联只有一条路径，断开就全灭；并联才互不影响。'},
+  {q:'土壤里含有空气和水分。',t:1,e:'土壤由沙、黏土、腐殖质、水和空气组成。'},
+  {q:'岩石和土壤是取之不尽的资源。',t:0,e:'它们形成很慢，要节约和保护。'}
+ ]
+};
+function bookKey(sub,vol){var g=gradeNum(kid().grade);return g+vol;}
+function bookUnits(sub,vol){
+  var key=bookKey(sub,vol);
+  var base=(BOOKS[sub]&&BOOKS[sub][key])?BOOKS[sub][key]:[];
+  var extra=(data.booksExtra&&data.booksExtra[key+sub])||[];
+  return base.concat(extra);
+}
+function bookDoneMap(){if(!data.booksDone)data.booksDone={};return data.booksDone;}
+function bookDone(key){return !!bookDoneMap()[key];}
+function toggleBookDone(key){
+  var m=bookDoneMap();
+  if(m[key])delete m[key];else m[key]=1;
+  save();renderBooks();
+}
+function addBookUnit(){
+  var sub=bookSubj,vol=data.settings.vol||'上';
+  var key=bookKey(sub,vol);
+  var u=prompt('单元名称：','');
+  if(u===null)return;
+  u=String(u).trim();if(!u)return;
+  var kk=prompt('要点（多条用「；」隔开，可留空）：','')||'';
+  var k=String(kk).split(/[;；]/).map(function(s){return s.trim();}).filter(Boolean);
+  if(!data.booksExtra)data.booksExtra={};
+  if(!data.booksExtra[key+sub])data.booksExtra[key+sub]=[];
+  data.booksExtra[key+sub].push({u:u,k:k});
+  save();renderBooks();
+}
+function renderBooks(){
+  var box=document.getElementById('bookUnits');if(!box)return;
+  var vol=data.settings.vol||'上';
+  var units=bookUnits(bookSubj,vol);
+  var g=gradeNum(kid().grade);
+  var vn=['一','二','三','四','五','六'][Math.min(6,Math.max(1,g))-1]+'年级'+vol+'册';
+  var edName={ '语文':'统编版','数学':'人教版','英语':'人教PEP','科学':'教科版' }[bookSubj]||'';
+  var hint=document.getElementById('bookHint');
+  if(hint)hint.textContent=vn+' · '+edName;
+  var doneN=0;
+  if(!units.length){
+    box.innerHTML='<div class="sub" style="padding:14px 0">这一册的目录还没预置。点下面「＋ 加一个单元」，把学校课本的单元加进来就行。</div>';
+  }else{
+    var html='';
+    units.forEach(function(u,i){
+      var key=bookKey(bookSubj,vol)+'|'+bookSubj+'|'+i;
+      var dn=bookDone(key);if(dn)doneN++;
+      html+='<div class="unitrow'+(dn?' done':'')+'" data-i="'+i+'">'+
+        '<div class="uhead"><div class="unum">'+(i+1)+'</div>'+
+          '<div class="uname">'+esc(u.u)+'</div>'+
+          '<div class="uarrow">›</div></div>'+
+        '<div class="ubody"><ul style="margin:0;padding:0">'+
+          (u.k||[]).map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+
+        '</ul>'+
+        '<div class="uact"><button class="btn ghost mini" data-done="'+i+'">'+(dn?'取消已学':'标记已学')+'</button></div>'+
+        '</div></div>';
+    });
+    box.innerHTML=html;
+    box.querySelectorAll('.uhead').forEach(function(h){
+      h.onclick=function(){h.parentNode.classList.toggle('open');};
+    });
+    box.querySelectorAll('[data-done]').forEach(function(b){
+      b.onclick=function(e){
+        e.stopPropagation();
+        var i=parseInt(b.getAttribute('data-done'),10);
+        toggleBookDone(bookKey(bookSubj,vol)+'|'+bookSubj+'|'+i);
+      };
+    });
+  }
+  var pct=units.length?Math.round(doneN/units.length*100):0;
+  var bar=document.getElementById('bookProg');
+  if(bar){
+    document.getElementById('bookProgTxt').textContent=units.length?('已学 '+doneN+' / '+units.length+' 单元  '+pct+'%'):'';
+    bar.firstChild.style.width=pct+'%';
+  }
+  // 学科按钮
+  document.querySelectorAll('#bookSubj button').forEach(function(b){
+    b.classList.toggle('on',b.getAttribute('data-s')===bookSubj);
+  });
+  // 上下册
+  document.querySelectorAll('#bookVolBox button').forEach(function(b){
+    b.classList.toggle('on',b.getAttribute('data-v')===vol);
+  });
+}
+
 function poemLib(g,v){
   var k=g+(v||'上'),base=POEMS[k];
   if(!base)base=POEMS[g+'上']||POEMS['1上']||[];
@@ -1579,7 +1950,8 @@ function genCalc(g,n){
   }
   return out;
 }
-var trainSel='poem';
+var trainSel='zi';
+var bookSubj=(data.settings&&data.settings.bookSubj)||'语文';
 var TRAIN_META={
  calc:{t:'🧮 口算闯关',d:'10 道题，答错自动进错题本'},
  zi:{t:'✍️ 生字练习',d:'看拼音选字，认错自动进错题本'},
@@ -1617,24 +1989,38 @@ function renderDiffBar(){
   var lv=data.settings.trainLevel===undefined?1:data.settings.trainLevel;
   bar.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',parseInt(b.getAttribute('data-d'),10)===lv);});
 }
+function trainItems(g){
+  var dueM=kid().mistakes.filter(isDue).length;
+  var vol=data.settings.vol||'上';
+  var all=[
+    {k:'zi',n:'生字练习',i:'字',c:'#3aa8c8',x:(ZI[g]||ZI[2]).length+' 个字',s:'语文'},
+    {k:'pinyin',n:'拼音闯关',i:'音',c:'#d0592e',x:(ZI[g]||ZI[1]).length+' 题',s:'语文',when:g<=2},
+    {k:'ziSearch',n:'查字笔顺',i:'查',c:'#0f8b7e',x:'笔顺动画',s:'语文'},
+    {k:'sent',n:'句子专项',i:'句',c:'#e2854a',x:(SENT[g]||SENT[4]).length+' 题',s:'语文'},
+    {k:'read',n:'阅读理解',i:'读',c:'#3d7bbf',x:(READ[g]||READ[4]).length+' 篇',s:'语文'},
+    {k:'preview',n:'课前预习',i:'预',c:'#6b8f3a',x:previewSteps().length+' 步',s:'语文'},
+    {k:'poem',n:'古诗背诵',i:'诗',c:'#8b6fd4',x:poemLib(g,vol).length+' 首',s:'语文'},
+    {k:'guwen',n:'小古文',i:'古',c:'#c2506f',x:GUWEN.filter(function(x){return x.g<=g;}).length+' 篇',s:'语文',when:g>=3},
+    {k:'essay',n:'作文训练',i:'文',c:'#e0972b',x:(ESSAYS[g]||ESSAYS[4]).length+' 个题',s:'语文'},
+    {k:'morning',n:'每日晨读',i:'晨',c:'#7a9a3e',x:(data.settings.morningMin||15)+' 分钟',s:'语文'},
+    {k:'calc',n:'口算闯关',i:'算',c:'#22a97a',x:'10 题·'+volName(g,vol),s:'数学'},
+    {k:'enword',n:'单词卡',i:'词',c:'#e2854a',x:ENWORDS.filter(function(w){return w.l<=(g<=2?1:2);}).length+' 个词',s:'英语'},
+    {k:'sciquiz',n:'知识判断',i:'验',c:'#8b6fd4',x:((SCIQ[g+vol]||[]).length)+' 道题',s:'科学'},
+    {k:'recite',n:'要点速记',i:'记',c:'#5b8def',x:bookUnits(bookSubj,vol).length+' 个单元',s:'通用'},
+    {k:'mist',n:'错题重练',i:'错',c:'#0f8b7e',x:dueM?dueM+' 道待复习':'暂无',s:'通用'}
+  ];
+  return all.filter(function(it){
+    if(it.when===false)return false;
+    if(it.s==='通用')return true;
+    return it.s===bookSubj;
+  });
+}
 function renderTrainGrid(){
   var g=gradeNum(kid().grade),w=document.getElementById('trainGrid');if(!w)return;
-  var vn=volName(g,data.settings.vol||'上');
-  document.getElementById('trGradeHint').textContent=vn+' · '+(data.settings.edition||'人教')+'版';
-  var dueM=kid().mistakes.filter(isDue).length;
-  var items=[
-    {k:'calc',n:'口算闯关',i:'算',c:'#22a97a',x:'10 题'},
-    {k:'zi',n:'生字练习',i:'字',c:'#3aa8c8',x:(ZI[g]||ZI[2]).length+' 个字'},
-    {k:'sent',n:'句子专项',i:'句',c:'#e2854a',x:(SENT[g]||SENT[4]).length+' 题'}
-  ];
-  if(g<=2)items.push({k:'pinyin',n:'拼音闯关',i:'音',c:'#d0592e',x:(ZI[g]||ZI[1]).length+' 题'});
-  items.push({k:'read',n:'阅读理解',i:'读',c:'#3d7bbf',x:(READ[g]||READ[4]).length+' 篇'});
-  items.push({k:'preview',n:'课前预习',i:'预',c:'#6b8f3a',x:previewSteps().length+' 步'});
-  items.push({k:'poem',n:'古诗背诵',i:'诗',c:'#8b6fd4',x:poemLib(g,data.settings.vol||'上').length+' 首'});
-  if(g>=3)items.push({k:'guwen',n:'小古文',i:'古',c:'#c2506f',x:GUWEN.filter(function(x){return x.g<=g;}).length+' 篇'});
-  items.push({k:'essay',n:'作文训练',i:'文',c:'#e0972b',x:(ESSAYS[g]||ESSAYS[4]).length+' 个题'});
-  items.push({k:'morning',n:'每日晨读',i:'晨',c:'#7a9a3e',x:(data.settings.morningMin||15)+' 分钟'});
-  items.push({k:'mist',n:'错题重练',i:'错',c:'#5b8def',x:dueM?dueM+' 道待复习':'暂无'});
+  var vol=data.settings.vol||'上';
+  document.getElementById('trGradeHint').textContent=volName(g,vol)+' · '+bookSubj;
+  var t2=document.getElementById('trTitle2');if(t2)t2.textContent='专题练习 · '+bookSubj;
+  var items=trainItems(g);
   w.innerHTML='';
   items.forEach(function(it){
     var el=document.createElement('div');
@@ -1645,13 +2031,21 @@ function renderTrainGrid(){
     el.onclick=function(){trainSel=it.k;renderTrainGrid();renderTrainFeature();openTrain(it.k);};
     w.appendChild(el);
   });
-  document.getElementById('trTip').textContent='口算答错、生字认错、句子没写好，都会进错题本；晨读读完记一笔，不用你催。';
+  var tip='口算答错、生字认错、句子没写好，都会进错题本；晨读读完记一笔，不用你催。';
+  if(bookSubj==='数学')tip='跟着课本单元走，口算打底，单元学完回来点「要点速记」过一遍。';
+  else if(bookSubj==='英语')tip='单词卡答错会进错题本；一二年级先认读，三年级起按课本单元走。';
+  else if(bookSubj==='科学')tip='知识判断答错会进错题本；先看课本内容里的单元要点，再来做题。';
+  document.getElementById('trTip').textContent=tip;
+  // 难度只影响口算，别的学科藏起来
+  var db=document.getElementById('diffBar');
+  if(db)db.style.display=(bookSubj==='数学')?'':'none';
 }
 function openTrain(kind){
   if(kind==='mist'){startQuiz();return;}
   var box=document.getElementById('trBody');
   if(kind==='calc')buildCalc(box);
   else if(kind==='zi')buildZi(box);
+  else if(kind==='ziSearch')buildZiSearch(box);
   else if(kind==='pinyin')buildPinyin(box);
   else if(kind==='sent')buildSent(box);
   else if(kind==='read')buildRead(box);
@@ -1659,8 +2053,129 @@ function openTrain(kind){
   else if(kind==='morning')buildMorning(box);
   else if(kind==='guwen')buildGuwen(box);
   else if(kind==='poem')buildPoem(box);
+  else if(kind==='enword')buildEnWord(box);
+  else if(kind==='sciquiz')buildSciQuiz(box);
+  else if(kind==='recite')buildRecite(box);
   else buildEssay(box);
   document.getElementById('trainModal').classList.add('show');
+}
+/* ---- 英语单词卡 ---- */
+function buildEnWord(box){
+  var g=gradeNum(kid().grade),lv=(g<=2?1:2);
+  var pool=ENWORDS.filter(function(w){return w.l<=lv;}).slice();
+  for(var i=pool.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=pool[i];pool[i]=pool[j];pool[j]=t;}
+  var qs=pool.slice(0,10);
+  document.getElementById('trTitle').textContent='单词卡 · '+(lv===1?'启蒙':'中年级');
+  var html='<div class="sub" style="margin-bottom:12px">看英文选中文，10 个词。选错的会进错题本，明天再来。</div>';
+  qs.forEach(function(q,i){
+    var opts=[q.c];
+    var others=ENWORDS.filter(function(x){return x.c!==q.c;});
+    while(opts.length<4&&others.length){
+      var o=others.splice(Math.floor(Math.random()*others.length),1)[0];
+      if(opts.indexOf(o.c)<0)opts.push(o.c);
+    }
+    for(var k=opts.length-1;k>0;k--){var j2=Math.floor(Math.random()*(k+1)),t2=opts[k];opts[k]=opts[j2];opts[j2]=t2;}
+    html+='<div class="qitem" data-w="'+esc(q.w)+'" data-a="'+esc(q.c)+'" style="border:1px solid #e8eee2;border-radius:12px;padding:11px 13px;margin-bottom:9px">'+
+      '<div style="font-size:20px;font-weight:700;color:#2b3a2b;margin-bottom:8px">'+(i+1)+'. '+esc(q.w)+'</div>'+
+      '<div class="fieldrow" style="gap:8px">'+opts.map(function(o){
+        return '<button class="btn ghost mini" data-o="'+esc(o)+'" style="font-size:16px">'+esc(o)+'</button>';
+      }).join('')+'</div></div>';
+  });
+  html+='<button class="btn" id="enWordSubmit" style="margin-top:6px">交卷</button><div id="enWordRes" class="sub" style="margin-top:12px"></div>';
+  box.innerHTML=html;
+  box.querySelectorAll('.qitem').forEach(function(it){
+    it.querySelectorAll('[data-o]').forEach(function(b){
+      b.onclick=function(){
+        if(it.getAttribute('data-done'))return;
+        it.setAttribute('data-done','1');
+        var pick=b.getAttribute('data-o'),ans=it.getAttribute('data-a');
+        if(pick===ans){b.style.background='#dff0d8';b.style.color='#2e7d32';it.setAttribute('data-ok','1');}
+        else{
+          b.style.background='#fdecec';b.style.color='#c0392b';
+          it.querySelectorAll('[data-o]').forEach(function(x){if(x.getAttribute('data-o')===ans){x.style.background='#dff0d8';x.style.color='#2e7d32';}});
+          it.setAttribute('data-bad','1');
+        }
+      };
+    });
+  });
+  document.getElementById('enWordSubmit').onclick=function(){
+    var bad=0,ok=0;
+    box.querySelectorAll('.qitem').forEach(function(it){
+      if(it.getAttribute('data-bad')){
+        bad++;
+        addMistakes(it.getAttribute('data-w'),it.getAttribute('data-a'),'英语');
+      }
+      else if(it.getAttribute('data-ok'))ok++;
+    });
+    document.getElementById('enWordRes').textContent='对了 '+ok+' 个，错了 '+bad+' 个'+(bad?'，每个错词已单独记进错题本':'，全对！');
+  };
+}
+/* ---- 科学知识判断 ---- */
+function buildSciQuiz(box){
+  var g=gradeNum(kid().grade),vol=data.settings.vol||'上';
+  var arr=(SCIQ[g+vol]||[]).slice();
+  if(!arr.length){box.innerHTML='<div class="sub">这一册还没有题目，去「家长设置」补充或先看课本要点。</div>';
+    document.getElementById('trTitle').textContent='知识判断';return;}
+  for(var i=arr.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=arr[i];arr[i]=arr[j];arr[j]=t;}
+  document.getElementById('trTitle').textContent='知识判断 · '+volName(g,vol);
+  var html='<div class="sub" style="margin-bottom:12px">判断对错，选完马上告诉你为什么。</div>';
+  arr.forEach(function(q,i){
+    html+='<div class="qitem" data-t="'+q.t+'" data-e="'+esc(q.e||'')+'" style="border:1px solid #e8eee2;border-radius:12px;padding:11px 13px;margin-bottom:9px">'+
+      '<div style="font-size:18px;font-weight:600;color:#2b3a2b;margin-bottom:9px">'+(i+1)+'. '+esc(q.q)+'</div>'+
+      '<div class="fieldrow" style="gap:8px"><button class="btn ghost mini" data-o="1" style="font-size:16px">对 ✓</button>'+
+      '<button class="btn ghost mini" data-o="0" style="font-size:16px">错 ✗</button></div>'+
+      '<div class="sub" style="margin-top:8px;display:none"></div></div>';
+  });
+  box.innerHTML=html;
+  var right=0,wrongList=[];
+  box.querySelectorAll('.qitem').forEach(function(it){
+    it.querySelectorAll('[data-o]').forEach(function(b){
+      b.onclick=function(){
+        if(it.getAttribute('data-done'))return;
+        it.setAttribute('data-done','1');
+        var pick=b.getAttribute('data-o')==='1',ans=it.getAttribute('data-t')==='1';
+        var tipEl=it.querySelector('.sub');tipEl.style.display='';
+        if(pick===ans){right++;b.style.background='#dff0d8';b.style.color='#2e7d32';tipEl.textContent='对了。';}
+        else{
+          b.style.background='#fdecec';b.style.color='#c0392b';
+          wrongList.push(it.querySelector('div').textContent);
+          tipEl.textContent='不对。'+(it.getAttribute('data-e')||'');
+        }
+      };
+    });
+  });
+  if(wrongList.length)addMistakes('科学判断答错：'+wrongList.slice(0,3).join(' / '),'看对应单元要点','科学');
+}
+/* ---- 要点速记 ---- */
+function buildRecite(box){
+  var vol=data.settings.vol||'上';
+  var units=bookUnits(bookSubj,vol);
+  document.getElementById('trTitle').textContent='要点速记 · '+bookSubj;
+  if(!units.length){box.innerHTML='<div class="sub">这一册还没有单元要点，先去上面「课本内容」加单元。</div>';return;}
+  var i=0;
+  function draw(){
+    if(i>=units.length){
+      box.innerHTML='<div style="text-align:center;padding:26px 0"><div style="font-size:22px;font-weight:700;color:var(--g)">过完一遍了</div>'+
+        '<div class="sub" style="margin-top:10px">'+units.length+' 个单元，每个都看过要点。</div>'+
+        '<button class="btn" id="rcAgain" style="margin-top:16px">再来一遍</button></div>';
+      document.getElementById('rcAgain').onclick=function(){i=0;draw();};
+      return;
+    }
+    var u=units[i];
+    box.innerHTML='<div class="sub" style="margin-bottom:10px">第 '+(i+1)+' / '+units.length+' 个单元</div>'+
+      '<div style="font-size:21px;font-weight:700;color:#2b3a2b;margin-bottom:12px">'+esc(u.u)+'</div>'+
+      '<div id="rcPts" style="display:none"><ul style="margin:0 0 14px;padding-left:4px">'+
+        (u.k||[]).map(function(x){return '<li style="font-size:17.5px;color:#42533f;line-height:1.75;list-style:none;margin:8px 0">· '+esc(x)+'</li>';}).join('')+
+      '</ul></div>'+
+      '<div class="fieldrow" style="gap:10px"><button class="btn ok" id="rcShow">看要点</button>'+
+        '<button class="btn ghost" id="rcNext">记住了，下一个</button></div>';
+    document.getElementById('rcShow').onclick=function(){
+      document.getElementById('rcPts').style.display='';
+      document.getElementById('rcShow').textContent='已展开';
+    };
+    document.getElementById('rcNext').onclick=function(){i++;draw();};
+  }
+  draw();
 }
 function buildCalc(box,lvl){
   var base=gradeNum(kid().grade);lvl=(lvl===undefined?(data.settings.trainLevel===undefined?1:data.settings.trainLevel):lvl);
@@ -1782,6 +2297,184 @@ function buildEssay(box){
   box.querySelectorAll('[data-e]').forEach(function(b){
     b.onclick=function(){show(parseInt(b.getAttribute('data-e'),10));};
   });
+}
+/* 查字笔顺：输入任意汉字 → 拼音 + 笔顺动画（Hanzi Writer，按字懒加载） */
+var HW_CDN='https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js';
+var PY_CDN='https://cdn.jsdelivr.net/npm/pinyin-pro@3.26.0/dist/index.js';
+var hwLoading=null,pyLoading=null,hwWriter=null;
+function loadScript(url){
+  return new Promise(function(res,rej){
+    var s=document.createElement('script');s.src=url;s.async=true;
+    s.onload=res;s.onerror=function(){rej(new Error('load fail'))};
+    document.head.appendChild(s);
+  });
+}
+function ensureHW(){if(window.HanziWriter)return Promise.resolve();if(!hwLoading)hwLoading=loadScript(HW_CDN);return hwLoading;}
+function ensurePY(){if(window.pinyinPro)return Promise.resolve();if(!pyLoading)pyLoading=loadScript(PY_CDN);return pyLoading;}
+/* 本地字库优先，查不到再调拼音库 */
+function lookPinyin(ch){
+  for(var k=1;k<=6;k++){
+    var arr=ZI[k]||[];
+    for(var i=0;i<arr.length;i++){if(arr[i][0]===ch)return arr[i][1];}
+  }
+  return '';
+}
+function buildZiSearch(box){
+  document.getElementById('trTitle').textContent='查字笔顺';
+  box.innerHTML=
+    '<div class="sub" style="margin-bottom:10px">输入一个汉字，看拼音和笔顺。写字不知道从哪下笔时查一下。</div>'+
+    '<div class="fieldrow" id="zsQueryRow" style="margin-bottom:10px">'+
+      '<input id="zsq" maxlength="1" placeholder="输入一个字" style="width:156px;font-size:26px;text-align:center;padding:8px">'+
+      '<button class="btn" id="zsqGo">查一下</button>'+
+      '<button class="btn ghost micbtn" id="zsqMic" title="说一个字，自动查">🎤 说</button>'+
+      '<button class="btn ghost" id="zsqRandom">随便来一个</button>'+
+    '</div>'+
+    '<div class="sub" id="zsVoiceHint" style="margin-bottom:12px;display:none"></div>'+
+    '<div id="zsOut"></div>';
+  var inp=document.getElementById('zsq');
+  document.getElementById('zsqGo').onclick=function(){doSearch(inp.value.trim());};
+  document.getElementById('zsqRandom').onclick=function(){
+    var g=gradeNum(kid().grade),arr=ZI[g]||ZI[2];
+    var it=arr[Math.floor(Math.random()*arr.length)];
+    inp.value=it[0];doSearch(it[0]);
+  };
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();doSearch(inp.value.trim());}});
+  /* ---- 语音输入（Web Speech API）---- */
+  var micBtn=document.getElementById('zsqMic'),vHint=document.getElementById('zsVoiceHint');
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  var rec=null,listening=false;
+  function vSay(html){if(!vHint)return;vHint.style.display='';vHint.innerHTML=html;}
+  function vClear(){if(!vHint)return;vHint.style.display='none';vHint.innerHTML='';}
+  function setMic(on){listening=on;if(!micBtn)return;micBtn.classList.toggle('on',on);micBtn.textContent=on?'👂 听着…':'🎤 说';}
+  function useVoice(ch){inp.value=ch;vClear();doSearch(ch);}
+  if(!SR){micBtn.title='这台设备的浏览器不支持网页语音，点输入框可以用键盘上的麦克风';}
+  micBtn.onclick=function(){
+    if(!SR){
+      vSay('这个浏览器不带网页语音。点一下输入框，用键盘上自带的 🎤 说话一样能输入（iPad 和安卓输入法都有）。');
+      inp.focus();return;
+    }
+    if(listening){try{rec.stop();}catch(e){}setMic(false);return;}
+    try{
+      rec=new SR();
+      rec.lang='zh-CN';rec.continuous=false;rec.interimResults=false;rec.maxAlternatives=1;
+      rec.onresult=function(ev){
+        setMic(false);
+        var txt='';
+        for(var i=0;i<ev.results.length;i++){txt+=ev.results[i][0].transcript;}
+        var chars=String(txt||'').replace(/[^\u4e00-\u9fa5]/g,'').split('');
+        var uniq=[];chars.forEach(function(c){if(uniq.indexOf(c)<0)uniq.push(c);});
+        if(!uniq.length){vSay('没听清，再说一次？');return;}
+        if(uniq.length===1){useVoice(uniq[0]);return;}
+        vSay('听到「'+uniq.join('')+'」，点你要查的字：<div style="margin-top:8px">'+
+          uniq.map(function(c){return '<span class="vchip" data-c="'+c+'">'+c+'</span>';}).join('')+'</div>');
+        vHint.querySelectorAll('.vchip').forEach(function(el){
+          el.onclick=function(){useVoice(el.getAttribute('data-c'));};
+        });
+      };
+      rec.onerror=function(e){
+        setMic(false);
+        var m={'not-allowed':'没给麦克风权限。在浏览器里允许本页用麦克风，或直接点输入框用键盘语音。',
+               'service-not-allowed':'系统挡住了语音服务，用键盘上的麦克风吧。',
+               'network':'语音识别服务连不上（Chrome 在国内常见）。换 Edge 试试，或点输入框用键盘麦克风。',
+               'no-speech':'没听到声音，靠近一点再说一次。',
+               'audio-capture':'没找到麦克风。'};
+        vSay(m[e.error]||('语音出错了：'+e.error));
+      };
+      rec.onend=function(){setMic(false);};
+      rec.start();
+      setMic(true);vSay('正在听，说一个字…');
+    }catch(err){
+      setMic(false);
+      vSay('语音启动失败，用键盘麦克风吧。');
+    }
+  };
+  function doSearch(ch){
+    if(!ch)return;
+    if(!/[\u4e00-\u9fa5]/.test(ch)){document.getElementById('zsOut').innerHTML='<div class="sub">请输入一个汉字</div>';return;}
+    var out=document.getElementById('zsOut');
+    // 书写格尺寸：手机窄屏自动缩小，避免面板内容超高要滚动
+    var SZ=Math.min(220,Math.max(150,Math.round((window.innerWidth||390)*0.46)));
+    out.innerHTML='<div class="zsbox">'+
+        '<div class="zsmain"><div class="zbig" id="zsChar" style="font-size:'+Math.round(SZ*0.29)+'px">'+ch+'</div>'+
+          '<div class="zpy2" id="zsPy">…</div></div>'+
+        '<div class="zscanvas" id="zsGrid" style="width:'+SZ+'px;height:'+SZ+'px"></div>'+
+      '</div>'+
+      '<div class="sub" id="zsTip" style="margin:2px 0 12px;min-height:1.4em"></div>'+
+      '<div class="fieldrow" style="gap:10px">'+
+        '<button class="btn ok" id="zsPlay">看笔顺</button>'+
+        '<button class="btn" id="zsStep">一笔一笔写</button>'+
+        '<button class="btn ghost" id="zsQuiz">考考我（描红）</button>'+
+        '<span class="sub" id="zsStrokes" style="align-self:center;color:#5b7a55;font-weight:600"></span>'+
+      '</div>';
+    // 拼音：先本地，后 CDN
+    var py=lookPinyin(ch);
+    if(py){document.getElementById('zsPy').textContent=py;}
+    else{
+      ensurePY().then(function(){
+        try{
+          var p=window.pinyinPro.pinyin(ch,{toneType:'symbol'});
+          document.getElementById('zsPy').textContent=p||'—';
+        }catch(e){document.getElementById('zsPy').textContent='—';}
+      }).catch(function(){document.getElementById('zsPy').textContent='拼音加载失败（不影响笔顺）';});
+    }
+    // 笔顺
+    document.getElementById('zsTip').textContent='正在加载笔顺…';
+    ensureHW().then(function(){
+      var grid=document.getElementById('zsGrid');
+      if(!grid)return;
+      grid.innerHTML='';
+      hwWriter=window.HanziWriter.create(grid,ch,{
+        width:SZ,height:SZ,padding:8,
+        strokeColor:'#2e6b34',radicalColor:'#2e6b34',
+        showOutline:true,strokeAnimationSpeed:1.2,delayBetweenStrokes:120
+      });
+      var n=0,stepIdx=0;
+      try{
+        if(hwWriter.getCharacterData){
+          Promise.resolve(hwWriter.getCharacterData()).then(function(d){
+            n=(d&&d.strokes)?d.strokes.length:0;
+            var sEl=document.getElementById('zsStrokes');
+            if(sEl&&n)sEl.textContent='共 '+n+' 画';
+          }).catch(function(){});
+        }
+      }catch(e){}
+      document.getElementById('zsTip').textContent='';
+      hwWriter.animateCharacter();
+      document.getElementById('zsPlay').onclick=function(){
+        stepIdx=0;
+        document.getElementById('zsTip').textContent='';
+        hwWriter.animateCharacter();
+      };
+      // 单步：点一次写一笔
+      var stepBtn=document.getElementById('zsStep');
+      if(stepBtn){
+        if(typeof hwWriter.animateStroke!=='function'){stepBtn.style.display='none';}
+        else stepBtn.onclick=function(){
+          if(!n){document.getElementById('zsTip').textContent='还在读笔画数据，稍等一下…';return;}
+          if(stepIdx>=n){try{hwWriter.hideCharacter({duration:0});}catch(e){}stepIdx=0;}
+          var k=stepIdx;stepIdx++;
+          document.getElementById('zsTip').textContent='第 '+stepIdx+' 画 / 共 '+n+' 画';
+          try{hwWriter.animateStroke(k);}catch(e){}
+        };
+      }
+      document.getElementById('zsQuiz').onclick=function(){
+        grid.innerHTML='';
+        stepIdx=0;
+        document.getElementById('zsTip').textContent='照着淡灰轮廓描，一笔一笔来';
+        hwWriter=window.HanziWriter.create(grid,ch,{
+          width:SZ,height:SZ,padding:8,
+          strokeColor:'#2e6b34',showOutline:true,
+          highlightOnComplete:true,highlightColor:'#ffd85c',
+          onComplete:function(){document.getElementById('zsTip').textContent='写对啦！真棒 👍';}
+        });
+        hwWriter.quiz();
+      };
+    }).catch(function(){
+      var t=document.getElementById('zsTip');
+      if(t)t.innerHTML='笔顺组件没加载出来（可能网络不稳）。拼音在上方仍可看，稍后重试或检查网络。';
+    });
+  }
+  inp.focus();
 }
 /* 生字练习：给拼音和词语，选对那个字；错的字进错题本 */
 function buildPinyin(box){
@@ -2235,7 +2928,7 @@ function renderCustom(){
 }
 
 /* 绿野布局：把原有 nav / kidbar 搬进侧栏和顶栏，功能绑定不变 */
-var VIEW_TITLE={home:'今日任务',practice:'语文·专项训练',mistakes:'错题整理',goals:'目标体系',shop:'积分商店',report:'成长报告',custom:'家长设置'};
+var VIEW_TITLE={home:'今日任务',practice:'课本',mistakes:'错题整理',goals:'目标体系',shop:'积分商店',report:'成长报告',custom:'家长设置'};
 function buildShell(){
   var wrap=document.querySelector('.wrap');
   var side=document.createElement('aside');side.id='sidebar';
@@ -2447,6 +3140,14 @@ var SYNC_DEFAULT_URL='https://wvcmkpyimagkeigcqrws.supabase.co';
 var SYNC_DEFAULT_KEY='sb_publishable_tR9X_ILBCNXpiSHfWUGH_Q_Mta4k6fO';
 var syncCfg={url:SYNC_DEFAULT_URL,key:SYNC_DEFAULT_KEY};
 try{var _sc=localStorage.getItem(SYSCFG);if(_sc){var _p=JSON.parse(_sc)||{};syncCfg={url:_p.url||SYNC_DEFAULT_URL,key:_p.key||SYNC_DEFAULT_KEY,room:_p.room||''};}}catch(e){}
+// 链接里带 ?r=家庭密钥 时，自动接入（新设备打开专属链接即可看到同一份数据）
+try{
+  var _qm=new URLSearchParams(location.search),_r=(_qm.get('r')||'').trim();
+  if(_r){
+    syncCfg.room=_r;
+    try{localStorage.setItem(SYSCFG,JSON.stringify(syncCfg));}catch(e){}
+  }
+}catch(e){}
 var syncTimer=null,syncBusy=false;
 var SYNC_SQL=[
 'create table if not exists public.board (',
@@ -2527,6 +3228,19 @@ function mergeBoard(a,b){
   });
   Object.keys(rb).forEach(function(dk){if(!rec[dk])rec[dk]=JSON.parse(JSON.stringify(rb[dk]));});
   out.records=rec;
+  // 课本单元「已学」取并集，避免两台设备互相覆盖
+  var bd={},d1=a.booksDone||{},d2=b.booksDone||{};
+  Object.keys(d1).forEach(function(k){bd[k]=1;});
+  Object.keys(d2).forEach(function(k){bd[k]=1;});
+  out.booksDone=bd;
+  // 自定义单元取并集（按单元名去重）
+  var e1=a.booksExtra||{},e2=b.booksExtra||{},ek={},eo={};
+  Object.keys(e1).forEach(function(k){ek[k]=1;});
+  Object.keys(e2).forEach(function(k){ek[k]=1;});
+  Object.keys(ek).forEach(function(k){
+    eo[k]=mUniq((e1[k]||[]).concat(e2[k]||[]),function(x){return x.u;});
+  });
+  out.booksExtra=eo;
   out._ts=Math.max(a._ts||0,b._ts||0);
   return out;
 }
@@ -2585,12 +3299,20 @@ function syncWatch(){
     }
   });
 }
+function syncNag(show){
+  var n=document.getElementById('syncNag');if(!n)return;
+  n.style.display=show?'':'none';
+}
 function syncBoot(){
   var eu=document.getElementById('syUrl');if(!eu)return;
   eu.value=syncCfg.url||SYNC_DEFAULT_URL;
   document.getElementById('syKey').value=syncCfg.key||SYNC_DEFAULT_KEY;
   document.getElementById('syRoom').value=syncCfg.room||'';
-  if(!syncReady()){syncStatus('未开启。地址已预填，再贴 anon key、编一个家庭密钥，就能同步。');return;}
+  if(!syncReady()){
+    syncNag(true);
+    syncStatus('未开启。地址已预填，再贴 anon key、编一个家庭密钥，就能同步。');return;
+  }
+  syncNag(false);
   syncStatus('正在拉取云端…');
   syncPull().then(function(remote){
     if(!remote){syncStatus('云端还没有数据，正在上传本机…');return syncPush().then(function(){syncStatus('已上传，这台是第一台');syncWatch();});}
@@ -2601,6 +3323,10 @@ function syncBoot(){
     return null;
   }).catch(function(e){syncStatus('同步失败：'+e.message+'（检查建表 SQL 是否执行、key 是否抄对）',true);});
 }
+document.getElementById('syncNagBtn').onclick=function(){
+  document.querySelector('#nav button[data-v=custom]').click();
+  setTimeout(function(){var e=document.getElementById('syRoom');if(e){e.scrollIntoView({behavior:'smooth',block:'center'});e.focus();}},120);
+};
 document.getElementById('sySqlToggle').onclick=function(){
   var t=document.getElementById('sySql');t.value=SYNC_SQL;
   t.style.display=(t.style.display==='none'||!t.style.display)?'':'none';
@@ -2617,14 +3343,14 @@ document.getElementById('sySaveBtn').onclick=function(){
   syncPull().then(function(remote){
     if(remote===null)return syncPush().then(function(){return '连接成功，已把本机数据传上去';});
     return '连接成功，云端已有数据';
-  }).then(function(m){toast('同步已开启');syncBoot();})
+  }).then(function(m){syncNag(false);toast('同步已开启');syncBoot();})
     .catch(function(e){syncStatus('连接失败：'+e.message+'（多半是建表 SQL 还没执行，或 key 抄错了）',true);});
 };
 document.getElementById('syOffBtn').onclick=function(){
   syncCfg={url:SYNC_DEFAULT_URL,key:SYNC_DEFAULT_KEY};
   try{localStorage.removeItem(SYSCFG);}catch(e){}
   document.getElementById('syUrl').value=SYNC_DEFAULT_URL;document.getElementById('syKey').value=SYNC_DEFAULT_KEY;document.getElementById('syRoom').value='';
-  syncStatus('已关闭。数据只存在本机。');toast('已关闭同步');
+  syncStatus('已关闭。数据只存在本机。');syncNag(true);toast('已关闭同步');
 };
 function briefDateStr(){
   var d=new Date(),w=['日','一','二','三','四','五','六'];
@@ -2698,8 +3424,31 @@ setInterval(checkReminder,60000);setInterval(tickPomo,1000);setInterval(tickMorn
 
 function renderAll(){
   checkGoals();renderKids();renderHome();renderPractice();renderGoals();renderShop();renderCustom();
-  renderMSubTabs();renderMFilterSel();renderReport();renderTrainGrid();renderTrainFeature();renderDiffBar();renderWritings();renderCustomBook();updateTop();
+  renderMSubTabs();renderMFilterSel();renderReport();renderTrainGrid();renderTrainFeature();renderDiffBar();renderWritings();renderCustomBook();renderBooks();updateTop();
+  var isCn=(bookSubj==='语文'),tf=document.getElementById('tfCard'),wc=document.getElementById('writeCard');
+  if(tf)tf.style.display=isCn?'':'none';
+  if(wc)wc.style.display=isCn?'':'none';
 }
+/* 学科切换 / 上下册 / 加单元 */
+document.querySelectorAll('#bookSubj button').forEach(function(b){
+  b.onclick=function(){
+    bookSubj=b.getAttribute('data-s');
+    data.settings.bookSubj=bookSubj;save();
+    trainSel=trainItems(gradeNum(kid().grade))[0].k;
+    renderTrainGrid();renderTrainFeature();
+    var isCn=(bookSubj==='语文');
+    document.getElementById('tfCard').style.display=isCn?'':'none';
+    document.getElementById('writeCard').style.display=isCn?'':'none';
+    renderBooks();
+  };
+});
+document.querySelectorAll('#bookVolBox button').forEach(function(b){
+  b.onclick=function(){
+    data.settings.vol=b.getAttribute('data-v');save();
+    renderBooks();renderTrainGrid();renderTrainFeature();renderBooks();updateTop();
+  };
+});
+document.getElementById('bookAdd').onclick=addBookUnit;
 document.querySelectorAll('#diffBar button').forEach(function(b){
   b.onclick=function(){data.settings.trainLevel=parseInt(b.getAttribute('data-d'),10);save();renderDiffBar();toast('难度已设为 '+b.textContent);};
 });
