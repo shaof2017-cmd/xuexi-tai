@@ -140,6 +140,25 @@ td input,td select{width:100%;padding:6px 8px;font-size:16px}
 .wkbtn.wide{font-size:15px;padding:0 12px}
 .wkbtn:hover{border-color:var(--g2);color:var(--g2)}
 .wkbtn:disabled{opacity:.4;cursor:default}
+.calGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.calHead{text-align:center;font-size:12px;color:var(--muted-foreground);padding:2px 0;font-weight:500}
+.calCell{aspect-ratio:1;border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;cursor:pointer;background:#fff;position:relative;transition:transform .1s}
+.calCell:active{transform:scale(.92)}
+.calCell.blank{border:0;background:transparent;cursor:default}
+.calCell.full{background:var(--status-success-surface);color:var(--status-success);border-color:var(--status-success)}
+.calCell.part{background:var(--status-warning-surface);color:var(--status-warning);border-color:var(--status-warning)}
+.calCell.none{background:var(--muted)}
+.calCell.future{opacity:.45}
+.calCell.today{outline:2px solid var(--g2);outline-offset:1px}
+.calCell .cd{font-size:13px;line-height:1}
+.calCell .cm{font-size:9px;line-height:1;margin-top:2px;opacity:.8}
+.calLegend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--muted-foreground)}
+.calLegend span{display:flex;align-items:center;gap:5px}
+.calDot{width:12px;height:12px;border-radius:4px;display:inline-block;border:1px solid var(--line)}
+.calDot.full{background:var(--status-success-surface);border-color:var(--status-success)}
+.calDot.part{background:var(--status-warning-surface);border-color:var(--status-warning)}
+.calDot.none{background:var(--muted)}
+.calDot.future{opacity:.45}
 .ptsOverview{display:grid;grid-template-columns:220px 1fr;gap:16px;align-items:stretch}
 .po-main{background:linear-gradient(135deg,var(--g2),#8ec97a);border-radius:18px;padding:22px 18px;text-align:center;color:#fff;display:flex;flex-direction:column;justify-content:center}
 .po-num{font-size:52px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 2px 6px rgba(0,0,0,.12)}
@@ -225,6 +244,13 @@ td input,td select{width:100%;padding:6px 8px;font-size:16px}
 #gardenGrid .plot{aspect-ratio:1;border:0.5px solid var(--border);border-radius:var(--border-radius-md);background:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-size:30px;line-height:1;transition:opacity .2s}
 #gardenGrid .plot.empty{color:var(--muted-foreground);font-size:24px}
 #gardenGrid .plot.eaten{opacity:.32;filter:grayscale(1)}
+#gardenGrid .plot.chomp{animation:chomp .5s ease}
+@keyframes chomp{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-6px) rotate(-6deg)}75%{transform:translateX(6px) rotate(6deg)}}
+#gardenStage{position:relative}
+.zombie{position:absolute;z-index:5;top:-10px;font-size:38px;line-height:1;pointer-events:none;transition:left .7s ease,top .7s ease;filter:drop-shadow(0 3px 2px rgba(0,0,0,.25))}
+.zombie.walk{animation:zwalk .7s ease-in-out infinite alternate}
+@keyframes zwalk{from{transform:rotate(-7deg) translateY(0)}to{transform:rotate(7deg) translateY(-3px)}}
+.zmBtn.on{background:#e7f6ef;border-color:#22a97a;color:#177a54;font-weight:600}
 #gardenGrid .plot .pn{font-size:11px;color:var(--muted-foreground);margin-top:2px}
 #gardenMsg.warn{background:var(--status-warning-surface);color:var(--status-warning);border-color:var(--status-warning)}
 #gardenMsg.safe{background:var(--status-success-surface);color:var(--status-success);border-color:var(--status-success)}
@@ -300,6 +326,20 @@ td input,td select{width:100%;padding:6px 8px;font-size:16px}
 .seg button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 13px;font-size:16.5px;
   font-family:inherit;color:var(--muted);cursor:pointer;transition:.15s}
 .seg button.on{background:#e7f6ef;border-color:#22a97a;color:#177a54;font-weight:600}
+.gstat{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;font-weight:600;color:#1565c0;margin-bottom:10px}
+.gslotbar{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;background:#f4faff;border:1px solid #d7e8f8;border-radius:12px;padding:9px;margin-bottom:11px;min-height:66px;align-items:center}
+.gslot{width:50px;height:50px;border-radius:9px;border:2px dashed #b7d4ef;background:#fff;display:flex;align-items:center;justify-content:center}
+.gslot.filled{border-style:solid;border-color:#43a047;background:#fff}
+.gslot .gp{font-size:29px;line-height:1}.gslot .gw{font-size:13px;font-weight:800;color:#1565c0;text-align:center;word-break:break-all;padding:2px}
+.gtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:9px}
+.gtile{min-height:80px;background:#fff;border:2px solid #b7d4ef;border-radius:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5px;cursor:pointer;transition:.12s;font-family:inherit}
+.gtile:active{transform:scale(.95)}
+.gtile.sel{border-color:#f5a623;background:#fff7e8;box-shadow:0 0 0 3px #fff0cf}
+.gtile.gone{opacity:.16;pointer-events:none}
+.gtile.hint{animation:ghint .6s ease 2;border-color:#8b6fd4}
+@keyframes ghint{0%,100%{box-shadow:0 0 0 0 rgba(139,111,212,0)}50%{box-shadow:0 0 0 5px rgba(139,111,212,.35)}}
+.gtile .gp{font-size:38px;line-height:1}.gtile .gw{font-size:14px;font-weight:800;color:#1565c0;text-align:center;word-break:break-all}
+.gwin{width:100%;text-align:center;font-size:17px;font-weight:700;color:#177a54;padding:14px}
 
 .rsum{font-size:18.5px;line-height:1.95;color:var(--ink)}
 .rline{display:flex;gap:9px;padding:5px 0}
@@ -802,8 +842,28 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
         <div class="stat"><div class="num" id="gardenLapse">0</div><div class="lbl">昨天漏打卡</div></div>
       </div>
       <div id="gardenMsg" class="note" style="margin-bottom:12px"></div>
-      <div id="gardenGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:9px"></div>
-      <div class="sub" style="margin-top:12px">点空地种植物，完成一项打卡 +2 阳光。昨天漏打卡，左边的植物会变灰；今天全部完成就恢复。</div>
+      <div id="gardenStage">
+        <div id="gardenGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:9px"></div>
+        <div id="zombie" class="zombie" style="display:none">🧟</div>
+      </div>
+      <div class="sub" style="margin-top:12px">点空地种植物，完成一项打卡 +2 阳光。昨天漏打卡，僵尸会来啃植物；今天全部完成就恢复。</div>
+      <div class="fieldrow" style="margin-top:8px;gap:8px;align-items:center">
+        <span class="sub" style="margin:0">僵尸强度：</span>
+        <button class="btn ghost mini zmBtn" data-z="gentle">温和（只变灰）</button>
+        <button class="btn ghost mini zmBtn" data-z="fun">好玩（僵尸来啃）</button>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <div class="section-head"><h2>打卡日历</h2>
+        <div class="wknav">
+          <button class="wkbtn" id="calPrev" title="上个月">‹</button>
+          <button class="wkbtn wide" id="calNow">本月</button>
+          <button class="wkbtn" id="calNext" title="下个月">›</button>
+        </div>
+      </div>
+      <div class="sub" id="calTitle" style="margin:-4px 0 8px">—</div>
+      <div id="calGrid" class="calGrid"></div>
+      <div class="calLegend"><span><i class="calDot full"></i>全完成</span><span><i class="calDot part"></i>部分</span><span><i class="calDot none"></i>没打卡</span><span><i class="calDot future"></i>未到</span></div>
     </div>
   </div>
   <div id="v-shop" style="display:none">
@@ -1173,17 +1233,23 @@ function stopSpeak(){
   try{speechSynthesis.cancel();}catch(e){}
   if(speakBtn){speakBtn.textContent='🔊 跟我读';speakBtn.classList.remove('on');speakBtn=null;}
 }
-function speakText(text,btn){
+function speakText(text,btn,lang,rate){
   if(!('speechSynthesis' in window)){toast('这个浏览器不支持朗读，换 Chrome 或 Edge 试试');return;}
   // 同一按钮再点 = 停止
   if(speakBtn===btn){stopSpeak();return;}
   stopSpeak();
   var clean=String(text||'').replace(/\s+/g,' ').trim();
   if(!clean)return;
+  var lg=lang||'zh-CN',rt=rate||0.82;
   try{
     var u=new SpeechSynthesisUtterance(clean);
-    u.lang='zh-CN';u.rate=0.82;u.pitch=1;u.volume=1;
-    var v=zhVoice();if(v)u.voice=v;
+    u.lang=lg;u.rate=rt;u.pitch=1;u.volume=1;
+    var v=null;
+    try{var vs=speechSynthesis.getVoices()||[];
+      if(/^en/i.test(lg))v=vs.filter(function(x){return /^en/i.test(x.lang);})[0]||null;
+      else v=zhVoice();
+    }catch(e){}
+    if(v)u.voice=v;
     u.onend=function(){if(speakBtn===btn){speakBtn.textContent='🔊 跟我读';speakBtn.classList.remove('on');speakBtn=null;}};
     u.onerror=function(){if(speakBtn===btn){speakBtn.textContent='🔊 跟我读';speakBtn.classList.remove('on');speakBtn=null;}};
     speakBtn=btn;btn.textContent='⏹ 停止';btn.classList.add('on');
@@ -2274,13 +2340,29 @@ var ENWORDS=[
 ];
 
 /* ===== 英语绘本/对话数据（按年级 l:1启蒙 l:2中年级） ===== */
+/* 英语分级绘本：L1启蒙 L2起步 L3进阶 L4流畅（对标牛津树分级，逐级打卡） */
+var EN_LEVELS=[
+ {k:1,n:'L1 启蒙',d:'单词短句 · 3-5 句',c:'#22a97a'},
+ {k:2,n:'L2 起步',d:'简单对话 · 5-6 句',c:'#3aa8c8'},
+ {k:3,n:'L3 进阶',d:'小故事 · 6-8 句',c:'#e0972b'},
+ {k:4,n:'L4 流畅',d:'连贯短文 · 8-10 句',c:'#8b6fd4'}
+];
 var EN_STORIES=[
  {t:'At the Zoo',l:1,lines:[['I go to the zoo.','我去动物园。'],['I see a monkey.','我看见一只猴子。'],['The monkey is funny.','猴子很好笑。'],['I see an elephant, too.','我还看见一头大象。'],['I am happy today.','我今天很开心。']]},
  {t:'My Family',l:1,lines:[['This is my family.','这是我的家。'],['This is my father.','这是我爸爸。'],['This is my mother.','这是我妈妈。'],['I love my family.','我爱我的家。']]},
  {t:'Colors',l:1,lines:[['The sky is blue.','天空是蓝色的。'],['The sun is yellow.','太阳是黄色的。'],['The grass is green.','草是绿色的。'],['I like red.','我喜欢红色。']]},
+ {t:'My Toys',l:1,lines:[['I have a ball.','我有一个球。'],['I have a car.','我有一辆小车。'],['I have a bear.','我有一只小熊。'],['I like my toys.','我喜欢我的玩具。']]},
+ {t:'Fruits',l:1,lines:[['This is an apple.','这是一个苹果。'],['It is red.','它是红色的。'],['This is a banana.','这是一根香蕉。'],['It is yellow.','它是黄色的。'],['I like fruit.','我喜欢水果。']]},
  {t:'My School Day',l:2,lines:[['I get up at seven.','我七点起床。'],['I go to school at eight.','我八点去上学。'],['I have four classes in the morning.','我上午有四节课。'],['My favorite subject is English.','我最喜欢的科目是英语。'],['I go home at four.','我四点回家。']]},
  {t:'A Rainy Day',l:2,lines:[['Today is rainy.','今天下雨。'],['I take my umbrella.','我带上雨伞。'],['I wear my raincoat.','我穿上雨衣。'],['I jump in a puddle.','我踩水坑。'],['It is fun!','真好玩！']]},
- {t:'My Pet',l:2,lines:[['I have a pet dog.','我有一只宠物狗。'],['His name is Lucky.','它叫 Lucky。'],['He is white and small.','它又白又小。'],['He likes to run.','它喜欢跑。'],['We are good friends.','我们是好朋友。']]}
+ {t:'My Pet',l:2,lines:[['I have a pet dog.','我有一只宠物狗。'],['His name is Lucky.','它叫 Lucky。'],['He is white and small.','它又白又小。'],['He likes to run.','它喜欢跑。'],['We are good friends.','我们是好朋友。']]},
+ {t:'In the Park',l:2,lines:[['We go to the park.','我们去公园。'],['I play on the swing.','我荡秋千。'],['My friend plays ball.','我的朋友玩球。'],['We run and laugh.','我们跑着笑着。'],['We go home at five.','我们五点回家。']]},
+ {t:'My Room',l:2,lines:[['This is my room.','这是我的房间。'],['My bed is near the window.','我的床靠近窗户。'],['I have a desk and a chair.','我有一张桌子和一把椅子。'],['My books are on the shelf.','我的书在架子上。'],['I like my tidy room.','我喜欢我整洁的房间。']]},
+ {t:'The Little Seed',l:3,lines:[['I plant a little seed.','我种下一颗小种子。'],['I water it every day.','我每天给它浇水。'],['The sun shines on it.','阳光照在它身上。'],['One day, a green leaf comes out.','有一天，长出了一片绿叶。'],['Then a pretty flower grows.','然后开出了一朵漂亮的花。'],['I am so proud of my flower.','我为我的花感到骄傲。']]},
+ {t:'A Trip to the Beach',l:3,lines:[['Last Sunday we went to the beach.','上周日我们去了海边。'],['The sea was blue and wide.','大海又蓝又宽阔。'],['I built a sandcastle with my dad.','我和爸爸堆了沙堡。'],['We picked up many shells.','我们捡了很多贝壳。'],['I ran in the warm water.','我在温暖的水里奔跑。'],['We had a wonderful day.','我们度过了美好的一天。']]},
+ {t:'The Hungry Cat',l:3,lines:[['A little cat was very hungry.','一只小猫很饿。'],['It looked for food everywhere.','它到处找食物。'],['It saw a fish on the table.','它看见桌上有一条鱼。'],['The cat jumped up quietly.','小猫悄悄跳了上去。'],['It ate the fish happily.','它开心地吃掉了鱼。'],['Then it took a long nap.','然后它睡了个长觉。']]},
+ {t:'Four Seasons',l:4,lines:[['There are four seasons in a year.','一年有四个季节。'],['In spring, flowers bloom and birds sing.','春天，花儿开放，鸟儿歌唱。'],['In summer, it is hot and sunny.','夏天，天气炎热晴朗。'],['In autumn, leaves turn yellow and red.','秋天，树叶变成黄色和红色。'],['In winter, it is cold and sometimes snows.','冬天，天气寒冷，有时会下雪。'],['Every season has its own beauty.','每个季节都有它自己的美。'],['I enjoy all four seasons.','我喜欢所有的季节。']]},
+ {t:'My Best Friend',l:4,lines:[['I have a best friend at school.','我在学校有一个最好的朋友。'],['Her name is Lily and she is kind.','她叫莉莉，很善良。'],['We study and play together every day.','我们每天一起学习和玩耍。'],['When I am sad, she makes me laugh.','我难过时，她逗我笑。'],['We share our toys and our secrets.','我们分享玩具和小秘密。'],['Good friends help each other grow.','好朋友帮助彼此成长。'],['I am lucky to have such a friend.','我很幸运有这样的朋友。']]}
 ];
 var EN_DIALOGS=[
  {t:'打招呼',lines:[['Hello!','你好！'],['Hi! How are you?','嗨！你好吗？'],['I am fine, thank you.','我很好，谢谢。'],['Goodbye!','再见！']]},
@@ -2653,39 +2735,77 @@ function buildEnWord(box){
 }
 /* ---- 科学知识判断 ---- */
 
+var enReadLv=0,enReadIdx=0;
 function buildEnRead(box){
-  var g=gradeNum(kid().grade),lv=(g<=2?1:2);
-  var pool=EN_STORIES.filter(function(x){return x.l<=lv;}).slice();
-  if(!pool.length)pool=EN_STORIES.slice(0,1);
-  document.getElementById('trTitle').textContent='英语绘本 · '+(lv===1?'启蒙':'中年级');
-  box.innerHTML='<div class="seg">'+pool.map(function(x,i){return '<button data-e="'+i+'" class="'+(i===0?'on':'')+'">'+esc(x.t)+'</button>';}).join('')+'</div>'+
-    '<div class="sub" style="margin:10px 0">点英文句子听发音，点中文看意思。</div><div id="erBody"></div>';
-  var show=function(i){
-    var st=pool[i];if(!st)return;
-    document.getElementById('erBody').innerHTML=st.lines.map(function(pair,j){
-      return '<div class="erline" style="border:1px solid #e8eee2;border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer" data-j="'+j+'">'+
-        '<div style="font-size:19px;font-weight:600;color:#2b3a2b">'+esc(pair[0])+' <span class="erplay" style="color:#3d7bbf">🔊</span></div>'+
-        '<div class="ercn sub" style="margin-top:4px;display:none">'+esc(pair[1])+'</div></div>';
+  var g=gradeNum(kid().grade);
+  var startLv=g<=1?1:(g<=2?2:(g<=4?3:4));
+  if(!enReadLv)enReadLv=startLv;
+  if(!kid().enRead)kid().enRead={};
+  var log=kid().enRead;
+  document.getElementById('trTitle').textContent='英语分级绘本';
+  // 级别胶囊：每级显示已读/总数
+  var lvHtml=EN_LEVELS.map(function(L,i){
+    var levelStories=EN_STORIES.filter(function(s){return s.l===L.k;});
+    var readN=levelStories.filter(function(s){return log[L.k+'_'+s.t];}).length;
+    return '<button data-lv="'+L.k+'" class="enLv '+(L.k===enReadLv?'on':'')+'">'+esc(L.n)+' <span style="font-size:12px;opacity:.8">'+readN+'/'+levelStories.length+'</span></button>';
+  }).join('');
+  box.innerHTML='<div class="sub" style="margin-bottom:8px">按难度分级，从适合的一级开始。点句子听英文发音，读完一篇打卡 +2 🌞。</div>'+
+    '<div class="seg enLvBar">'+lvHtml+'</div>'+
+    '<div class="sub enLvDesc" style="margin-bottom:10px"></div>'+
+    '<div class="seg enStoryBar" style="margin-bottom:10px"></div>'+
+    '<div id="erBody"></div>';
+  var showLevel=function(){
+    var L=EN_LEVELS.filter(function(x){return x.k===enReadLv;})[0]||EN_LEVELS[0];
+    var desc=box.querySelector('.enLvDesc');if(desc)desc.textContent=L.d+' · 点每句「🔊」跟读英文，点中文看意思。';
+    var pool=EN_STORIES.filter(function(s){return s.l===L.k;});
+    if(!pool.length){box.querySelector('.enStoryBar').innerHTML='<span class="sub">这一级还在补充中，先试试别的级别。</span>';document.getElementById('erBody').innerHTML='';return;}
+    if(enReadIdx>=pool.length)enReadIdx=0;
+    box.querySelector('.enStoryBar').innerHTML=pool.map(function(s,i){
+      var done=log[L.k+'_'+s.t];
+      return '<button data-e="'+i+'" class="'+(i===enReadIdx?'on':'')+'">'+(done?'✓ ':'')+esc(s.t)+'</button>';
     }).join('');
-    document.querySelectorAll('#erBody .erline').forEach(function(el,j){
-      el.onclick=function(){
-        var cn=el.querySelector('.ercn');cn.style.display=(cn.style.display==='none'?'':'none');
-        // 点整句朗读英文
-        try{
-          if('speechSynthesis' in window){
-            speechSynthesis.cancel();
-            var u=new SpeechSynthesisUtterance(st.lines[j][0]);u.lang='en-US';u.rate=0.85;speechSynthesis.speak(u);
-          }
-        }catch(e){}
-      };
-    });
+    box.querySelectorAll('.enStoryBar button').forEach(function(b){b.onclick=function(){
+      enReadIdx=parseInt(b.getAttribute('data-e'),10);showLevel();
+    };});
+    showStory(pool[enReadIdx],L);
   };
-  box.querySelectorAll('.seg button').forEach(function(b){b.onclick=function(){
-    box.querySelectorAll('.seg button').forEach(function(x){x.classList.remove('on');});b.classList.add('on');
-    show(parseInt(b.getAttribute('data-e'),10));
+  var showStory=function(st,L){
+    var body=document.getElementById('erBody');if(!st){body.innerHTML='';return;}
+    var key=L.k+'_'+st.t,done=log[key];
+    var rows=st.lines.map(function(pair,j){
+      return '<div class="erline" style="border:1px solid #e8eee2;border-radius:10px;padding:10px 12px;margin-bottom:8px">'+
+        '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">'+
+        '<span style="font-size:18px;font-weight:600;color:#2b3a2b;flex:1;min-width:160px">'+(j+1)+'. '+esc(pair[0])+'</span>'+
+        '<button type="button" class="btn ghost mini erSpeak">🔊 跟我读</button></div>'+
+        '<div class="ercn sub" style="margin-top:5px;color:#6b7a5a">'+esc(pair[1])+'</div></div>';
+    }).join('');
+    body.innerHTML='<div class="card" style="padding:12px;margin-bottom:10px">'+
+      '<div style="font-size:16px;font-weight:700;color:#2e6b34;margin-bottom:8px">📖 '+esc(st.t)+(done?' <span style="font-size:12px;color:#22a97a">· 已读 '+(done.n||1)+' 次</span>':'')+'</div>'+rows+
+      '<div class="fieldrow" style="margin-top:12px;gap:8px">'+
+      '<button class="btn" id="erDone">'+(done?'再读一遍 ✓':'✅ 读完了，打卡 +2🌞')+'</button>'+
+      '<button class="btn ghost mini" id="erReadAll">🔊 连读全文</button></div></div>';
+    body.querySelectorAll('.erline').forEach(function(el,j){
+      var b=el.querySelector('.erSpeak');
+      b.onclick=function(){speakText(st.lines[j][0],b,'en-US',0.82);};
+    });
+    var allBtn=body.querySelector('#erReadAll');
+    if(allBtn)allBtn.onclick=function(){speakText(st.lines.map(function(p){return p[0];}).join(' '),allBtn,'en-US',0.82);};
+    var doneBtn=body.querySelector('#erDone');
+    if(doneBtn)doneBtn.onclick=function(){
+      var prev=log[key],n=(prev&&prev.n||0)+1;
+      log[key]={n:n,date:today()};save();
+      kid().sun=(kid().sun||0)+2;save();
+      cheer();toast(buildEnReadToast(n));showLevel();
+    };
+  };
+  box.querySelectorAll('.enLvBar .enLv').forEach(function(b){b.onclick=function(){
+    enReadLv=parseInt(b.getAttribute('data-lv'),10);enReadIdx=0;
+    box.querySelectorAll('.enLvBar .enLv').forEach(function(x){x.classList.remove('on');});b.classList.add('on');
+    showLevel();
   };});
-  show(0);
+  showLevel();
 }
+function buildEnReadToast(n){return n===1?'读完一篇，+2 阳光值，继续加油！':'又读了一遍，+2 阳光值！';}
 function buildEnDialog(box){
   var pool=EN_DIALOGS.slice();
   document.getElementById('trTitle').textContent='每日对话 · 情景跟读';
@@ -2711,49 +2831,89 @@ function buildEnDialog(box){
   };});
   show(0);
 }
+var EN_EMOJI={red:'🔴',yellow:'🟡',blue:'🔵',green:'🟢',black:'⚫',white:'⚪',one:'1️⃣',two:'2️⃣',three:'3️⃣',four:'4️⃣',five:'5️⃣',cat:'🐱',dog:'🐶',bird:'🐦',fish:'🐟',duck:'🦆',pig:'🐷',horse:'🐴',sheep:'🐑',mother:'👩',father:'👨',sister:'👧',brother:'👦',parents:'👨‍👩‍👧',cousin:'🧒',book:'📖',storybook:'📚',pen:'🖊️',bag:'🎒',schoolbag:'🎒',classroom:'🏫',window:'🪟',blackboard:'📋',light:'💡',picture:'🖼️',door:'🚪',library:'📚',playground:'🛝',friend:'🧑‍🤝‍🧑',bedroom:'🛏️',kitchen:'🍳',bathroom:'🛁',study:'📝',beef:'🥩',chicken:'🍗',noodles:'🍜',soup:'🍲',vegetable:'🥦',bread:'🍞',potato:'🥔',tomato:'🍅',carrot:'🥕',weather:'🌤️',windy:'💨',sunny:'☀️',rainy:'🌧️',clothes:'👕',hat:'🎩',dress:'👗',skirt:'🩱',sweater:'🧥',gloves:'🧤',scarf:'🧣',umbrella:'☂️',quiet:'🤫',strong:'💪',thin:'🪶',expensive:'💰'};
+function enPic(w){return EN_EMOJI[w]||'🃏';}
+var gooseGame=null,gooseTimer=null;
 function buildEnMatch(box){
   var g=gradeNum(kid().grade),lv=(g<=2?1:2);
-  var pool=ENWORDS.filter(function(w){return w.l<=lv;}).slice();
+  var pool=ENWORDS.filter(function(w){return w.l<=lv&&EN_EMOJI[w.w];}).slice();
+  if(pool.length<6)pool=ENWORDS.filter(function(w){return EN_EMOJI[w.w];}).slice(0,12);
   for(var i=pool.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=pool[i];pool[i]=pool[j];pool[j]=t;}
   var picks=pool.slice(0,6);
-  var cards=[];
-  picks.forEach(function(w){cards.push({k:w.w,txt:w.w,type:'en',mid:w.w});cards.push({k:w.c,txt:w.c,type:'cn',mid:w.w});});
-  for(var m=cards.length-1;m>0;m--){var jm=Math.floor(Math.random()*(m+1)),tm=cards[m];cards[m]=cards[jm];cards[jm]=tm;}
-  document.getElementById('trTitle').textContent='单词配对 · '+(lv===1?'启蒙':'中年级');
-  box.innerHTML='<div class="sub" style="margin-bottom:10px">翻开两张，配成一对英文+中文。全配完就赢啦。</div>'+
-    '<div id="matchStat" class="sub" style="margin-bottom:8px">已配对 0 / 6</div>'+
-    '<div id="matchGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">'+
-    cards.map(function(c,i){return '<button class="mcard" data-i="'+i+'" style="height:64px;border:1px solid #d7e3d2;border-radius:10px;background:#f6faf4;font-size:15px;font-weight:600;color:#2e6b34;cursor:pointer">?</button>';}).join('')+
-    '</div><div class="fieldrow" style="margin-top:12px"><button class="btn ghost" id="matchAgain">重新开始</button></div>';
-  var first=null,lock=false,matched=0;
-  var grid=document.getElementById('matchGrid');
-  grid.querySelectorAll('.mcard').forEach(function(b){
-    b.onclick=function(){
-      if(lock||b.classList.contains('done')||b.classList.contains('flip'))return;
-      var c=cards[parseInt(b.getAttribute('data-i'),10)];
-      b.textContent=c.txt;b.classList.add('flip');
-      b.style.background=c.type==='en'?'#eef3ff':'#fff6e8';
-      if(!first){first={el:b,c:c};return;}
-      lock=true;
-      if(first.c.mid===c.mid&&first.c.type!==c.type){
-        setTimeout(function(){
-          first.el.classList.add('done');b.classList.add('done');
-          first.el.style.background=b.style.background='#e7f6ef';
-          matched++;document.getElementById('matchStat').textContent='已配对 '+matched+' / 6';
-          first=null;lock=false;
-          if(matched===6){toast('全配对成功！');cheer();}
-        },400);
-      }else{
-        setTimeout(function(){
-          first.el.textContent='?';b.textContent='?';
-          first.el.classList.remove('flip');b.classList.remove('flip');
-          first.el.style.background=b.style.background='#f6faf4';
-          first=null;lock=false;
-        },800);
-      }
-    };
+  document.getElementById('trTitle').textContent='抓大鹅 · 单词消消乐';
+  var best=kid().gooseBest||0;
+  box.innerHTML='<div class="sub" style="margin-bottom:8px">点一块图画、再点对应的英文单词，配成一对就消除。全消完通关！最快纪录 <b>'+(best?best+' 秒':'—')+'</b>。</div>'+
+    '<div class="gstat"><span id="gTime">用时 0 秒</span><span id="gProg">配对 0 / 6</span><span id="gMiss">失误 0</span></div>'+
+    '<div class="gslotbar" id="gSlots"></div>'+
+    '<div class="gtiles" id="gTiles"></div>'+
+    '<div class="fieldrow" style="margin-top:12px;gap:8px"><button class="btn" id="gRestart">🔄 再来一局</button><button class="btn ghost mini" id="gHint">💡 提示一对</button></div>';
+  startGoose(picks,box);
+  document.getElementById('gRestart').onclick=function(){buildEnMatch(box);};
+  document.getElementById('gHint').onclick=function(){gooseHint();};
+}
+function startGoose(picks,box){
+  clearInterval(gooseTimer);
+  var tiles=[];
+  picks.forEach(function(w){tiles.push({key:w.w,type:'pic',val:enPic(w.w),big:true,en:w.w});tiles.push({key:w.w,type:'word',val:w.w,en:w.w});});
+  for(var i=tiles.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=tiles[i];tiles[i]=tiles[j];tiles[j]=t;}
+  gooseGame={tiles:tiles,sel:null,matched:0,miss:0,bar:[],start:Date.now(),hinted:null};
+  renderGoose();
+  gooseTimer=setInterval(function(){var el=document.getElementById('gTime');if(el&&gooseGame&&gooseGame.matched<6)el.textContent='用时 '+Math.floor((Date.now()-gooseGame.start)/1000)+' 秒';},1000);
+}
+function renderGoose(){
+  if(!gooseGame)return;
+  var slots=document.getElementById('gSlots');if(!slots)return;
+  slots.innerHTML='';
+  for(var i=0;i<7;i++){
+    var s=document.createElement('div');s.className='gslot'+(gooseGame.bar[i]?' filled':'');
+    if(gooseGame.bar[i]){var b=gooseGame.bar[i];s.innerHTML=b.type==='pic'?'<span class="gp">'+esc(b.val)+'</span>':'<span class="gw">'+esc(b.val)+'</span>';}
+    slots.appendChild(s);
+  }
+  var gp=document.getElementById('gProg');if(gp)gp.textContent='配对 '+gooseGame.matched+' / 6';
+  var gm=document.getElementById('gMiss');if(gm)gm.textContent='失误 '+gooseGame.miss;
+  var box=document.getElementById('gTiles');box.innerHTML='';
+  gooseGame.tiles.forEach(function(t,i){
+    var d=document.createElement('button');d.className='gtile'+(t.gone?' gone':'')+(gooseGame.sel===i?' sel':'')+(gooseGame.hinted===i?' hint':'');
+    d.innerHTML=t.type==='pic'?'<span class="gp">'+esc(t.val)+'</span>':'<span class="gw">'+esc(t.val)+'</span>';
+    d.onclick=function(){gooseClick(i);};box.appendChild(d);
   });
-  document.getElementById('matchAgain').onclick=function(){buildEnMatch(box);};
+  gooseGame.hinted=null;
+}
+function gooseClick(i){
+  var G=gooseGame,t=G.tiles[i];if(t.gone)return;
+  try{if('speechSynthesis' in window&&t.type==='word'){speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t.val);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u);}}catch(e){}
+  if(G.sel===null){G.sel=i;renderGoose();return;}
+  if(G.sel===i){G.sel=null;renderGoose();return;}
+  var prev=G.tiles[G.sel];
+  if(prev.key===t.key&&prev.type!==t.type){
+    t.gone=true;prev.gone=true;G.matched++;G.bar=[];G.sel=null;beep();renderGoose();
+    if(G.matched>=6)gooseWin();
+  }else{
+    G.miss++;G.bar=[prev,t];G.sel=null;renderGoose();
+    setTimeout(function(){if(gooseGame){gooseGame.bar=[];renderGoose();}},650);
+  }
+}
+function gooseHint(){
+  var G=gooseGame;if(!G||G.matched>=6)return;
+  var cur=G.sel!==null?G.tiles[G.sel]:null,partner=null,pi=-1;
+  for(var i=0;i<G.tiles.length;i++){var t=G.tiles[i];if(t.gone)continue;
+    if(cur&&t.key===cur.key&&t.type!==cur.type){partner=t;pi=i;break;}
+    if(!cur&&t.type==='pic'){for(var j=0;j<G.tiles.length;j++){var o=G.tiles[j];if(!o.gone&&o.key===t.key&&o.type==='word'){cur=t;partner=o;pi=j;break;}}if(partner)break;}
+  }
+  if(!cur){return;}
+  G.hinted=G.sel;var hintIdx=G.tiles.indexOf(cur);
+  if(hintIdx>=0){G.hinted=hintIdx;}
+  renderGoose();G.hinted=pi;renderGoose();
+  setTimeout(function(){if(gooseGame){gooseGame.hinted=null;renderGoose();}},1200);
+}
+function gooseWin(){
+  clearInterval(gooseTimer);
+  var sec=Math.floor((Date.now()-gooseGame.start)/1000);
+  var best=kid().gooseBest||0;var isBest=(!best||sec<best);
+  if(isBest){kid().gooseBest=sec;save();}
+  document.getElementById('gSlots').innerHTML='<div class="gwin">🎉 全部消完！用时 '+sec+' 秒'+(isBest?' · 新纪录！':'')+' · 奖励 +3 🌞</div>';
+  document.getElementById('gTiles').innerHTML='';
+  kid().sun=(kid().sun||0)+3;save();cheer();
 }
 function buildSciQuiz(box){
   var g=gradeNum(kid().grade),vol=data.settings.vol||'上';
@@ -4575,29 +4735,44 @@ function plantTypes(){return [
   {t:'🌳',n:'小树',c:20},{t:'🌵',n:'仙人掌',c:8},
   {t:'🌸',n:'樱花',c:12},{t:'🍀',n:'四叶草',c:6}
 ];}
+function zombieMode(){return kid().zombieMode||'gentle';}
 function renderGarden(){
   var grid=document.getElementById('gardenGrid');if(!grid)return;
-  var k=kid(),sun=k.sun||0,plants=k.plants||[],lapse=gardenLapse();
+  var k=kid(),sun=k.sun||0,plants=k.plants||[],lapse=gardenLapse(),mode=zombieMode();
   var su=document.getElementById('gardenSun');if(su)su.textContent=sun;
   var pl=document.getElementById('gardenPlants');if(pl)pl.textContent=plants.length;
   var lp=document.getElementById('gardenLapse');if(lp)lp.textContent=plants.length?lapse:0;
   var msg=document.getElementById('gardenMsg');
   if(msg){
-    if(lapse>0&&plants.length>0){msg.className='note warn';msg.innerHTML='🧟 昨天有 <b>'+lapse+'</b> 项没打卡，左边 '+Math.min(lapse,plants.length)+' 棵植物蔫了。今天把任务都完成，它们就会恢复。';}
+    if(lapse>0&&plants.length>0){msg.className='note warn';msg.innerHTML=(mode==='fun'?'🧟 ':'')+'昨天有 <b>'+lapse+'</b> 项没打卡，'+(mode==='fun'?'僵尸来啃掉了左边 '+Math.min(lapse,plants.length)+' 棵植物！':'左边 '+Math.min(lapse,plants.length)+' 棵植物蔫了。')+'今天把任务都完成，它们就会恢复。';}
     else if(!plants.length){msg.className='note';msg.textContent='🌱 还没有植物。完成打卡攒阳光，点下面的空地种下第一棵吧。';}
     else{msg.className='note safe';msg.textContent='🌻 花园很安全，植物都长得很好！';}
   }
+  // 僵尸强度按钮高亮
+  document.querySelectorAll('.zmBtn').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-z')===mode);});
   var map={};plants.forEach(function(p){map[p.plot]=p;});
+  var hitCount=Math.min(lapse,plants.length),hitPlots={};
+  if(lapse>0&&plants.length){var sorted=plants.slice().sort(function(a,b){return a.plot-b.plot;});for(var h=0;h<hitCount;h++)hitPlots[sorted[h].plot]=1;}
   var html='';
   for(var i=0;i<12;i++){
-    var p=map[i],eaten=(lapse>0&&i<Math.min(lapse,plants.length));
-    if(p){html+='<div class="plot'+(eaten?' eaten':'')+'" title="'+esc(p.n||'植物')+'"><div>'+p.t+'</div>'+(eaten?'<div class="pn">蔫了</div>':'')+'</div>';}
+    var p=map[i],hit=!!hitPlots[i];
+    if(p){html+='<div class="plot'+(hit?' eaten':'')+(hit&&mode==='fun'?' chomp':'')+'" title="'+esc(p.n||'植物')+'"><div>'+p.t+'</div>'+(hit?'<div class="pn">'+(mode==='fun'?'被啃':'蔫了')+'</div>':'')+'</div>';}
     else{html+='<div class="plot empty" data-plot="'+i+'" title="点这里种植物">＋</div>';}
   }
   grid.innerHTML=html;
   grid.querySelectorAll('[data-plot]').forEach(function(el){
     el.onclick=function(){showPlantPicker(parseInt(el.getAttribute('data-plot'),10));};
   });
+  // 僵尸动画：好玩模式且有逾期时，僵尸走到第一棵被啃植物上方
+  var zb=document.getElementById('zombie');
+  if(zb){
+    if(mode==='fun'&&hitCount>0){
+      zb.style.display='block';zb.classList.add('walk');
+      var firstPlot=Object.keys(hitPlots)[0];
+      zb.style.left=(6+Number(firstPlot)*23)+'%';
+      zb.style.top=((Math.floor(Number(firstPlot)/4))*10)+'px';
+    }else{zb.style.display='none';zb.classList.remove('walk');}
+  }
 }
 var pickPlot=null;
 function showPlantPicker(plot){
@@ -4630,9 +4805,68 @@ function modalShow(title,html){
 }
 function modalClose(){var m=document.getElementById('plantModal');if(m)m.classList.remove('show');}
 
+/* ===== 打卡日历：绿=全完成 黄=部分 灰=没打卡 ===== */
+var calY=0,calM=0;
+function calDayStat(dateObj){
+  var k=kid(),key=dk(dateObj);
+  var due=k.tasks.filter(function(t){return taskDueOn(t,dateObj);});
+  var r=data.records[key]&&data.records[key][k.id];
+  var done=(r&&r.done)||[];
+  var doneDue=due.filter(function(t){return done.indexOf(t.id)>=0;}).length;
+  return {due:due.length,done:doneDue,doneIds:done,tasks:due};
+}
+function renderCal(){
+  var grid=document.getElementById('calGrid');if(!grid)return;
+  var now=new Date();
+  if(!calY){calY=now.getFullYear();calM=now.getMonth();}
+  var title=document.getElementById('calTitle');
+  if(title)title.textContent=calY+' 年 '+(calM+1)+' 月 · '+(kid().name||'孩子')+'的打卡记录';
+  var head=['日','一','二','三','四','五','六'].map(function(x){return '<div class="calHead">'+x+'</div>';}).join('');
+  var first=new Date(calY,calM,1).getDay();
+  var days=new Date(calY,calM+1,0).getDate();
+  var todayKey=dk(new Date());
+  var html=head;
+  for(var i=0;i<first;i++)html+='<div class="calCell blank"></div>';
+  for(var d=1;d<=days;d++){
+    var dt=new Date(calY,calM,d),key=dk(dt),st=calDayStat(dt);
+    var isFuture=key>todayKey;
+    var cls='calCell';
+    if(isFuture)cls+=' future';
+    else if(st.due>0&&st.done>=st.due)cls+=' full';
+    else if(st.done>0&&st.done<st.due)cls+=' part';
+    else cls+=' none';
+    if(key===todayKey)cls+=' today';
+    var mark=st.due?(st.done+'/'+st.due):'·';
+    html+='<div class="'+cls+'" data-key="'+key+'" title="'+key+'"><span class="cd">'+d+'</span>'+(st.due?'<span class="cm">'+mark+'</span>':'')+'</div>';
+  }
+  grid.innerHTML=html;
+  grid.querySelectorAll('[data-key]').forEach(function(el){el.onclick=function(){calDetail(el.getAttribute('data-key'));};});
+}
+function calDetail(key){
+  var dt=new Date(key+'T00:00:00'),st=calDayStat(dt);
+  var r=data.records[key]&&data.records[key][kid().id];
+  var lines=st.tasks.map(function(t){return (st.doneIds.indexOf(t.id)>=0?'✅ ':'⬜ ')+esc(t.n||t.text||t.name||'任务')+(t.p?' +'+t.p+'分':'');});
+  var body='<div class="sub" style="margin-bottom:8px">'+key+' · 应完成 '+st.due+' 项，完成 '+st.done+' 项'+(r&&r.bonus?' · 番茄奖励 '+r.bonus+' 分':'')+'</div>';
+  body+=lines.length?lines.join('<br>'):'<div class="sub">这天没有安排任务。</div>';
+  modalShow('当天打卡',body);
+}
+(function bindCal(){
+  document.addEventListener('click',function(e){
+    var t=e.target;
+    if(!t)return;
+    if(t.id==='calPrev'){calM--;if(calM<0){calM=11;calY--;}renderCal();}
+    else if(t.id==='calNext'){calM++;if(calM>11){calM=0;calY++;}renderCal();}
+    else if(t.id==='calNow'){var n=new Date();calY=n.getFullYear();calM=n.getMonth();renderCal();}
+    else if(t.classList&&t.classList.contains('zmBtn')){
+      kid().zombieMode=t.getAttribute('data-z');save();renderGarden();
+      toast(kid().zombieMode==='fun'?'僵尸会来啃植物啦，快打卡保卫花园！':'已切到温和模式，逾期植物只变灰。');
+    }
+  });
+})();
+
 function renderAll(){
   checkGoals();renderKids();renderHome();renderPractice();renderGoals();renderShop();renderGarden();renderCustom();
-  renderMSubTabs();renderMFilterSel();renderReport();renderTrainGrid();renderTrainFeature();renderDiffBar();renderWritings();renderCustomBook();renderBooks();updateTop();
+  renderMSubTabs();renderMFilterSel();renderReport();renderTrainGrid();renderTrainFeature();renderDiffBar();renderWritings();renderCustomBook();renderBooks();renderCal();updateTop();
   var isCn=(bookSubj==='语文'),tf=document.getElementById('tfCard'),wc=document.getElementById('writeCard');
   if(tf)tf.style.display=isCn?'':'none';
   if(wc)wc.style.display=isCn?'':'none';
