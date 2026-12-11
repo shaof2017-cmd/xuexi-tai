@@ -857,8 +857,7 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
   </div>
 
   <div id="v-custom" style="display:none">
-    <div class="hero"><div style="flex:1"><div class="ht">家长设置</div>
-      <div class="hs">改这里的字，全书生效 · 所有内容都能改</div></div></div>
+    <div class="hero"><div style="flex:1"><div class="ht">家长设置</div></div></div>
     <div class="card">
       <div class="section-head"><h2>孩子信息 <span class="hint">改当前切换的孩子</span></h2></div>
       <div class="fieldrow"><label>名字<input id="cName" style="width:140px"></label><label>年级<input id="cGrade" style="width:120px"></label><label>宠物名<input id="cPet" style="width:120px"></label></div>
@@ -884,7 +883,7 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
         <button class="btn ghost" id="cpAdd">加入当前册</button>
       </div>
       <div id="cpList"></div>
-      <div class="note">内置篇目按<b>人教·部编版</b>整理（浙江语文就是这一版），但<b>册次归属仅供参考</b>——各地进度不同，请以孩子课本目录为准。注：2024 年秋季起一年级启用新版教材，古诗篇目有调整，一年级那册尤其要核对。<br>与课本不一致时用上面那框自己加，可一次粘多行。</div>
+      <div class="note">内置篇目按统编版整理，供背诵练习参考。2024 年起教材已修订，课文和单元顺序有调整，<b>请以孩子课本目录为准</b>；不一致时用上面输入框自己加，可一次粘多行。</div>
     </div>
     <div class="card">
       <div class="section-head"><h2>科目管理 <span class="hint">名称/图标/颜色可改</span></h2></div>
@@ -2703,18 +2702,52 @@ function buildEssay(box){
   });
 }
 /* 查字笔顺：输入任意汉字 → 拼音 + 笔顺动画（Hanzi Writer，按字懒加载） */
-var HW_CDN='https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js';
-var PY_CDN='https://cdn.jsdelivr.net/npm/pinyin-pro@3.26.0/dist/index.js';
+/* 多个 CDN 源依次回退，国内网络某个源连不上时自动换下一个 */
+var HW_CDNS=[
+  'https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js',
+  'https://registry.npmmirror.com/hanzi-writer/3.5/files/dist/hanzi-writer.min.js',
+  'https://unpkg.com/hanzi-writer@3.5/dist/hanzi-writer.min.js'
+];
+var PY_CDNS=[
+  'https://cdn.jsdelivr.net/npm/pinyin-pro@3.26.0/dist/index.js',
+  'https://registry.npmmirror.com/pinyin-pro/3.26.0/files/dist/index.js',
+  'https://unpkg.com/pinyin-pro@3.26.0/dist/index.js'
+];
 var hwLoading=null,pyLoading=null,hwWriter=null;
-function loadScript(url){
+/* 依次尝试多个源，谁先加载成功用谁，全失败才 reject */
+function loadScript(urls){
   return new Promise(function(res,rej){
-    var s=document.createElement('script');s.src=url;s.async=true;
-    s.onload=res;s.onerror=function(){rej(new Error('load fail'))};
-    document.head.appendChild(s);
+    var i=0;
+    function attempt(){
+      if(i>=urls.length){rej(new Error('all cdn fail'));return;}
+      var s=document.createElement('script');
+      s.src=urls[i++];s.async=true;
+      var done=false;
+      s.onload=function(){if(done)return;done=true;res();};
+      s.onerror=function(){if(done)return;done=true;try{s.remove();}catch(e){}attempt();};
+      document.head.appendChild(s);
+    }
+    attempt();
   });
 }
-function ensureHW(){if(window.HanziWriter)return Promise.resolve();if(!hwLoading)hwLoading=loadScript(HW_CDN);return hwLoading;}
-function ensurePY(){if(window.pinyinPro)return Promise.resolve();if(!pyLoading)pyLoading=loadScript(PY_CDN);return pyLoading;}
+function ensureHW(){if(window.HanziWriter)return Promise.resolve();if(!hwLoading)hwLoading=loadScript(HW_CDNS);return hwLoading;}
+function ensurePY(){if(window.pinyinPro)return Promise.resolve();if(!pyLoading)pyLoading=loadScript(PY_CDNS);return pyLoading;}
+/* 笔顺笔画数据也按多源回退，避免只靠 jsdelivr 时动画画不出来 */
+function charDataLoader(ch){
+  var name=encodeURIComponent(ch)+'.json';
+  var urls=[
+    'https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0/'+name,
+    'https://registry.npmmirror.com/hanzi-writer-data/2.0/files/'+name,
+    'https://unpkg.com/hanzi-writer-data@2.0/'+name
+  ];
+  var i=0;
+  function next(){
+    if(i>=urls.length)return Promise.reject(new Error('char data fail'));
+    var u=urls[i++];
+    return fetch(u).then(function(r){if(!r.ok)throw new Error('bad');return r.json();}).catch(next);
+  }
+  return next();
+}
 /* 本地字库优先，查不到再调拼音库 */
 function lookPinyin(ch){
   for(var k=1;k<=6;k++){
@@ -2746,17 +2779,23 @@ function buildZiSearch(box){
   /* ---- 语音输入（Web Speech API）---- */
   var micBtn=document.getElementById('zsqMic'),vHint=document.getElementById('zsVoiceHint');
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  /* 微信/企业微信内置浏览器里 Web Speech API 基本不可用，直接走键盘麦克风方案 */
+  var UA=navigator.userAgent||'';
+  var IN_APP=/MicroMessenger|wxwork/i.test(UA);
   var rec=null,listening=false;
   function vSay(html){if(!vHint)return;vHint.style.display='';vHint.innerHTML=html;}
   function vClear(){if(!vHint)return;vHint.style.display='none';vHint.innerHTML='';}
   function setMic(on){listening=on;if(!micBtn)return;micBtn.classList.toggle('on',on);micBtn.textContent=on?'👂 听着…':'🎤 说';}
   function useVoice(ch){inp.value=ch;vClear();doSearch(ch);}
-  if(!SR){micBtn.title='这台设备的浏览器不支持网页语音，点输入框可以用键盘上的麦克风';}
+  /* 降级提示：引导用输入法自带麦克风，不提具体浏览器名 */
+  function fallbackTip(){
+    vSay('这个环境不方便直接语音。点一下输入框，用键盘上的 🎤 说话就能输入（iPad、手机、安卓输入法都有）。');
+    inp.focus();
+  }
+  if(!SR||IN_APP){micBtn.title='点输入框，用键盘上的麦克风说话';}
   micBtn.onclick=function(){
-    if(!SR){
-      vSay('这个浏览器不带网页语音。点一下输入框，用键盘上自带的 🎤 说话一样能输入（iPad 和安卓输入法都有）。');
-      inp.focus();return;
-    }
+    if(IN_APP){fallbackTip();return;}
+    if(!SR){fallbackTip();return;}
     if(listening){try{rec.stop();}catch(e){}setMic(false);return;}
     try{
       rec=new SR();
@@ -2777,19 +2816,19 @@ function buildZiSearch(box){
       };
       rec.onerror=function(e){
         setMic(false);
-        var m={'not-allowed':'没给麦克风权限。在浏览器里允许本页用麦克风，或直接点输入框用键盘语音。',
-               'service-not-allowed':'系统挡住了语音服务，用键盘上的麦克风吧。',
-               'network':'语音识别服务连不上（Chrome 在国内常见）。换 Edge 试试，或点输入框用键盘麦克风。',
+        var m={'not-allowed':'没给麦克风权限。点输入框用键盘上的 🎤 说话也可以。',
+               'service-not-allowed':'这个环境不让用网页语音，点输入框用键盘上的 🎤 说话吧。',
+               'network':'语音服务暂时连不上，点输入框用键盘上的 🎤 说话也可以。',
                'no-speech':'没听到声音，靠近一点再说一次。',
-               'audio-capture':'没找到麦克风。'};
-        vSay(m[e.error]||('语音出错了：'+e.error));
+               'audio-capture':'没找到麦克风，点输入框用键盘输入吧。'};
+        vSay(m[e.error]||'语音没成功，点输入框用键盘上的 🎤 说话也可以。');
       };
       rec.onend=function(){setMic(false);};
       rec.start();
       setMic(true);vSay('正在听，说一个字…');
     }catch(err){
       setMic(false);
-      vSay('语音启动失败，用键盘麦克风吧。');
+      vSay('语音启动失败，点输入框用键盘上的 🎤 说话也可以。');
     }
   };
   function doSearch(ch){
@@ -2828,7 +2867,7 @@ function buildZiSearch(box){
       if(!grid)return;
       grid.innerHTML='';
       hwWriter=window.HanziWriter.create(grid,ch,{
-        width:SZ,height:SZ,padding:8,
+        width:SZ,height:SZ,padding:8,charDataLoader:charDataLoader,
         strokeColor:'#2e6b34',radicalColor:'#2e6b34',
         showOutline:true,strokeAnimationSpeed:1.2,delayBetweenStrokes:120
       });
@@ -2866,7 +2905,7 @@ function buildZiSearch(box){
         stepIdx=0;
         document.getElementById('zsTip').textContent='照着淡灰轮廓描，一笔一笔来';
         hwWriter=window.HanziWriter.create(grid,ch,{
-          width:SZ,height:SZ,padding:8,
+          width:SZ,height:SZ,padding:8,charDataLoader:charDataLoader,
           strokeColor:'#2e6b34',showOutline:true,
           highlightOnComplete:true,highlightColor:'#ffd85c',
           onComplete:function(){document.getElementById('zsTip').textContent='写对啦！真棒 👍';}
