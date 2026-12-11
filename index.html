@@ -219,6 +219,7 @@ td input,td select{width:100%;padding:6px 8px;font-size:16px}
 .zirow{padding:12px 0;border-bottom:1px dashed var(--line)}
 .micbtn{position:relative}
 .micbtn.on{background:#ffe9e3!important;color:#c0392b!important;animation:micPulse 1.2s infinite}
+.speak-btn.on{background:#e7f6ef!important;color:#177a54!important;border-color:#22a97a!important}
 @keyframes micPulse{
   0%{box-shadow:0 0 0 0 rgba(214,80,60,.45)}
   70%{box-shadow:0 0 0 12px rgba(214,80,60,0)}
@@ -1132,6 +1133,43 @@ function gradeNum(s){
   var n=parseInt(s,10);return n>=1&&n<=6?n:2;
 }
 function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('show');},1900);}
+
+/* ===== 跟我读：浏览器语音合成朗读（中文，慢速，适合孩子跟读） ===== */
+var speakBtn=null;
+function zhVoice(){
+  try{
+    var vs=speechSynthesis.getVoices()||[];
+    var zh=vs.filter(function(v){return /^zh/i.test(v.lang);});
+    // 优先本地中文语音，其次任意中文语音
+    return zh.filter(function(v){return v.localService;})[0]||zh[0]||null;
+  }catch(e){return null;}
+}
+function stopSpeak(){
+  try{speechSynthesis.cancel();}catch(e){}
+  if(speakBtn){speakBtn.textContent='🔊 跟我读';speakBtn.classList.remove('on');speakBtn=null;}
+}
+function speakText(text,btn){
+  if(!('speechSynthesis' in window)){toast('这个浏览器不支持朗读，换 Chrome 或 Edge 试试');return;}
+  // 同一按钮再点 = 停止
+  if(speakBtn===btn){stopSpeak();return;}
+  stopSpeak();
+  var clean=String(text||'').replace(/\s+/g,' ').trim();
+  if(!clean)return;
+  try{
+    var u=new SpeechSynthesisUtterance(clean);
+    u.lang='zh-CN';u.rate=0.82;u.pitch=1;u.volume=1;
+    var v=zhVoice();if(v)u.voice=v;
+    u.onend=function(){if(speakBtn===btn){speakBtn.textContent='🔊 跟我读';speakBtn.classList.remove('on');speakBtn=null;}};
+    u.onerror=function(){if(speakBtn===btn){speakBtn.textContent='🔊 跟我读';speakBtn.classList.remove('on');speakBtn=null;}};
+    speakBtn=btn;btn.textContent='⏹ 停止';btn.classList.add('on');
+    speechSynthesis.speak(u);
+  }catch(e){toast('朗读启动失败');if(speakBtn===btn){speakBtn=null;}}
+}
+function speakBtnHTML(cls){return '<button type="button" class="btn ghost mini speak-btn '+(cls||'')+'">🔊 跟我读</button>';}
+function bindSpeak(container,getText){
+  var b=container.querySelector('.speak-btn');
+  if(b)b.onclick=function(){speakText(getText(),b);};
+}
 
 function dailyEarned(kidId,key){
   var r=data.records[key]&&data.records[key][kidId];if(!r)return 0;
@@ -2286,7 +2324,9 @@ function renderBooks(){
           ((u.les&&u.les.length)?u.les.map(function(L,j){
             return '<div class="lesson" data-ls="'+i+'-'+j+'">'+
               '<div class="ltitle"><b>'+esc(L.t)+'</b>'+
-                '<button type="button" class="recite-btn" data-recite="'+i+'-'+j+'">遮住背诵</button></div>'+
+                '<span style="display:flex;gap:6px;align-items:center">'+
+                ((L.x&&L.x.replace(/\s/g,''))?'<button type="button" class="recite-btn speak-btn">🔊 跟我读</button>':'')+
+                '<button type="button" class="recite-btn" data-recite="'+i+'-'+j+'">遮住背诵</button></span></div>'+
               '<div class="ltext">'+esc(L.x||'')+'</div>'+
               (L.z?'<div class="lnote">'+esc(L.z)+'</div>':'')+
             '</div>';
@@ -2314,6 +2354,14 @@ function renderBooks(){
         if(!t)return;
         var hidden=t.classList.toggle('masked');
         b.textContent=hidden?'显示原文':'遮住背诵';
+      };
+    });
+    box.querySelectorAll('.lesson .speak-btn').forEach(function(b){
+      b.onclick=function(e){
+        e.stopPropagation();
+        var lesson=b.closest('.lesson'),t=lesson&&lesson.querySelector('.ltext');
+        if(!t)return;
+        speakText(t.textContent,b);
       };
     });
   }
@@ -2659,10 +2707,14 @@ function buildPoem(box,gv){
     document.getElementById('poemBox').innerHTML='<div class="ptitle">'+esc(p.t)+'</div><div class="pauthor">'+esc(p.a)+'</div>'+
       p.l.map(function(line,j){return '<div class="pline'+(j===0?'':' mask')+'" data-j="'+j+'">'+esc(line)+'</div>';}).join('')+
       '<div class="fieldrow" style="margin-top:16px;justify-content:center">'+
+        speakBtnHTML()+
         '<button class="btn ghost mini" id="poemAll">全部显示</button>'+
         (tr?'<button class="btn ghost mini" id="poemTr">看译文</button>':'')+
         '<button class="btn mini" id="poemDone">我背下来了</button></div>'+
       '<div id="poemTrBox"></div>';
+    bindSpeak(document.getElementById('poemBox'),function(){
+      return p.t+'。'+p.a+'。'+p.l.join('');
+    });
     document.querySelectorAll('#poemBox .pline').forEach(function(el){
       el.onclick=function(){el.classList.remove('mask');};
     });
@@ -3061,7 +3113,11 @@ function buildGuwen(box){
         return '<div class="gwline" data-j="'+j+'"><div class="gwx">'+esc(line)+'</div>'+
           '<div class="gwtr">'+esc((p.tr||[])[j]||'')+'</div></div>';}).join('')+
       '<div class="fieldrow" style="margin-top:14px;justify-content:center">'+
+        speakBtnHTML()+
         '<button class="btn ghost mini" id="gwAll">全部展开</button></div>';
+    bindSpeak(document.getElementById('gwBox'),function(){
+      return p.t+'。'+p.l.join('');
+    });
     document.querySelectorAll('#gwBox .gwline').forEach(function(el){
       el.onclick=function(){el.classList.toggle('open');};
     });
