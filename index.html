@@ -2430,7 +2430,11 @@ var TRAIN_META={
  guwen:{t:'📜 小古文启蒙',d:'逐句点开，对照白话'},
  essay:{t:'🖌️ 作文训练',d:'先答三个问题，再连成一篇'},
  morning:{t:'🌤️ 每日晨读',d:'朗读短文，读完记一笔'},
- mist:{t:'🔁 错题重练',d:'考前捞出来集中复习'}
+ mist:{t:'🔁 错题重练',d:'考前捞出来集中复习'},
+ wordprob:{t:'📝 应用题',d:'生活情境题，读题列式，答错进错题本'},
+ think:{t:'💡 思维提升',d:'找规律、鸡兔同笼，带解题思路'},
+ mult:{t:'✖️ 乘法口诀',d:'按年级练表内乘法，快速作答'},
+ mtest:{t:'📊 单元测试',d:'口算+应用+思维，一套综合小卷'}
 };
 function renderTrainFeature(){
   var box=document.getElementById('tfBody');if(!box)return;
@@ -2471,6 +2475,10 @@ function trainItems(g){
     {k:'essay',n:'作文训练',i:'文',c:'#e0972b',x:(ESSAYS[g]||ESSAYS[4]).length+' 个题',s:'语文'},
     {k:'morning',n:'每日晨读',i:'晨',c:'#7a9a3e',x:(data.settings.morningMin||15)+' 分钟',s:'语文'},
     {k:'calc',n:'口算闯关',i:'算',c:'#22a97a',x:'10 题·'+volName(g,vol),s:'数学'},
+    {k:'mult',n:'乘法口诀',i:'乘',c:'#d0592e',x:'表内乘法',s:'数学',when:g>=2},
+    {k:'wordprob',n:'应用题',i:'用',c:'#e0972b',x:'5 题',s:'数学'},
+    {k:'think',n:'思维提升',i:'思',c:'#8b6fd4',x:THINK_Q[g].length+' 题',s:'数学'},
+    {k:'mtest',n:'单元测试',i:'卷',c:'#3d7bbf',x:'综合小卷',s:'数学'},
     {k:'enword',n:'单词卡',i:'词',c:'#e2854a',x:ENWORDS.filter(function(w){return w.l<=(g<=2?1:2);}).length+' 个词',s:'英语'},
     {k:'sciquiz',n:'知识判断',i:'验',c:'#8b6fd4',x:((SCIQ[g+vol]||[]).length)+' 道题',s:'科学'},
     {k:'recite',n:'要点速记',i:'记',c:'#5b8def',x:bookUnits(bookSubj,vol).length+' 个单元',s:'通用'},
@@ -2511,6 +2519,10 @@ function openTrain(kind){
   if(kind==='mist'){startQuiz();return;}
   var box=document.getElementById('trBody');
   if(kind==='calc')buildCalc(box);
+  else if(kind==='mult')buildMult(box);
+  else if(kind==='wordprob')buildWordProb(box);
+  else if(kind==='think')buildThink(box);
+  else if(kind==='mtest')buildMTest(box);
   else if(kind==='zi')buildZi(box);
   else if(kind==='ziSearch')buildZiSearch(box);
   else if(kind==='pinyin')buildPinyin(box);
@@ -2681,6 +2693,165 @@ function buildCalc(box,lvl){
       (wrong.length?'；错的 '+wrong.length+' 道已存进错题本，去「小练」能捞出来。':'；全对，很稳。')+'</div>';
     if(wrong.length){document.getElementById('trTitle').textContent='口算闯关 · 对了 '+right+' 道';}
     else{cheer();}
+    save();renderAll();
+  };
+}
+
+/* ===== 数学专项题库（应用题模板 / 思维题，按年级） ===== */
+var WORD_TPL=[
+ function(a,b){return {q:'小明有 '+a+' 个苹果，妈妈又买了 '+b+' 个，一共有多少个苹果？',a:a+b,u:'个'};},
+ function(a,b){return {q:'树上原来有 '+a+' 只小鸟，飞走了 '+b+' 只，还剩多少只？',a:a-b,u:'只'};},
+ function(a,b){return {q:'一盒彩笔有 '+b+' 支，'+a+' 盒一共有多少支？',a:a*b,u:'支'};},
+ function(a,b){return {q:'停车场原来有 '+a+' 辆车，开走 '+b+' 辆，又开来 '+(b+2)+' 辆，现在有多少辆？',a:a-b+(b+2),u:'辆'};},
+ function(a,b){return {q:'一支铅笔 '+b+' 元，买 '+a+' 支一共要多少元？',a:a*b,u:'元'};},
+ function(a,b){return {q:'一本书有 '+a+' 页，小红每天看 '+b+' 页，3 天一共看多少页？',a:b*3,u:'页'};}
+];
+function genWordProb(g,n){
+  var out=[];
+  for(var i=0;i<n;i++){
+    var f=WORD_TPL[i%WORD_TPL.length],a=rnd(g<=1?5:10,g<=1?20:60),b=rnd(2,g<=1?9:20);
+    if(f.length>=3){}
+    out.push(f(a,b));
+  }
+  return out;
+}
+var THINK_Q={
+ 1:[
+  {q:'找规律：1，3，5，7，（  ），11',a:'9',e:'这是单数，每次加 2，所以是 9。'},
+  {q:'小明排队，从前面数第 3 个，从后面数第 4 个，一共几个人？',a:'6',e:'3+4-1=6，小明被数了两次要减 1。'},
+  {q:'1、2、3 三张卡片，能组成几个不同的三位数？',a:'6',e:'123、132、213、231、312、321，共 6 个。'}
+ ],
+ 2:[
+  {q:'找规律：2，4，8，16，（  ），64',a:'32',e:'每次乘 2，所以是 32。'},
+  {q:'一根绳子对折再对折，剪一刀，变成几段？',a:'5',e:'对折两次后剪一刀，动手试一试就是 5 段。'},
+  {q:'鸡兔同笼，数头 5 个，数脚 14 只，鸡兔各几只？',a:'鸡3兔2',e:'假设全是鸡有 10 只脚，多出 4 只，每只兔多 2 只，所以兔 2 只、鸡 3 只。'}
+ ],
+ 3:[
+  {q:'找规律：1，4，9，16，（  ），36',a:'25',e:'平方数：1×1、2×2、3×3、4×4、5×5，所以是 25。'},
+  {q:'鸡兔同笼，头 8 个，脚 26 只，鸡兔各几只？',a:'鸡3兔5',e:'假设全是鸡 16 只脚，多 10 只，每兔多 2，兔 5 只、鸡 3 只。'},
+  {q:'蜗牛爬 10 米高的树，白天爬 3 米晚上滑 2 米，几天到顶？',a:'8',e:'最后一天爬到顶不滑。前 7 天每天净 1 米到 7 米，第 8 天爬 3 米到顶。'}
+ ],
+ 4:[
+  {q:'找规律：2，6，12，20，30，（  ）',a:'42',e:'相邻差 4、6、8、10、12，所以 30+12=42。'},
+  {q:'鸡兔同笼，头 10 个，脚 28 只，鸡兔各几只？',a:'鸡6兔4',e:'假设全是鸡 20 只脚，多 8 只，每兔多 2，兔 4 只、鸡 6 只。'},
+  {q:'用 1、2、3、4 组成没有重复数字的两位数，一共几个？',a:'12',e:'十位 4 种选法，个位剩 3 种，4×3=12 个。'}
+ ],
+ 5:[
+  {q:'找规律：1，1，2，3，5，8，（  ）',a:'13',e:'斐波那契：每个数等于前两个之和，5+8=13。'},
+  {q:'鸡兔同笼，头 35 个，脚 94 只，鸡兔各几只？',a:'鸡23兔12',e:'假设全是鸡 70 只脚，多 24 只，每兔多 2，兔 12 只、鸡 23 只。'},
+  {q:'一根木头锯成 5 段要 8 分钟，锯成 10 段要几分钟？',a:'18',e:'锯 5 段要 4 次，每次 2 分钟；锯 10 段要 9 次，9×2=18 分钟。'}
+ ],
+ 6:[
+  {q:'找规律：1，8，27，64，（  ）',a:'125',e:'立方数：1³、2³、3³、4³、5³=125。'},
+  {q:'鸡兔同笼，头 100 个，脚 320 只，鸡兔各几只？',a:'鸡40兔60',e:'假设全是鸡 200 只脚，多 120 只，每兔多 2，兔 60 只、鸡 40 只。'},
+  {q:'一个正方体表面积 96 平方厘米，每个面的面积是多少？',a:'16',e:'正方体 6 个面面积相等，96÷6=16 平方厘米。'}
+ ]
+};
+function buildMult(box){
+  var g=gradeNum(kid().grade),lv=(g<=2?1:(g<=3?2:3));
+  var maxA=lv===1?5:9,maxB=lv===1?9:9;
+  var qs=[],seen={};
+  while(qs.length<10){
+    var a=rnd(2,maxA),b=rnd(2,maxB),key=a+'x'+b;
+    if(seen[key])continue;seen[key]=1;qs.push({q:a+' × '+b,a:a*b});
+  }
+  document.getElementById('trTitle').textContent='乘法口诀 · '+kid().grade;
+  box.innerHTML='<div class="sub" style="margin-bottom:12px">表内乘法 10 题，填完交卷，错的进错题本。</div><div id="multRes"></div>'+
+    qs.map(function(q,i){return '<div class="qline"><span class="qi">'+(i+1)+'</span><span class="qq">'+q.q+' =</span>'+
+      '<input id="mi'+i+'" inputmode="numeric" autocomplete="off" placeholder="?"><span class="rk" id="mk'+i+'"></span></div>';}).join('')+
+    '<div class="fieldrow" style="margin-top:14px"><button class="btn" id="multSubmit">交卷</button><button class="btn ghost" id="multAgain">换一批</button></div>';
+  document.getElementById('multAgain').onclick=function(){buildMult(box);};
+  document.getElementById('multSubmit').onclick=function(){
+    var right=0,wrong=[];
+    qs.forEach(function(q,i){var inp=document.getElementById('mi'+i),v=inp.value.trim();
+      var ok=v!==''&&Math.abs(parseFloat(v)-q.a)<1e-6;
+      document.getElementById('mk'+i).innerHTML=ok?'<span class="ok2">✓</span>':'<span class="no2">✗</span>';
+      inp.style.borderColor=ok?'#22a97a':'#dc5a5a';if(ok)right++;else wrong.push(q);});
+    if(wrong.length)wrong.forEach(function(q){addMistakes(q.q+' = ?',String(q.a),'数学');});
+    document.getElementById('multRes').innerHTML='<div class="trmask" style="margin-bottom:12px">答对 <b>'+right+'/10</b>'+
+      (wrong.length?'；错的 '+wrong.length+' 道已进错题本。':'；全对，口诀很熟。')+'</div>';
+    if(!wrong.length)cheer();save();renderAll();
+  };
+}
+function buildWordProb(box){
+  var g=gradeNum(kid().grade),qs=genWordProb(g,5);
+  document.getElementById('trTitle').textContent='应用题 · '+kid().grade;
+  var html='<div class="sub" style="margin-bottom:12px">读题目，列算式，填答案。答错会进错题本。</div><div id="wpRes"></div>';
+  qs.forEach(function(q,i){
+    html+='<div class="qline" style="display:block;margin-bottom:14px"><div class="qq" style="font-size:17px;line-height:1.6">'+(i+1)+'. '+esc(q.q)+'</div>'+
+      '<div style="margin-top:6px"><input id="wi'+i+'" inputmode="decimal" autocomplete="off" placeholder="答案" style="width:120px">'+
+      '<span class="sub" style="margin-left:6px">'+esc(q.u||'')+'</span> <span class="rk" id="wk'+i+'"></span></div></div>';
+  });
+  html+='<div class="fieldrow" style="margin-top:10px"><button class="btn" id="wpSubmit">交卷</button><button class="btn ghost" id="wpAgain">换一批</button></div>';
+  box.innerHTML=html;
+  document.getElementById('wpAgain').onclick=function(){buildWordProb(box);};
+  document.getElementById('wpSubmit').onclick=function(){
+    var right=0,wrong=[];
+    qs.forEach(function(q,i){var inp=document.getElementById('wi'+i),v=inp.value.trim();
+      var ok=v!==''&&Math.abs(parseFloat(v)-q.a)<1e-6;
+      document.getElementById('wk'+i).innerHTML=ok?'<span class="ok2">✓</span>':'<span class="no2">✗</span>';
+      inp.style.borderColor=ok?'#22a97a':'#dc5a5a';if(ok)right++;else wrong.push(q);});
+    if(wrong.length)wrong.forEach(function(q){addMistakes(q.q,String(q.a)+(q.u||''),'数学');});
+    document.getElementById('wpRes').innerHTML='<div class="trmask" style="margin-bottom:12px">应用题答对 <b>'+right+'/5</b>'+
+      (wrong.length?'；错的 '+wrong.length+' 道已进错题本。':'；都做对了，很棒。')+'</div>';
+    if(!wrong.length)cheer();save();renderAll();
+  };
+}
+function buildThink(box){
+  var g=gradeNum(kid().grade),pool=(THINK_Q[g]||THINK_Q[3]).slice();
+  for(var i=pool.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=pool[i];pool[i]=pool[j];pool[j]=t;}
+  document.getElementById('trTitle').textContent='思维提升 · '+kid().grade;
+  box.innerHTML='<div class="sub" style="margin-bottom:12px">动动脑筋，做完点开看思路。做错不扣分，重点是学会想。</div>'+
+    pool.map(function(q,i){
+      return '<div class="qitem thinkq" style="border:1px solid #e8eee2;border-radius:12px;padding:12px 14px;margin-bottom:10px">'+
+        '<div style="font-size:17px;font-weight:600;line-height:1.6;margin-bottom:9px">'+(i+1)+'. '+esc(q.q)+'</div>'+
+        '<div class="fieldrow"><input placeholder="你的答案" class="tinput" style="width:140px">'+
+        '<button class="btn mini toc">对答案</button></div>'+
+        '<div class="tsol sub" style="display:none;margin-top:9px;line-height:1.6">答案：<b>'+esc(q.a)+'</b><br>思路：'+esc(q.e)+'</div></div>';
+    }).join('')+
+    '<div class="fieldrow" style="margin-top:8px"><button class="btn ghost" id="thinkAgain">换一批</button></div>';
+  box.querySelectorAll('.thinkq').forEach(function(el){
+    el.querySelector('.toc').onclick=function(){
+      var inp=el.querySelector('.tinput'),sol=el.querySelector('.tsol');
+      sol.style.display=sol.style.display==='none'?'':'none';
+      var v=(inp.value||'').trim();
+      if(v&&v!==el.__a){}
+    };
+  });
+  box.querySelectorAll('.thinkq').forEach(function(el,i){el.__a=pool[i].a;});
+  document.getElementById('thinkAgain').onclick=function(){buildThink(box);};
+}
+function buildMTest(box){
+  var g=gradeNum(kid().grade);
+  var calc=genCalc(Math.min(6,g),6),wp=genWordProb(g,2),th=(THINK_Q[g]||THINK_Q[3]).slice(0,2);
+  var all=[];
+  calc.forEach(function(q){all.push({q:q.q+' = ?',a:String(q.a),u:'',kind:'口算'});});
+  wp.forEach(function(q){all.push({q:q.q,a:String(q.a),u:q.u||'',kind:'应用'});});
+  th.forEach(function(q){all.push({q:q.q,a:q.a,u:'',kind:'思维'});});
+  document.getElementById('trTitle').textContent='单元测试 · '+kid().grade;
+  var html='<div class="sub" style="margin-bottom:12px">综合小卷 '+all.length+' 题（口算+应用+思维），填完交卷看得分。</div><div id="mtRes"></div>';
+  all.forEach(function(q,i){
+    html+='<div class="qline" style="display:block;margin-bottom:12px"><div class="qq" style="font-size:16px;line-height:1.6">'+
+      '<span class="sub" style="background:#eef3ff;color:#3b6fd4;border-radius:5px;padding:1px 6px;font-size:12px">'+q.kind+'</span> '+(i+1)+'. '+esc(q.q)+'</div>'+
+      '<div style="margin-top:5px"><input id="ti'+i+'" inputmode="text" autocomplete="off" placeholder="答案" style="width:140px">'+
+      (q.u?'<span class="sub" style="margin-left:6px">'+esc(q.u)+'</span>':'')+' <span class="rk" id="tk'+i+'"></span></div></div>';
+  });
+  html+='<div class="fieldrow" style="margin-top:10px"><button class="btn" id="mtSubmit">交卷</button><button class="btn ghost" id="mtAgain">换一套</button></div>';
+  box.innerHTML=html;
+  document.getElementById('mtAgain').onclick=function(){buildMTest(box);};
+  document.getElementById('mtSubmit').onclick=function(){
+    var right=0,wrong=[];
+    all.forEach(function(q,i){var inp=document.getElementById('ti'+i),v=(inp.value||'').trim();
+      var ok=false;
+      if(v){var vn=parseFloat(v),an=parseFloat(q.a);
+        if(!isNaN(vn)&&!isNaN(an)&&Math.abs(vn-an)<1e-6)ok=true;
+        else if(v.replace(/\s/g,'')===q.a.replace(/\s/g,''))ok=true;}
+      document.getElementById('tk'+i).innerHTML=ok?'<span class="ok2">✓</span>':'<span class="no2">✗</span>';
+      inp.style.borderColor=ok?'#22a97a':'#dc5a5a';if(ok)right++;else wrong.push(q);});
+    if(wrong.length)wrong.forEach(function(q){addMistakes(q.q,String(q.a)+(q.u||''),'数学');});
+    var pct=Math.round(right/all.length*100);
+    document.getElementById('mtRes').innerHTML='<div class="trmask" style="margin-bottom:12px">得分 <b>'+pct+' 分</b>（对 '+right+'/'+all.length+'）'+
+      (pct>=90?'，很稳！':(pct>=60?'，继续加油。':'，把错题捞出来再练练。'))+'</div>';
     save();renderAll();
   };
 }
