@@ -3865,6 +3865,8 @@ function authForgot(){
     err.style.color='#c94a4a';err.textContent='发送失败：'+String(e.message||'');
   });
 }
+/* 登录框内显眼的「忘记密码？」：直接绑定（此前漏绑，点了无反应） */
+document.getElementById('authForgot').addEventListener('click',authForgot);
 document.getElementById('authFoot').addEventListener('click',function(e){
   if(e.target.tagName!=='A')return;
   if(e.target.id==='forgotPw'){authForgot();}
