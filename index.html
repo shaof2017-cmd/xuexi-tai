@@ -502,6 +502,22 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
   .diffbar button{flex:1;padding:6px 6px;font-size:15px;min-width:0}
   .seghead h2{font-size:19px}
 }
+/* 手机端整体字号收紧一档：此前为护眼放大，小屏上偏拥挤；桌面端大字不变 */
+@media(max-width:720px){
+  h1{font-size:22px}h2{font-size:18px}
+  .hero .ht{font-size:23px}.hero .hs{font-size:16px}.hero .ptxt{font-size:15px}
+  .ptitle{font-size:21px}.pf-name{font-size:19px}
+  .sub,.note,.empty-hint,.hero .ptxt,.sc .l{font-size:15px}
+  .kid .nm,.todo .nm,.goalrow .gname,.reward .rname,.mitem .q{font-size:17px}
+  .kid .gd,.todo .meta,.mitem .a,.stat .lbl,.day .lbl{font-size:14px}
+  .stat .num{font-size:25px}.day .box{font-size:17px}
+  .qtext{font-size:20px}.qans{font-size:18px}.qbtns .btn{font-size:17px}.pline{font-size:19px}
+  .pauthor{font-size:15px}
+  input,select,textarea,.btn,.subtab,.sn,.fieldrow label,.qbar{font-size:16px}
+  .todo .go,.mini,.dchip{font-size:15px}
+  table{font-size:16px}th{font-size:15px}td input,td select{font-size:15px}
+  .gcard .gt{font-size:15.5px}.gcard .gx{font-size:14px}
+}
 .habitRow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
 .habitRow:last-child{border-bottom:0}
 .habitRow .hn{flex:0 0 116px;font-size:16px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
