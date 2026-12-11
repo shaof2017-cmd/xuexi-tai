@@ -334,8 +334,8 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
 .segico{font-size:30.5px;line-height:1}
 .seghead h2{color:var(--g);font-size:21px;font-weight:700;margin:0}
 .seghead .sub{color:var(--gt);font-size:15.5px;margin-top:1px}
-#trainGrid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-#trainGrid .gcard{flex:0 0 calc(25% - 7.5px);min-width:0}
+#trainGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:stretch}
+#trainGrid .gcard{min-width:0}
 #trainGrid .gsub{display:inline-block;margin-top:6px;font-size:13.5px;padding:1px 8px;border-radius:20px;
   background:var(--acs,#f2f6ee);color:var(--ac,#6b8f3a);font-weight:600;letter-spacing:.02em}
 #trainGrid .gcard{border:1.5px solid #e8eee2;border-radius:16px;padding:15px 4px 13px;box-shadow:0 2px 8px rgba(40,80,35,.05)}
@@ -372,6 +372,8 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
   font-weight:700;font-size:15.5px;background:var(--acs,#f2f6ee);color:var(--ac,#6b8f3a);flex:none}
 .unitrow .uname{flex:1;font-size:17.5px;font-weight:600;color:#2b3a2b;min-width:0;word-break:break-word}
 .unitrow .uarrow{color:#9fb09a;font-size:15px;flex:none;transition:transform .18s}
+.unitrow .uopen{font-size:13px;color:#9aa894;flex:none}
+.unitrow.open .uopen{display:none}
 .unitrow.open .uarrow{transform:rotate(90deg)}
 .unitrow .ubody{display:none;padding:0 13px 13px 51px}
 .unitrow.open .ubody{display:block}
@@ -388,12 +390,14 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
 .bookbar .volbtn.on{background:var(--g2);border-color:var(--g2);color:#fff;font-weight:700}
 .bookprog{height:8px;background:#eef4e8;border-radius:8px;overflow:hidden;flex:1;min-width:90px}
 .bookprog i{display:block;height:100%;background:linear-gradient(90deg,#8ec97a,#4aa653);border-radius:8px}
+.booktip{font-size:15px;color:#5c6b57;background:#f4f9f1;border:1px solid #e2ecda;border-radius:10px;
+  padding:8px 12px;margin:0 0 11px;line-height:1.55}
+.booktip b{color:var(--g)}
 /* ---- 平板：iPad 竖屏 / 学习机 ---- */
 @media(max-width:1024px){
   #sidebar{width:104px}
   .wrap{margin-left:104px}
   #sidebar #nav button{font-size:16px;padding:10px 2px 9px}
-  #trainGrid .gcard{flex:0 0 calc(25% - 7.5px)}
   #content{padding:14px 16px 60px}
 }
 /* ---- 手机：侧栏改底部标签栏 ---- */
@@ -421,6 +425,7 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
   .bookbar{gap:7px}
   .bookbar .volbtn{padding:5px 12px;font-size:15.5px}
   #bookProgTxt{min-width:0!important;font-size:15px}
+  .unitrow .uopen{display:none}
   #topbar{height:auto;min-height:54px;flex-wrap:wrap;padding:8px 12px}
   #topbar .right{width:100%;order:3}
   #topbar .kidbar{max-width:none;width:100%}
@@ -431,13 +436,28 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
 }
 @media(max-width:620px){
   #topbar .ttl{font-size:19px}
-  #trainGrid .gcard{flex:0 0 calc(50% - 5px)}
+  #trainGrid{grid-template-columns:repeat(2,1fr)}
   .sharecard{flex-direction:column;align-items:stretch;text-align:center;gap:10px}
   .diffbar{padding:10px;gap:5px}
   .diffbar .lb{display:none}
   .diffbar button{flex:1;padding:6px 6px;font-size:15px;min-width:0}
   .seghead h2{font-size:19px}
 }
+.habitRow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.habitRow:last-child{border-bottom:0}
+.habitRow .hn{flex:0 0 116px;font-size:16px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.habitRow .hrail{flex:1;height:10px;background:#eef0f4;border-radius:10px;overflow:hidden;min-width:60px}
+.habitRow .hrail span{display:block;height:100%;border-radius:10px;transition:.4s}
+.habitRow .hv{flex:0 0 74px;text-align:right;font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+.sceneGrid{display:flex;flex-wrap:wrap;gap:8px}
+.sceneGrid button{border:1.5px solid #e2eade;background:#fff;border-radius:12px;padding:9px 13px;
+  font-family:inherit;font-size:16px;cursor:pointer;color:#4a5a46;transition:.15s;display:flex;align-items:center;gap:7px}
+.sceneGrid button:hover{border-color:#a9d29f;background:#f7fbf5}
+.sceneGrid button:active{transform:scale(.96)}
+.sceneGrid .sicon{width:24px;height:24px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:14px;font-weight:700;flex:none}
+.sceneGrid .sval{font-weight:700;font-variant-numeric:tabular-nums}
+.sceneGrid .plus .sval{color:#22a97a}.sceneGrid .minus .sval{color:#dc5a5a}
 /* ===== 账号登录门 ===== */
 #authGate{position:fixed;inset:0;z-index:10000;background:#eaf4e6;display:flex;align-items:center;justify-content:center;padding:18px}
 #authGate.hide{display:none}
@@ -587,6 +607,7 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
         <div class="bookprog" id="bookProg"><i style="width:0%"></i></div>
         <span class="sub" id="bookProgTxt" style="min-width:132px"></span>
       </div>
+      <div class="booktip">点任意单元就能展开看课文要点，<b>不用完成上一个才进下一个</b>；「已学」只是做个标记，随时可以切换回来。</div>
       <div id="bookUnits"></div>
       <div class="fieldrow" style="margin-top:12px">
         <button class="btn ghost mini" id="bookAdd">＋ 加一个单元</button>
@@ -690,6 +711,12 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
     </div>
 
     <div class="card">
+      <div class="section-head"><h2>每项坚持了几天 <span class="hint">看哪项习惯在掉队</span></h2></div>
+      <div id="rptHabit"></div>
+      <div class="note">统计本周（周一到今天）每项任务的完成天数。天数是按"该项当天该做"来算的，所以周二才加的新任务不会算周一缺勤。</div>
+    </div>
+
+    <div class="card">
       <div class="section-head"><h2>错题与复习</h2><span class="hint" id="rptMHint">—</span></div>
       <div class="cmp" id="rptMistakes"></div>
       <div class="sub" id="rptMTip" style="margin-top:12px"></div>
@@ -773,7 +800,9 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
     <div class="card">
       <div class="section-head"><h2>补录线下积分 <span class="hint">家长专用 · 孩子看不到入口</span></h2></div>
       <div class="note" style="margin-top:0;border-top:0;padding-top:0">以前纸质的、线下的积分，在这里补进去。选好孩子、填分数和原因，补录后会算进累计积分和可用积分。孩子在打卡页看不到这个入口。</div>
-      <div class="fieldrow" style="margin-top:12px">
+      <div class="sub" style="margin:14px 0 8px">常用场景 · 点一下就记（记在下方选中的孩子名下）</div>
+      <div class="sceneGrid" id="sceneGrid"></div>
+      <div class="fieldrow" style="margin-top:14px">
         <label>给孩子<select id="adjKid" style="width:130px"></select></label>
         <label>积分<input id="adjPts" type="number" style="width:90px" placeholder="可正可负"></label>
         <label>原因<input id="adjReason" style="width:170px" placeholder="如：暑假阅读打卡"></label>
@@ -1134,6 +1163,19 @@ function subjStats(){
   });
   return map;
 }
+function habitStats(){
+  var days=weekDayList(0).filter(function(d){return dk(d)<=today();});
+  return kid().tasks.map(function(t){
+    var due=0,done=0;
+    days.forEach(function(d){
+      if(!taskDueOn(t,d))return;          // 只统计该项当天该做的
+      due++;
+      var x=data.records[dk(d)]&&data.records[dk(d)][kid().id];
+      if(x&&(x.done||[]).indexOf(t.id)>=0)done++;
+    });
+    return {t:t,due:due,done:done,rate:due?Math.round(done/due*100):0};
+  }).filter(function(x){return x.due>0;});
+}
 function mStats(){
   var a=kid().mistakes,total=a.length,due=0,mast=0,ok7=0,rev7=0,new7=0,from=shiftDay(-6);
   a.forEach(function(m){
@@ -1238,6 +1280,20 @@ function renderReport(){
       '<div class="snm">'+esc(x)+'</div><div class="sb"><span style="width:'+pc+'%"></span></div>'+
       '<div class="sv">'+m.done+'/'+m.due+' · '+pc+'%</div></div>';
   }).join('');
+
+  /* 每项坚持天数 */
+  var hb=document.getElementById('rptHabit');
+  if(hb){
+    var hs=habitStats();
+    hs.sort(function(a,b){return a.rate-b.rate;});   // 完成率低的排前面，先看掉队的
+    if(!hs.length){hb.innerHTML='<div class="empty-hint">本周还没有排任务</div>';}
+    else hb.innerHTML=hs.map(function(x){
+      var c=x.rate>=80?'#22a97a':(x.rate>=50?'#e0972b':'#dc5a5a');
+      return '<div class="habitRow"><div class="hn" title="'+esc(x.t.n)+'">'+esc(x.t.n)+'</div>'+
+        '<div class="hrail"><span style="width:'+x.rate+'%;background:'+c+'"></span></div>'+
+        '<div class="hv">'+x.done+'/'+x.due+' 天</div></div>';
+    }).join('');
+  }
 
   /* 错题 */
   var ms2=mStats();
@@ -1946,6 +2002,7 @@ function renderBooks(){
       html+='<div class="unitrow'+(dn?' done':'')+'" data-i="'+i+'">'+
         '<div class="uhead"><div class="unum">'+(i+1)+'</div>'+
           '<div class="uname">'+esc(u.u)+'</div>'+
+          '<div class="uopen">点开看课文</div>'+
           '<div class="uarrow">›</div></div>'+
         '<div class="ubody"><ul style="margin:0;padding:0">'+
           (u.k||[]).map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+
@@ -2992,9 +3049,44 @@ function renderCustom(){
   data.settings.subjects.forEach(function(s){var o=document.createElement('option');o.value=s.k;o.textContent=s.k;sel.appendChild(o);});
   if(cv)sel.value=cv;
   renderNtDays();
+  renderScenes();
   renderAdjustments();
 }
 
+/* ---- 常用加减分场景 ---- */
+var SCENES=[
+  {n:'被表扬',p:5,c:'#22a97a'},
+  {n:'主动帮忙',p:3,c:'#22a97a'},
+  {n:'作业认真',p:2,c:'#22a97a'},
+  {n:'进步奖',p:5,c:'#22a97a'},
+  {n:'迟到',p:-2,c:'#dc5a5a'},
+  {n:'打架',p:-5,c:'#dc5a5a'},
+  {n:'被批评',p:-3,c:'#dc5a5a'},
+  {n:'拖拉磨蹭',p:-2,c:'#dc5a5a'}
+];
+function renderScenes(){
+  var box=document.getElementById('sceneGrid');if(!box)return;
+  box.innerHTML=SCENES.map(function(s,i){
+    var plus=s.p>=0;
+    return '<button class="'+(plus?'plus':'minus')+'" data-scene="'+i+'" title="给下方选中的孩子记一笔">'+
+      '<span class="sicon" style="background:'+s.c+'">'+(plus?'+':'−')+'</span>'+
+      '<span>'+esc(s.n)+' <span class="sval">'+(plus?'+':'')+s.p+'</span></span></button>';
+  }).join('');
+  box.querySelectorAll('[data-scene]').forEach(function(btn){
+    btn.onclick=function(){
+      var i=parseInt(btn.getAttribute('data-scene'),10),s=SCENES[i];
+      var sel=document.getElementById('adjKid');
+      var id=(sel&&sel.value)||kid().id;
+      var kd=data.kids.filter(function(x){return x.id===id;})[0];
+      if(!kd){toast('先选一个孩子');return;}
+      if(!kd.adjustments)kd.adjustments=[];
+      kd.adjustments.push({id:'a'+Date.now()+Math.floor(Math.random()*1000),
+        pts:s.p,reason:s.n,date:today(),ts:Date.now()});
+      save();renderAll();
+      toast((s.p>=0?'+':'')+s.p+' 分 · '+s.n+' · '+kd.name);
+    };
+  });
+}
 /* ---- 家长补录的线下积分流水 ---- */
 function renderAdjustments(){
   var sel=document.getElementById('adjKid'),box=document.getElementById('adjList');
