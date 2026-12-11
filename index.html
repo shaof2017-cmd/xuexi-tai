@@ -130,6 +130,29 @@ td input,td select{width:100%;padding:6px 8px;font-size:16px}
 .gbar span{display:block;height:100%;background:var(--green);border-radius:10px}
 .reward{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:#fff}
 .reward .rname{flex:1;font-size:18px;font-weight:500}.reward .rcost{font-size:17px;color:var(--amber);font-weight:600}
+.ptsOverview{display:grid;grid-template-columns:220px 1fr;gap:16px;align-items:stretch}
+.po-main{background:linear-gradient(135deg,var(--g2),#8ec97a);border-radius:18px;padding:22px 18px;text-align:center;color:#fff;display:flex;flex-direction:column;justify-content:center}
+.po-num{font-size:52px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 2px 6px rgba(0,0,0,.12)}
+.po-lb{font-size:16px;margin-top:9px;opacity:.95}
+.po-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.po-stat{border:1px solid var(--line);border-radius:14px;padding:13px 15px;background:#fff}
+.po-stat .v{font-size:26px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.po-stat .l{font-size:14.5px;color:var(--muted);margin-top:3px}
+.po-stat.pos .v{color:var(--g2)}.po-stat.neg .v{color:#dc5a5a}
+.wptsRow{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:10px 2px;border-bottom:1px solid var(--line)}
+.wptsRow:last-child{border-bottom:0}
+.wptsRow .wd{font-size:16px;color:var(--gt);font-weight:600}
+.wptsRow .bar{height:10px;background:#eef0f4;border-radius:10px;overflow:hidden}
+.wptsRow .bar i{display:block;height:100%;background:linear-gradient(90deg,#8ec97a,#4aa653);border-radius:10px}
+.wptsRow .wv{font-size:17px;font-weight:700;color:var(--g2);font-variant-numeric:tabular-nums;min-width:52px;text-align:right}
+.wptsRow.future .wd,.wptsRow.future .wv{color:#b9c4b3}
+.wptsRow .det{grid-column:1/-1;font-size:14px;color:var(--muted);margin-top:-4px}
+@media(max-width:720px){
+  .ptsOverview{grid-template-columns:1fr}
+  .po-main{padding:18px}
+  .po-num{font-size:44px}
+  .wptsRow{grid-template-columns:52px 1fr auto;gap:8px}
+}
 .fieldrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
 .fieldrow label{font-size:17px;color:var(--muted);min-width:90px}
 .note{font-size:16px;color:var(--muted);line-height:1.7;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
@@ -678,6 +701,17 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
   <div id="v-shop" style="display:none">
     <div class="hero green"><div style="flex:1"><div class="ht">奖励商店</div>
       <div class="hs">积分换奖励 · 兑换需家长确认后生效</div></div></div>
+    <div class="card">
+      <div class="section-head"><h2>我的积分</h2><span class="hint" id="ptsWho">—</span></div>
+      <div class="ptsOverview">
+        <div class="po-main"><div class="po-num" id="poAvail">0</div><div class="po-lb">当前可用积分</div></div>
+        <div class="po-stats" id="poStats"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-head"><h2>本周积分清单</h2><span class="hint" id="ptsWeekRange">—</span></div>
+      <div id="ptsWeekList"></div>
+    </div>
     <div class="card"><div class="section-head"><h2>可兑换奖励</h2></div><div id="rewardList"></div></div>
     <div class="card">
       <div class="section-head"><h2>待确认兑换</h2><span class="hint">家长在这里点通过</span></div>
@@ -902,7 +936,16 @@ var DEFAULTS={
   ],
   records:{}
 };
-var data=load(),cur=0,todoFilter='全部',mSub='全部',quizState=null;
+var data=load(),cur=0,todoFilter='全部',mSub='语文',quizState=null;
+/* 错题本只认「学科」：语数英科 + 家长自定义学科；排除生活习惯类 */
+var NON_COURSE_SUBS=['运动','娱乐','家务','心情日志'];
+function courseSubs(){
+  var out=['语文','数学','英语','科学'];
+  (data.settings.subjects||[]).forEach(function(s){
+    if(out.indexOf(s.k)<0&&NON_COURSE_SUBS.indexOf(s.k)<0)out.push(s.k);
+  });
+  return out;
+}
 try{var _ck=parseInt(localStorage.getItem('home edu.cur'),10);if(_ck>=0&&_ck<data.kids.length)cur=_ck;}catch(e){}
 var pomo={running:false,remaining:0,total:0,estimate:0};
 
@@ -1386,14 +1429,14 @@ function tickPomo(){
 function isDue(m){return !m.due||m.due<=today();}
 function isMastered(m){return (m.box||0)>=4;}
 function renderMSubTabs(){
-  var w=document.getElementById('mSubTabs');w.innerHTML='';var arr=['全部'];
-  data.settings.subjects.forEach(function(s){arr.push(s.k);});
+  var w=document.getElementById('mSubTabs');w.innerHTML='';var arr=courseSubs();
+  if(arr.indexOf(mSub)<0)mSub=arr[0];
   arr.forEach(function(s){var el=document.createElement('div');el.className='subtab'+(s===mSub?' active':'');
     el.textContent=s;el.onclick=function(){mSub=s;renderMSubTabs();};w.appendChild(el);});
 }
 function renderMFilterSel(){
   var sel=document.getElementById('mFilterSub'),cv=sel.value;sel.innerHTML='<option value="all">全部科目</option>';
-  data.settings.subjects.forEach(function(s){var o=document.createElement('option');o.value=s.k;o.textContent=s.k;sel.appendChild(o);});
+  courseSubs().forEach(function(s){var o=document.createElement('option');o.value=s;o.textContent=s;sel.appendChild(o);});
   if(cv)sel.value=cv;
 }
 function filteredMistakes(){
@@ -1496,7 +1539,66 @@ function renderGoals(){
       if(i>=0){kid().goals.splice(i,1);save();renderGoals();}};});
   });
 }
+/* ---- 积分总览 + 本周积分清单 ---- */
+function dayPoints(kidId,key){
+  // 返回某天该孩子的积分明细：task 打卡分 / bonus 番茄奖励 / adj 家长补录 / redeem 兑换支出
+  var d={task:0,bonus:0,adj:0,redeem:0};
+  var x=data.records[key]&&data.records[key][kidId];
+  var kd=data.kids.filter(function(y){return y.id===kidId;})[0]||{};
+  if(x&&x.done)x.done.forEach(function(id){
+    var t=(kd.tasks||[]).filter(function(y){return y.id===id;})[0];
+    if(t)d.task+=(Number(t.p)||0);
+  });
+  if(x&&x.bonus)d.bonus+=(Number(x.bonus)||0);   // 番茄奖励在打卡时已并入 bonus，不再重复计
+  (kd.adjustments||[]).forEach(function(a){if(a.date===key&&a.pts)d.adj+=(Number(a.pts)||0);});
+  (kd.redeems||[]).forEach(function(r){if(r.approved&&r.date===key)d.redeem-=(Number(r.cost)||0);});
+  d.income=d.task+d.bonus+d.adj;                  // 收入（不含兑换支出）
+  d.total=d.income+d.redeem;                      // 当日净变化
+  return d;
+}
+function renderPtsOverview(){
+  var k=kid(),who=document.getElementById('ptsWho');
+  if(who)who.textContent='正在看：'+k.name+'（'+k.grade+'）';
+  var earned=totalEarned(k.id),sp=spent(k.id),av=available();
+  var adjTotal=0;(k.adjustments||[]).forEach(function(a){adjTotal+=(Number(a.pts)||0);});
+  var ps=document.getElementById('poStats');
+  if(ps)ps.innerHTML=[
+    {v:earned,l:'累计获得',cls:'pos'},
+    {v:sp,l:'已兑换',cls:'neg'},
+    {v:adjTotal,l:'家长补录',cls:adjTotal>=0?'pos':'neg'},
+    {v:k.redeems.filter(function(r){return !r.approved;}).length,l:'待确认兑换',cls:''}
+  ].map(function(s){return '<div class="po-stat '+s.cls+'"><div class="v">'+s.v+'</div><div class="l">'+s.l+'</div></div>';}).join('');
+  var avEl=document.getElementById('poAvail');if(avEl)avEl.textContent=av;
+
+  var days=weekDayList(0),rows=[],maxTotal=1,wIncome=0,wRedeem=0;
+  days.forEach(function(d){
+    var key=dk(d),p=dayPoints(k.id,key);
+    if(key<=today()){wIncome+=p.income;wRedeem+=(-p.redeem);}
+    rows.push({key:key,d:d,p:p,future:key>today()});
+    if(Math.abs(p.total)>maxTotal)maxTotal=Math.abs(p.total);
+  });
+  var wr=document.getElementById('ptsWeekRange');
+  if(wr)wr.textContent=dk(days[0]).slice(5).replace('-','/')+' – '+dk(days[6]).slice(5).replace('-','/')+
+    ' · 本周获得 +'+wIncome+(wRedeem?' 分，兑换 -'+wRedeem+' 分':' 分');
+  var wl=document.getElementById('ptsWeekList');
+  if(wl)wl.innerHTML=rows.map(function(r){
+    var p=r.p,lbl=['日','一','二','三','四','五','六'][r.d.getDay()];
+    var bits=[];
+    if(p.task)bits.push('打卡 +'+p.task);
+    if(p.bonus)bits.push('专注 +'+p.bonus);
+    if(p.adj)bits.push('补录 '+(p.adj>0?'+':'')+p.adj);
+    if(p.redeem)bits.push('兑换 '+p.redeem);
+    var det=bits.length?bits.join(' · '):'—';
+    var w=Math.round(Math.abs(p.total)/maxTotal*100);
+    return '<div class="wptsRow'+(r.future?' future':'')+'">'+
+      '<div class="wd">周'+lbl+'</div>'+
+      '<div class="bar"><i style="width:'+w+'%"></i></div>'+
+      '<div class="wv">'+(r.future?'—':(p.total>0?'+':'')+p.total)+'</div>'+
+      '<div class="det">'+det+'</div></div>';
+  }).join('');
+}
 function renderShop(){
+  renderPtsOverview();
   var k=kid(),rl=document.getElementById('rewardList');rl.innerHTML='';
   k.rewards.forEach(function(rw){
     var ok=available()>=rw.cost,el=document.createElement('div');el.className='reward';
