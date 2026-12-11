@@ -122,6 +122,10 @@ td input,td select{width:100%;padding:6px 8px;font-size:16px}
 .mitem{display:flex;align-items:flex-start;gap:12px;padding:12px 13px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:#fff}
 .mitem .body{flex:1;min-width:0}.mitem .q{font-size:18px;font-weight:500;white-space:pre-wrap;word-break:break-word}
 .mitem .a{font-size:16px;color:var(--muted);margin-top:4px;white-space:pre-wrap;word-break:break-word}
+.mCleanBar{margin:2px 0 12px;padding:10px 14px;background:#fff8f8;border:1px solid #f0d9d9;border-radius:12px;
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:15.5px;color:#9a6a6a}
+.mCleanBar .cb-txt{flex:1;min-width:160px}
+.mCleanBar .cb-txt b{color:#c94a4a}
 .pill{font-size:15px;padding:2px 9px;border-radius:20px;background:var(--bg);color:var(--muted);display:inline-block;margin:5px 4px 0 0}
 .pill.mastered{background:#e7f6ef;color:var(--green)}.pill.due{background:#fdf1dc;color:var(--amber)}
 .goalrow{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:#fff}
@@ -130,6 +134,12 @@ td input,td select{width:100%;padding:6px 8px;font-size:16px}
 .gbar span{display:block;height:100%;background:var(--green);border-radius:10px}
 .reward{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:#fff}
 .reward .rname{flex:1;font-size:18px;font-weight:500}.reward .rcost{font-size:17px;color:var(--amber);font-weight:600}
+.wknav{display:flex;gap:6px;align-items:center}
+.wkbtn{border:1.5px solid var(--line);background:#fff;color:var(--muted);border-radius:10px;min-width:38px;height:36px;
+  font-family:inherit;font-size:20px;line-height:1;cursor:pointer;transition:.15s}
+.wkbtn.wide{font-size:15px;padding:0 12px}
+.wkbtn:hover{border-color:var(--g2);color:var(--g2)}
+.wkbtn:disabled{opacity:.4;cursor:default}
 .ptsOverview{display:grid;grid-template-columns:220px 1fr;gap:16px;align-items:stretch}
 .po-main{background:linear-gradient(135deg,var(--g2),#8ec97a);border-radius:18px;padding:22px 18px;text-align:center;color:#fff;display:flex;flex-direction:column;justify-content:center}
 .po-num{font-size:52px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 2px 6px rgba(0,0,0,.12)}
@@ -680,6 +690,7 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
         <select id="mFilterDays"><option value="0">全部时间</option><option value="7">近7天</option><option value="30">近30天</option></select>
         <button class="btn" id="mReviewBtn">生成清单</button><button class="btn ghost" id="quizBtn">开始练习</button>
       </div>
+      <div id="mCleanBar"></div>
       <div id="mList"></div>
     </div>
   </div>
@@ -709,7 +720,14 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
       </div>
     </div>
     <div class="card">
-      <div class="section-head"><h2>本周积分清单</h2><span class="hint" id="ptsWeekRange">—</span></div>
+      <div class="section-head"><h2 id="ptsWeekTitle">本周积分清单</h2>
+        <div class="wknav">
+          <button class="wkbtn" id="ptsWeekPrev" title="上一周">‹</button>
+          <button class="wkbtn wide" id="ptsWeekNow">本周</button>
+          <button class="wkbtn" id="ptsWeekNext" title="下一周">›</button>
+        </div>
+      </div>
+      <div class="sub" id="ptsWeekRange" style="margin:-4px 0 8px">—</div>
       <div id="ptsWeekList"></div>
     </div>
     <div class="card"><div class="section-head"><h2>可兑换奖励</h2></div><div id="rewardList"></div></div>
@@ -1451,7 +1469,29 @@ function filteredMistakes(){
   });
 }
 function renderPractice(){renderMList();}
+function nonCourseMistakes(){
+  // 历史遗留的非学科错题：sub 命中生活习惯类，或未分类/空
+  return kid().mistakes.filter(function(m){
+    var s=String(m.sub||'').trim();
+    return !s||NON_COURSE_SUBS.indexOf(s)>=0;
+  });
+}
+function renderMCleanBar(){
+  var box=document.getElementById('mCleanBar');if(!box)return;
+  var list=nonCourseMistakes();
+  if(!list.length){box.innerHTML='';return;}
+  var names={};list.forEach(function(m){var s=String(m.sub||'未分类');names[s]=(names[s]||0)+1;});
+  var tags=Object.keys(names).map(function(s){return s+' '+names[s]+' 道';}).join('、');
+  box.innerHTML='<div class="cb-txt">发现 <b>'+list.length+'</b> 道非学科错题（'+esc(tags)+'），可一次清理</div>'+
+    '<button class="btn danger mini" id="mCleanBtn">清理</button>';
+  document.getElementById('mCleanBtn').onclick=function(){
+    if(!confirm('确定清理这 '+list.length+' 道非学科错题？不可恢复。'))return;
+    kid().mistakes=kid().mistakes.filter(function(m){return list.indexOf(m)<0;});
+    save();renderAll();toast('已清理 '+list.length+' 道非学科错题');
+  };
+}
 function renderMList(){
+  renderMCleanBar();
   var w=document.getElementById('mList'),list=filteredMistakes();
   if(!list.length){w.innerHTML='<div class="empty-hint">'+(kid().mistakes.length?'没有符合筛选的错题':'还没有错题，在上面录入第一道吧')+'</div>';return;}
   list.sort(function(a,b){return (a.due||'')<(b.due||'')?-1:1;});w.innerHTML='';
@@ -1556,6 +1596,7 @@ function dayPoints(kidId,key){
   d.total=d.income+d.redeem;                      // 当日净变化
   return d;
 }
+var ptsWeekBack=0;   // 0=本周，1=上周，2=上上周；最大只看历史周
 function renderPtsOverview(){
   var k=kid(),who=document.getElementById('ptsWho');
   if(who)who.textContent='正在看：'+k.name+'（'+k.grade+'）';
@@ -1570,16 +1611,22 @@ function renderPtsOverview(){
   ].map(function(s){return '<div class="po-stat '+s.cls+'"><div class="v">'+s.v+'</div><div class="l">'+s.l+'</div></div>';}).join('');
   var avEl=document.getElementById('poAvail');if(avEl)avEl.textContent=av;
 
-  var days=weekDayList(0),rows=[],maxTotal=1,wIncome=0,wRedeem=0;
+  var days=weekDayList(ptsWeekBack),rows=[],maxTotal=1,wIncome=0,wRedeem=0;
   days.forEach(function(d){
     var key=dk(d),p=dayPoints(k.id,key);
     if(key<=today()){wIncome+=p.income;wRedeem+=(-p.redeem);}
     rows.push({key:key,d:d,p:p,future:key>today()});
     if(Math.abs(p.total)>maxTotal)maxTotal=Math.abs(p.total);
   });
+  var title=document.getElementById('ptsWeekTitle');
+  if(title)title.textContent=ptsWeekBack===0?'本周积分清单':(ptsWeekBack===1?'上周积分清单':(ptsWeekBack+' 周前积分清单'));
+  var nowBtn=document.getElementById('ptsWeekNow');
+  if(nowBtn)nowBtn.textContent=ptsWeekBack===0?'本周':'回到本周';
+  var nextBtn=document.getElementById('ptsWeekNext');
+  if(nextBtn)nextBtn.disabled=(ptsWeekBack<=0);
   var wr=document.getElementById('ptsWeekRange');
   if(wr)wr.textContent=dk(days[0]).slice(5).replace('-','/')+' – '+dk(days[6]).slice(5).replace('-','/')+
-    ' · 本周获得 +'+wIncome+(wRedeem?' 分，兑换 -'+wRedeem+' 分':' 分');
+    ' · 获得 +'+wIncome+(wRedeem?' 分，兑换 -'+wRedeem+' 分':' 分')+(ptsWeekBack?'（历史记录）':'');
   var wl=document.getElementById('ptsWeekList');
   if(wl)wl.innerHTML=rows.map(function(r){
     var p=r.p,lbl=['日','一','二','三','四','五','六'][r.d.getDay()];
@@ -3998,6 +4045,13 @@ if(acOutBtn)acOutBtn.onclick=function(){
     save();renderAll();
     toast((pts>=0?'已补录 +':'已扣回 ')+pts+' 分给 '+kd.name);
   };
+})();
+/* ---- 积分清单周切换 ---- */
+(function(){
+  var prev=document.getElementById('ptsWeekPrev'),next=document.getElementById('ptsWeekNext'),now=document.getElementById('ptsWeekNow');
+  if(prev)prev.onclick=function(){ptsWeekBack++;renderPtsOverview();};
+  if(next)next.onclick=function(){if(ptsWeekBack>0){ptsWeekBack--;renderPtsOverview();}};
+  if(now)now.onclick=function(){ptsWeekBack=0;renderPtsOverview();};
 })();
 /* ---- 启动 ---- */
 buildShell();
