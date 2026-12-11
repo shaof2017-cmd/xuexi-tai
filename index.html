@@ -470,9 +470,24 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
     <input id="authEmail" type="email" inputmode="email" autocomplete="username" placeholder="例如 name@qq.com">
     <label>密码</label>
     <input id="authPass" type="password" autocomplete="current-password" placeholder="至少 6 位">
-    <button class="btn" id="authGo">登录</button>
+    <div id="authForgotWrap" style="text-align:right;margin-top:8px">
+      <a id="authForgot" style="font-size:15px;color:#3d7bbf;cursor:pointer">忘记密码？</a>
+    </div>
+    <button class="btn" id="authGo" style="margin-top:14px">登录</button>
     <div class="authErr" id="authErr"></div>
     <div class="authFoot" id="authFoot">还没账号？点上面「注册」，用邮箱建一个</div>
+  </div>
+  <div class="authCard" id="resetCard" style="display:none">
+    <div class="alogo">🔑</div>
+    <h1>设置新密码</h1>
+    <div class="asub" id="resetSub">给账号换个新密码</div>
+    <label>新密码</label>
+    <input id="resetPass" type="password" autocomplete="new-password" placeholder="至少 6 位">
+    <label style="margin-top:10px">再输一次</label>
+    <input id="resetPass2" type="password" autocomplete="new-password" placeholder="重复新密码">
+    <button class="btn" id="resetGo" style="margin-top:18px">确认修改</button>
+    <div class="authErr" id="resetErr"></div>
+    <div class="authFoot"><a id="resetBack">返回登录</a></div>
   </div>
 </div>
 <div class="wrap">
@@ -756,6 +771,18 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
       <div class="note" id="pinNote">未设置。设置后，打开「报告」「定制」需要输入 PIN；孩子打卡、做练习完全不受影响。</div>
     </div>
     <div class="card">
+      <div class="section-head"><h2>补录线下积分 <span class="hint">家长专用 · 孩子看不到入口</span></h2></div>
+      <div class="note" style="margin-top:0;border-top:0;padding-top:0">以前纸质的、线下的积分，在这里补进去。选好孩子、填分数和原因，补录后会算进累计积分和可用积分。孩子在打卡页看不到这个入口。</div>
+      <div class="fieldrow" style="margin-top:12px">
+        <label>给孩子<select id="adjKid" style="width:130px"></select></label>
+        <label>积分<input id="adjPts" type="number" style="width:90px" placeholder="可正可负"></label>
+        <label>原因<input id="adjReason" style="width:170px" placeholder="如：暑假阅读打卡"></label>
+        <button class="btn" id="adjAdd">补录</button>
+      </div>
+      <div id="adjList"></div>
+      <div class="note">负分可以扣回（比如录错了填 -5）。每笔都留记录，可随时删除。</div>
+    </div>
+    <div class="card">
       <div class="section-head"><h2>数据同步与备份</h2></div>
       <div class="fieldrow"><button class="btn ghost" id="syncBtn">生成同步码</button><button class="btn ghost" id="importCodeBtn">导入同步码</button>
         <button class="btn ghost" id="exportBtn">下载备份</button><button class="btn ghost" id="importFileBtn">导入文件</button>
@@ -916,7 +943,13 @@ function dailyEarned(kidId,key){
   var pts=0;(r.done||[]).forEach(function(id){var t=k.tasks.filter(function(x){return x.id===id;})[0];if(t)pts+=(t.p||0);});
   return pts+(r.bonus||0);
 }
-function totalEarned(kidId){var s=0;Object.keys(data.records).forEach(function(k){s+=dailyEarned(kidId,k);});return s;}
+function totalEarned(kidId){
+  var s=0;Object.keys(data.records).forEach(function(k){s+=dailyEarned(kidId,k);});
+  // 家长补录的线下积分（历史积分、奖励等），单列流水，计入累计
+  var kd=data.kids.filter(function(x){return x.id===kidId;})[0];
+  if(kd&&kd.adjustments)(kd.adjustments).forEach(function(a){s+=(Number(a.pts)||0);});
+  return s;
+}
 function spent(kidId){var s=0;var k=data.kids.filter(function(x){return x.id===kidId;})[0];if(!k)return 0;
   (k.redeems||[]).forEach(function(r){if(r.approved)s+=(r.cost||0);});return s;}
 function available(){return Math.max(0,totalEarned(kid().id)-spent(kid().id));}
@@ -2959,6 +2992,42 @@ function renderCustom(){
   data.settings.subjects.forEach(function(s){var o=document.createElement('option');o.value=s.k;o.textContent=s.k;sel.appendChild(o);});
   if(cv)sel.value=cv;
   renderNtDays();
+  renderAdjustments();
+}
+
+/* ---- 家长补录的线下积分流水 ---- */
+function renderAdjustments(){
+  var sel=document.getElementById('adjKid'),box=document.getElementById('adjList');
+  if(!sel||!box)return;
+  var cv=sel.value;
+  sel.innerHTML='';
+  data.kids.forEach(function(k,i){
+    var o=document.createElement('option');o.value=k.id;o.textContent=k.name;sel.appendChild(o);
+  });
+  if(cv)sel.value=cv;
+  var id=sel.value;
+  var kd=data.kids.filter(function(x){return x.id===id;})[0];
+  var list=(kd&&kd.adjustments)||[];
+  if(!list.length){box.innerHTML='<div class="sub" style="margin-top:10px">还没有补录记录。</div>';return;}
+  var total=list.reduce(function(s,a){return s+(Number(a.pts)||0);},0);
+  var h='<div class="sub" style="margin:12px 0 8px">该孩子共补录 <b style="color:#397c3e">'+total+'</b> 分</div>';
+  list.slice().reverse().forEach(function(a,i){
+    var idx=list.indexOf(a);
+    var sign=(Number(a.pts)>=0?'+':'');
+    h+='<div class="todo" style="padding:9px 12px">'+
+      '<div class="ic" style="background:'+(Number(a.pts)>=0?'#22a97a':'#dc5a5a')+'">'+(Number(a.pts)>=0?'+':'−')+'</div>'+
+      '<div style="flex:1"><div class="nm" style="font-size:17px">'+sign+(a.pts||0)+' 分</div>'+
+      '<div class="meta">'+esc(a.reason||'线下积分')+' · '+esc(a.date||'')+'</div></div>'+
+      '<button class="btn danger mini" data-adj="'+idx+'">删</button></div>';
+  });
+  box.innerHTML=h;
+  box.querySelectorAll('button[data-adj]').forEach(function(btn){
+    btn.onclick=function(){
+      var i=parseInt(btn.getAttribute('data-adj'),10);
+      if(!confirm('删除这笔补录？积分会相应扣回。'))return;
+      kd.adjustments.splice(i,1);save();renderAll();toast('已删除补录');
+    };
+  });
 }
 
 /* 绿野布局：把原有 nav / kidbar 搬进侧栏和顶栏，功能绑定不变 */
@@ -3213,6 +3282,35 @@ function authSignIn(email,pass){
     authSetSession(j);return j;
   });
 }
+function authRecover(email){
+  // emailRedirectTo 让重置邮件跳回本页面；须在 Supabase 的 Redirect URLs 白名单里
+  var back=location.origin+location.pathname;
+  return authApi('recover',{email:email,redirect_to:back,
+    options:{redirectTo:back,emailRedirectTo:back}});
+}
+function authUpdatePassword(newPass){
+  return fetch(AUTH_URL+'/auth/v1/user',{
+    method:'PUT',
+    headers:{'apikey':AUTH_KEY,'Content-Type':'application/json','Authorization':'Bearer '+auth.token},
+    body:JSON.stringify({password:newPass})
+  }).then(function(r){
+    return r.text().then(function(t){
+      var j={};try{j=JSON.parse(t)||{};}catch(e){}
+      if(!r.ok){var e2=new Error(j.msg||j.message||('HTTP '+r.status));e2.status=r.status;throw e2;}
+      return j;
+    });
+  });
+}
+/* 捕获密码重置链接跳回时 URL hash 里的 access_token */
+var resetToken=null;
+function grabResetToken(){
+  try{
+    var h=(location.hash||'').replace(/^#/,'');
+    var p={};h.split('&').forEach(function(kv){var a=kv.split('=');p[a[0]]=decodeURIComponent(a[1]||'');});
+    if(p.type==='recovery'&&p.access_token){resetToken=p.access_token;}
+  }catch(e){}
+  return !!resetToken;
+}
 function authRefresh(){
   if(!auth.refresh)return Promise.reject(new Error('登录已过期'));
   return authApi('token?grant_type=refresh_token',{refresh_token:auth.refresh}).then(function(j){
@@ -3297,6 +3395,8 @@ function mKid(a,b,bNewer){
   ['writings','sentNotes','redeems','goals'].forEach(function(f){
     out[f]=mUniq((a[f]||[]).concat(b[f]||[]));
   });
+  // 家长补录积分：按 id 取并集，避免两台设备互相覆盖
+  out.adjustments=mUniq((a.adjustments||[]).concat(b.adjustments||[]),function(x){return x.id;});
   var pl={},p1=a.poemLog||{},p2=b.poemLog||{};
   Object.keys(p1).forEach(function(k){pl[k]=p1[k];});
   Object.keys(p2).forEach(function(k){pl[k]=Math.max(pl[k]||0,p2[k]||0);});
@@ -3494,6 +3594,73 @@ if(_snb)_snb.onclick=function(){authGateShow();};
     if(e.key==='Enter'){e.preventDefault();authSubmit();}
   });
 });
+/* ---- 忘记密码：切换面板 + 发送重置邮件 ---- */
+function authResetPanel(show){
+  var login=document.querySelector('#authGate .authCard:not(#resetCard)');
+  var reset=document.getElementById('resetCard');
+  if(!login||!reset)return;
+  login.style.display=show?'none':'';
+  reset.style.display=show?'':'none';
+  var g=document.getElementById('authGate');if(g)g.classList.remove('hide');
+  if(!show){
+    try{history.replaceState(null,'',location.pathname);}catch(e){}
+    resetToken=null;
+    document.getElementById('resetPass').value='';
+    document.getElementById('resetPass2').value='';
+    document.getElementById('resetErr').textContent='';
+  }
+}
+function authForgot(){
+  var em=(document.getElementById('authEmail').value||'').trim();
+  var err=document.getElementById('authErr');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){
+    err.style.color='#c94a4a';err.textContent='先在上面填你的邮箱，再点忘记密码';return;
+  }
+  err.style.color='#2e6b34';
+  err.textContent='正在发送重置邮件…';
+  authRecover(em).then(function(){
+    err.textContent='重置邮件已发出，去邮箱查收（可能在垃圾箱）。点开里面的链接就能设新密码。';
+  }).catch(function(e){
+    err.style.color='#c94a4a';err.textContent='发送失败：'+String(e.message||'');
+  });
+}
+document.getElementById('authFoot').addEventListener('click',function(e){
+  if(e.target.tagName!=='A')return;
+  if(e.target.id==='forgotPw'){authForgot();}
+  else document.querySelector('.authTabs button[data-at="up"]').click();
+});
+/* 在登录底部加「忘记密码」链接 */
+(function(){
+  var foot=document.getElementById('authFoot');
+  if(foot&&!document.getElementById('forgotPw')){
+    foot.innerHTML='还没账号？点上面「注册」，用邮箱建一个 · <a href="javascript:;" id="forgotPw" style="color:#3d7bbf">忘记密码？</a>';
+  }
+})();
+document.getElementById('resetBack').onclick=function(){authResetPanel(false);};
+document.getElementById('resetGo').onclick=function(){
+  var p1=(document.getElementById('resetPass').value||'').trim();
+  var p2=(document.getElementById('resetPass2').value||'').trim();
+  var err=document.getElementById('resetErr');
+  err.style.color='#c94a4a';
+  if(p1.length<6){err.textContent='新密码至少 6 位';return;}
+  if(p1!==p2){err.textContent='两次输入的密码不一样';return;}
+  if(!resetToken){err.textContent='重置链接无效或已过期，请重新申请重置邮件';return;}
+  // 用重置令牌建立临时会话，再改密码
+  var go=document.getElementById('resetGo');go.disabled=true;go.textContent='修改中…';
+  authSetSession({access_token:resetToken,expires_in:3600,user:{}});
+  authUpdatePassword(p1).then(function(){
+    go.disabled=false;go.textContent='确认修改';
+    authClear();
+    authResetPanel(false);
+    toast('密码已更新，请用新密码登录');
+    document.getElementById('authPass').value='';
+  }).catch(function(e){
+    go.disabled=false;go.textContent='确认修改';
+    err.textContent='修改失败：'+String(e.message||'')+'，请重新申请重置邮件';
+  });
+};
+/* 若是从重置链接跳回来的，直接显示设置新密码面板 */
+if(grabResetToken())authResetPanel(true);
 function briefDateStr(){
   var d=new Date(),w=['日','一','二','三','四','五','六'];
   return (d.getMonth()+1)+'月'+d.getDate()+'日 周'+w[d.getDay()];
@@ -3617,6 +3784,27 @@ if(acOutBtn)acOutBtn.onclick=function(){
   if(!confirm('退出后，这台设备要重新登录才能看到数据。确定退出？'))return;
   authSignOut();
 };
+/* ---- 补录积分事件 ---- */
+(function(){
+  var sel=document.getElementById('adjKid'),add=document.getElementById('adjAdd');
+  if(!add)return;
+  if(sel)sel.onchange=function(){renderAdjustments();};
+  add.onclick=function(){
+    var id=(sel&&sel.value)||kid().id;
+    var kd=data.kids.filter(function(x){return x.id===id;})[0];
+    if(!kd){toast('先选一个孩子');return;}
+    var pts=parseInt((document.getElementById('adjPts').value||'').trim(),10);
+    var reason=(document.getElementById('adjReason').value||'').trim();
+    if(!pts||isNaN(pts)){toast('填积分，正数加分、负数扣分');return;}
+    if(!kd.adjustments)kd.adjustments=[];
+    kd.adjustments.push({id:'a'+Date.now()+Math.floor(Math.random()*1000),
+      pts:pts,reason:reason||'线下积分',date:today(),ts:Date.now()});
+    document.getElementById('adjPts').value='';
+    document.getElementById('adjReason').value='';
+    save();renderAll();
+    toast((pts>=0?'已补录 +':'已扣回 ')+pts+' 分给 '+kd.name);
+  };
+})();
 /* ---- 启动 ---- */
 buildShell();
 renderAll();setView('home');
@@ -3627,7 +3815,7 @@ if(authLogged()){
   /* 直接把同步交给 syncBoot：只有真的 401 才弹登录门，网络抖动只提示 */
   syncBoot();
 }else{
-  authGateShow();
+  if(!resetToken)authGateShow();   // 重置密码链接跳回来时，保持显示设置新密码面板
   syncStatus('还没登录，登录后自动同步。');
 }
 </script>
