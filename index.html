@@ -436,15 +436,22 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
 .unitrow.done{border-color:#cbe6c1;background:#fbfdfa}
 .unitrow.done .uname{color:#7d927a;text-decoration:line-through;text-decoration-color:#b9d4b0}
 .unitrow.done .unum{background:#d8efcf;color:#3a8c42}
+.unitrow .ubody .lesson{background:#f6faf4;border:1px solid #e2eddb;border-radius:12px;padding:11px 13px;margin:9px 0}
+.unitrow .ubody .lesson .ltitle{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.unitrow .ubody .lesson .ltitle b{font-size:17px;color:#2e6b34}
+.unitrow .ubody .lesson .recite-btn{flex:none;border:1px solid #bcd8bb;background:#fff;color:#3a8c42;border-radius:9px;
+  padding:5px 11px;font-size:14px;cursor:pointer;font-family:inherit}
+.unitrow .ubody .lesson .recite-btn:hover{background:#eef6ec}
+.unitrow .ubody .lesson .ltext{font-size:18px;line-height:2;color:#243524;white-space:pre-line;letter-spacing:.06em;transition:filter .15s}
+.unitrow .ubody .lesson .ltext.masked{filter:blur(7px);user-select:none;cursor:pointer}
+.unitrow .ubody .lesson .lnote{font-size:14px;color:#7b8f78;margin-top:7px;line-height:1.6}
+@media(max-width:620px){.unitrow .ubody{padding:0 12px 12px}.unitrow .ubody .lesson .ltext{font-size:17px}}
 .bookbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:12px}
 .bookbar .volbtn{border:1.5px solid #d9e5d2;background:#fff;border-radius:22px;padding:6px 15px;
   font-family:inherit;font-size:16.5px;color:#6b7a66;cursor:pointer}
 .bookbar .volbtn.on{background:var(--g2);border-color:var(--g2);color:#fff;font-weight:700}
 .bookprog{height:8px;background:#eef4e8;border-radius:8px;overflow:hidden;flex:1;min-width:90px}
 .bookprog i{display:block;height:100%;background:linear-gradient(90deg,#8ec97a,#4aa653);border-radius:8px}
-.booktip{font-size:15px;color:#5c6b57;background:#f4f9f1;border:1px solid #e2ecda;border-radius:10px;
-  padding:8px 12px;margin:0 0 11px;line-height:1.55}
-.booktip b{color:var(--g)}
 /* ---- 平板：iPad 竖屏 / 学习机 ---- */
 @media(max-width:1024px){
   #sidebar{width:104px}
@@ -655,7 +662,6 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
         <div class="bookprog" id="bookProg"><i style="width:0%"></i></div>
         <span class="sub" id="bookProgTxt" style="min-width:132px"></span>
       </div>
-      <div class="booktip">点任意单元就能展开看课文要点，<b>不用完成上一个才进下一个</b>；「已学」只是做个标记，随时可以切换回来。</div>
       <div id="bookUnits"></div>
       <div class="fieldrow" style="margin-top:12px">
         <button class="btn ghost mini" id="bookAdd">＋ 加一个单元</button>
@@ -1964,7 +1970,15 @@ function volName(g,v){return ['一','二','三','四','五','六'][Math.min(6,Ma
 var BOOKS={
  '语文':{
   '1上':[
-   {u:'识字（一）· 天地人',k:['认读：天地人 金木水火土 口耳目 日月水火','会写：一 二 三 四 五 上 下','认识基本笔画：横 竖 撇 捺 点']},
+   {u:'第一单元 · 识字（天地人）',k:['会认：天地人、金木水火土、口耳目、日月水火、对韵歌','会写：一 二 三 四 五 上 下','认识基本笔画：横 竖 撇 捺 点','语文园地一：《咏鹅》、识字加油站'],les:[
+     {t:'识字1 天地人',x:'天  地  人\n你  我  他',z:'看图识字，会认：天、地、人、你、我、他'},
+     {t:'识字2 金木水火土',x:'一二三四五，金木水火土。\n天地分上下，日月照今古。',z:'会认：一 二 三 四 五 上 下；要求背诵'},
+     {t:'识字3 口耳目',x:'站如松，坐如钟。\n行如风，卧如弓。',z:'会认：口 耳 目 手 足 站 坐'},
+     {t:'识字4 日月水火',x:'日  月  水  火\n山  石  田  禾',z:'象形字，看图猜一猜、连一连'},
+     {t:'识字5 对韵歌',x:'云对雨，雪对风。\n花对树，鸟对虫。\n山清对水秀，柳绿对桃红。',z:'会认：对 云 雨 风 花 鸟 虫；要求背诵'},
+     {t:'语文园地一 · 日积月累',x:'鹅，鹅，鹅，曲项向天歌。\n白毛浮绿水，红掌拨清波。',z:'《咏鹅》〔唐〕骆宾王'},
+     {t:'语文园地一 · 识字加油站',x:'一片两片三四片，五片六片七八片。\n九片十片无数片，飞入水中都不见。',z:'谜底：雪。会认：六 七 八 九 十'}
+   ]},
    {u:'汉语拼音（一）· a o e',k:['单韵母：a o e i u ü','声母：b p m f d t n l g k h j q x','两拼音节拼读，四个声调']},
    {u:'汉语拼音（二）· ai ei ui',k:['复韵母：ai ei ui ao ou iu ie üe er','鼻韵母：an en in un ün ang eng ing ong','16 个整体认读音节']},
    {u:'课文（一）· 秋天',k:['秋天 / 小小的船 / 江南 / 四季','背诵《江南》《画》','看图说话：谁 在哪里 做什么']},
@@ -2202,9 +2216,17 @@ function renderBooks(){
           '<div class="uname">'+esc(u.u)+'</div>'+
           '<div class="uopen">点开看课文</div>'+
           '<div class="uarrow">›</div></div>'+
-        '<div class="ubody"><ul style="margin:0;padding:0">'+
-          (u.k||[]).map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+
-        '</ul>'+
+        '<div class="ubody">'+
+          ((u.les&&u.les.length)?u.les.map(function(L,j){
+            return '<div class="lesson" data-ls="'+i+'-'+j+'">'+
+              '<div class="ltitle"><b>'+esc(L.t)+'</b>'+
+                '<button type="button" class="recite-btn" data-recite="'+i+'-'+j+'">遮住背诵</button></div>'+
+              '<div class="ltext">'+esc(L.x||'')+'</div>'+
+              (L.z?'<div class="lnote">'+esc(L.z)+'</div>':'')+
+            '</div>';
+          }).join(''):'')+
+          ((u.k&&u.k.length)?('<ul style="margin:0;padding:0">'+
+            u.k.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>'):'')+
         '<div class="uact"><button class="btn ghost mini" data-done="'+i+'">'+(dn?'取消已学':'标记已学')+'</button></div>'+
         '</div></div>';
     });
@@ -2217,6 +2239,15 @@ function renderBooks(){
         e.stopPropagation();
         var i=parseInt(b.getAttribute('data-done'),10);
         toggleBookDone(bookKey(bookSubj,vol)+'|'+bookSubj+'|'+i);
+      };
+    });
+    box.querySelectorAll('[data-recite]').forEach(function(b){
+      b.onclick=function(e){
+        e.stopPropagation();
+        var lesson=b.closest('.lesson'),t=lesson&&lesson.querySelector('.ltext');
+        if(!t)return;
+        var hidden=t.classList.toggle('masked');
+        b.textContent=hidden?'显示原文':'遮住背诵';
       };
     });
   }
