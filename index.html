@@ -2236,6 +2236,23 @@ var ENWORDS=[
   {w:'hat',c:'帽子',l:2},{w:'dress',c:'连衣裙',l:2},{w:'skirt',c:'短裙',l:2},{w:'sweater',c:'毛衣',l:2},
   {w:'gloves',c:'手套',l:2},{w:'scarf',c:'围巾',l:2},{w:'umbrella',c:'雨伞',l:2},{w:'expensive',c:'昂贵的',l:2}
 ];
+
+/* ===== 英语绘本/对话数据（按年级 l:1启蒙 l:2中年级） ===== */
+var EN_STORIES=[
+ {t:'At the Zoo',l:1,lines:[['I go to the zoo.','我去动物园。'],['I see a monkey.','我看见一只猴子。'],['The monkey is funny.','猴子很好笑。'],['I see an elephant, too.','我还看见一头大象。'],['I am happy today.','我今天很开心。']]},
+ {t:'My Family',l:1,lines:[['This is my family.','这是我的家。'],['This is my father.','这是我爸爸。'],['This is my mother.','这是我妈妈。'],['I love my family.','我爱我的家。']]},
+ {t:'Colors',l:1,lines:[['The sky is blue.','天空是蓝色的。'],['The sun is yellow.','太阳是黄色的。'],['The grass is green.','草是绿色的。'],['I like red.','我喜欢红色。']]},
+ {t:'My School Day',l:2,lines:[['I get up at seven.','我七点起床。'],['I go to school at eight.','我八点去上学。'],['I have four classes in the morning.','我上午有四节课。'],['My favorite subject is English.','我最喜欢的科目是英语。'],['I go home at four.','我四点回家。']]},
+ {t:'A Rainy Day',l:2,lines:[['Today is rainy.','今天下雨。'],['I take my umbrella.','我带上雨伞。'],['I wear my raincoat.','我穿上雨衣。'],['I jump in a puddle.','我踩水坑。'],['It is fun!','真好玩！']]},
+ {t:'My Pet',l:2,lines:[['I have a pet dog.','我有一只宠物狗。'],['His name is Lucky.','它叫 Lucky。'],['He is white and small.','它又白又小。'],['He likes to run.','它喜欢跑。'],['We are good friends.','我们是好朋友。']]}
+];
+var EN_DIALOGS=[
+ {t:'打招呼',lines:[['Hello!','你好！'],['Hi! How are you?','嗨！你好吗？'],['I am fine, thank you.','我很好，谢谢。'],['Goodbye!','再见！']]},
+ {t:'自我介绍',lines:[['What is your name?','你叫什么名字？'],['My name is Tom.','我叫汤姆。'],['How old are you?','你几岁了？'],['I am nine.','我九岁。']]},
+ {t:'在商店',lines:[['Can I help you?','需要帮忙吗？'],['I want a pencil.','我想要一支铅笔。'],['Here you are.','给你。'],['Thank you.','谢谢。']]},
+ {t:'问颜色',lines:[['What color is it?','它是什么颜色？'],['It is blue.','是蓝色。'],['Do you like blue?','你喜欢蓝色吗？'],['Yes, I do.','是的，我喜欢。']]}
+];
+
 /* 科学判断题：按册给，答错看解析 */
 var SCIQ={
  '1上':[
@@ -2434,7 +2451,10 @@ var TRAIN_META={
  wordprob:{t:'📝 应用题',d:'生活情境题，读题列式，答错进错题本'},
  think:{t:'💡 思维提升',d:'找规律、鸡兔同笼，带解题思路'},
  mult:{t:'✖️ 乘法口诀',d:'按年级练表内乘法，快速作答'},
- mtest:{t:'📊 单元测试',d:'口算+应用+思维，一套综合小卷'}
+ mtest:{t:'📊 单元测试',d:'口算+应用+思维，一套综合小卷'},
+ enread:{t:'📖 英语绘本',d:'短句小故事，逐句跟读+中文'},
+ endialog:{t:'💬 每日对话',d:'情景对话，选对句子'},
+ enmatch:{t:'🎴 单词配对',d:'英文中文翻牌配对小游戏'}
 };
 function renderTrainFeature(){
   var box=document.getElementById('tfBody');if(!box)return;
@@ -2480,6 +2500,9 @@ function trainItems(g){
     {k:'think',n:'思维提升',i:'思',c:'#8b6fd4',x:THINK_Q[g].length+' 题',s:'数学'},
     {k:'mtest',n:'单元测试',i:'卷',c:'#3d7bbf',x:'综合小卷',s:'数学'},
     {k:'enword',n:'单词卡',i:'词',c:'#e2854a',x:ENWORDS.filter(function(w){return w.l<=(g<=2?1:2);}).length+' 个词',s:'英语'},
+    {k:'enread',n:'英语绘本',i:'绘',c:'#3aa8c8',x:EN_STORIES.filter(function(x){return x.l<=(g<=2?1:2);}).length+' 篇',s:'英语'},
+    {k:'endialog',n:'每日对话',i:'话',c:'#22a97a',x:EN_DIALOGS.length+' 组',s:'英语'},
+    {k:'enmatch',n:'单词配对',i:'配',c:'#d0592e',x:'翻牌游戏',s:'英语'},
     {k:'sciquiz',n:'知识判断',i:'验',c:'#8b6fd4',x:((SCIQ[g+vol]||[]).length)+' 道题',s:'科学'},
     {k:'recite',n:'要点速记',i:'记',c:'#5b8def',x:bookUnits(bookSubj,vol).length+' 个单元',s:'通用'},
     {k:'mist',n:'错题重练',i:'错',c:'#0f8b7e',x:dueM?dueM+' 道待复习':'暂无',s:'通用'}
@@ -2533,6 +2556,9 @@ function openTrain(kind){
   else if(kind==='guwen')buildGuwen(box);
   else if(kind==='poem')buildPoem(box);
   else if(kind==='enword')buildEnWord(box);
+  else if(kind==='enread')buildEnRead(box);
+  else if(kind==='endialog')buildEnDialog(box);
+  else if(kind==='enmatch')buildEnMatch(box);
   else if(kind==='sciquiz')buildSciQuiz(box);
   else if(kind==='recite')buildRecite(box);
   else buildEssay(box);
@@ -2590,6 +2616,109 @@ function buildEnWord(box){
   };
 }
 /* ---- 科学知识判断 ---- */
+
+function buildEnRead(box){
+  var g=gradeNum(kid().grade),lv=(g<=2?1:2);
+  var pool=EN_STORIES.filter(function(x){return x.l<=lv;}).slice();
+  if(!pool.length)pool=EN_STORIES.slice(0,1);
+  document.getElementById('trTitle').textContent='英语绘本 · '+(lv===1?'启蒙':'中年级');
+  box.innerHTML='<div class="seg">'+pool.map(function(x,i){return '<button data-e="'+i+'" class="'+(i===0?'on':'')+'">'+esc(x.t)+'</button>';}).join('')+'</div>'+
+    '<div class="sub" style="margin:10px 0">点英文句子听发音，点中文看意思。</div><div id="erBody"></div>';
+  var show=function(i){
+    var st=pool[i];if(!st)return;
+    document.getElementById('erBody').innerHTML=st.lines.map(function(pair,j){
+      return '<div class="erline" style="border:1px solid #e8eee2;border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer" data-j="'+j+'">'+
+        '<div style="font-size:19px;font-weight:600;color:#2b3a2b">'+esc(pair[0])+' <span class="erplay" style="color:#3d7bbf">🔊</span></div>'+
+        '<div class="ercn sub" style="margin-top:4px;display:none">'+esc(pair[1])+'</div></div>';
+    }).join('');
+    document.querySelectorAll('#erBody .erline').forEach(function(el,j){
+      el.onclick=function(){
+        var cn=el.querySelector('.ercn');cn.style.display=(cn.style.display==='none'?'':'none');
+        // 点整句朗读英文
+        try{
+          if('speechSynthesis' in window){
+            speechSynthesis.cancel();
+            var u=new SpeechSynthesisUtterance(st.lines[j][0]);u.lang='en-US';u.rate=0.85;speechSynthesis.speak(u);
+          }
+        }catch(e){}
+      };
+    });
+  };
+  box.querySelectorAll('.seg button').forEach(function(b){b.onclick=function(){
+    box.querySelectorAll('.seg button').forEach(function(x){x.classList.remove('on');});b.classList.add('on');
+    show(parseInt(b.getAttribute('data-e'),10));
+  };});
+  show(0);
+}
+function buildEnDialog(box){
+  var pool=EN_DIALOGS.slice();
+  document.getElementById('trTitle').textContent='每日对话 · 情景跟读';
+  box.innerHTML='<div class="seg">'+pool.map(function(x,i){return '<button data-d="'+i+'" class="'+(i===0?'on':'')+'">'+esc(x.t)+'</button>';}).join('')+'</div>'+
+    '<div class="sub" style="margin:10px 0">点每句听发音、看中文，跟着读一读。</div><div id="edBody"></div>';
+  var show=function(i){
+    var d=pool[i];if(!d)return;
+    document.getElementById('edBody').innerHTML=d.lines.map(function(pair,j){
+      return '<div class="edline" style="border:1px solid #e8eee2;border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer" data-j="'+j+'">'+
+        '<div style="font-size:18px;font-weight:600;color:#2b3a2b">'+esc(pair[0])+' <span style="color:#3d7bbf">🔊</span></div>'+
+        '<div class="edcn sub" style="margin-top:4px;display:none">'+esc(pair[1])+'</div></div>';
+    }).join('');
+    document.querySelectorAll('#edBody .edline').forEach(function(el,j){
+      el.onclick=function(){
+        var cn=el.querySelector('.edcn');cn.style.display=(cn.style.display==='none'?'':'none');
+        try{if('speechSynthesis' in window){speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(d.lines[j][0]);u.lang='en-US';u.rate=0.85;speechSynthesis.speak(u);}}catch(e){}
+      };
+    });
+  };
+  box.querySelectorAll('.seg button').forEach(function(b){b.onclick=function(){
+    box.querySelectorAll('.seg button').forEach(function(x){x.classList.remove('on');});b.classList.add('on');
+    show(parseInt(b.getAttribute('data-d'),10));
+  };});
+  show(0);
+}
+function buildEnMatch(box){
+  var g=gradeNum(kid().grade),lv=(g<=2?1:2);
+  var pool=ENWORDS.filter(function(w){return w.l<=lv;}).slice();
+  for(var i=pool.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=pool[i];pool[i]=pool[j];pool[j]=t;}
+  var picks=pool.slice(0,6);
+  var cards=[];
+  picks.forEach(function(w){cards.push({k:w.w,txt:w.w,type:'en',mid:w.w});cards.push({k:w.c,txt:w.c,type:'cn',mid:w.w});});
+  for(var m=cards.length-1;m>0;m--){var jm=Math.floor(Math.random()*(m+1)),tm=cards[m];cards[m]=cards[jm];cards[jm]=tm;}
+  document.getElementById('trTitle').textContent='单词配对 · '+(lv===1?'启蒙':'中年级');
+  box.innerHTML='<div class="sub" style="margin-bottom:10px">翻开两张，配成一对英文+中文。全配完就赢啦。</div>'+
+    '<div id="matchStat" class="sub" style="margin-bottom:8px">已配对 0 / 6</div>'+
+    '<div id="matchGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">'+
+    cards.map(function(c,i){return '<button class="mcard" data-i="'+i+'" style="height:64px;border:1px solid #d7e3d2;border-radius:10px;background:#f6faf4;font-size:15px;font-weight:600;color:#2e6b34;cursor:pointer">?</button>';}).join('')+
+    '</div><div class="fieldrow" style="margin-top:12px"><button class="btn ghost" id="matchAgain">重新开始</button></div>';
+  var first=null,lock=false,matched=0;
+  var grid=document.getElementById('matchGrid');
+  grid.querySelectorAll('.mcard').forEach(function(b){
+    b.onclick=function(){
+      if(lock||b.classList.contains('done')||b.classList.contains('flip'))return;
+      var c=cards[parseInt(b.getAttribute('data-i'),10)];
+      b.textContent=c.txt;b.classList.add('flip');
+      b.style.background=c.type==='en'?'#eef3ff':'#fff6e8';
+      if(!first){first={el:b,c:c};return;}
+      lock=true;
+      if(first.c.mid===c.mid&&first.c.type!==c.type){
+        setTimeout(function(){
+          first.el.classList.add('done');b.classList.add('done');
+          first.el.style.background=b.style.background='#e7f6ef';
+          matched++;document.getElementById('matchStat').textContent='已配对 '+matched+' / 6';
+          first=null;lock=false;
+          if(matched===6){toast('全配对成功！');cheer();}
+        },400);
+      }else{
+        setTimeout(function(){
+          first.el.textContent='?';b.textContent='?';
+          first.el.classList.remove('flip');b.classList.remove('flip');
+          first.el.style.background=b.style.background='#f6faf4';
+          first=null;lock=false;
+        },800);
+      }
+    };
+  });
+  document.getElementById('matchAgain').onclick=function(){buildEnMatch(box);};
+}
 function buildSciQuiz(box){
   var g=gradeNum(kid().grade),vol=data.settings.vol||'上';
   var arr=(SCIQ[g+vol]||[]).slice();
