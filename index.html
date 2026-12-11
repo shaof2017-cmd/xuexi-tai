@@ -334,9 +334,10 @@ body{padding:0;background:#eaf4e6}
 .wrap{margin-left:122px;max-width:none;padding:0}
 #sidebar{position:fixed;left:0;top:0;bottom:0;width:122px;z-index:50;display:flex;flex-direction:column;align-items:center;
   padding:14px 0;background:linear-gradient(180deg,#4b9150 0%,#397c3e 45%,#2e6b34 100%);box-shadow:2px 0 14px rgba(30,70,30,.13)}
-#sidebar .logo{width:44px;height:44px;border-radius:50%;margin-bottom:18px;position:relative;flex-shrink:0;
-  background:radial-gradient(circle at 50% 45%,#ffe27a,#f5a623);box-shadow:inset 0 0 0 4px rgba(255,255,255,.28),0 3px 10px rgba(0,0,0,.14)}
-#sidebar .logo:after{content:"";position:absolute;inset:14px;border-radius:50%;background:#fff8d8}
+#sidebar .logo{width:46px;height:46px;border-radius:50%;margin-bottom:18px;position:relative;flex-shrink:0;cursor:pointer;
+  background:#397c3e;box-shadow:inset 0 0 0 3px rgba(255,255,255,.32),0 3px 10px rgba(0,0,0,.18);
+  display:flex;align-items:center;justify-content:center;color:#fff;font-size:21px;font-weight:700;overflow:hidden}
+#sidebar .logo img{width:100%;height:100%;object-fit:cover}
 #sidebar #nav{width:100%;display:flex;flex-direction:column;gap:5px;background:transparent;padding:0;margin:0;border-radius:0;overflow:visible}
 #sidebar #nav button{flex:none;width:calc(100% - 20px);margin:0 10px;padding:11px 4px 10px;border-radius:14px;
   display:flex;flex-direction:column;align-items:center;gap:5px;color:rgba(255,255,255,.95);font-size:17px;line-height:1.2;white-space:nowrap;
@@ -3338,8 +3339,9 @@ var VIEW_TITLE={home:'今日任务',practice:'课本',mistakes:'错题整理',go
 function buildShell(){
   var wrap=document.querySelector('.wrap');
   var side=document.createElement('aside');side.id='sidebar';
-  side.innerHTML='<div class="logo" title="家庭教育工作台"></div>';
+  side.innerHTML='<div class="logo" id="sideLogo" title="个人中心"></div>';
   document.body.insertBefore(side,wrap);
+  document.getElementById('sideLogo').onclick=function(){openProfile();};
   side.appendChild(document.getElementById('nav'));
   var top=document.createElement('header');top.id='topbar';
   top.innerHTML='<div class="ttl" id="pageTitle">今日任务</div><div class="right"><div class="pts" id="topPts">☀ 0</div>'+
@@ -3366,6 +3368,8 @@ function applyAvatars(){
   if(a){a.innerHTML=avatarInner();a.style.background=bg;}
   var b=document.getElementById('acAvatar');
   if(b){b.innerHTML=avatarInner();b.style.background=bg;}
+  var s=document.getElementById('sideLogo');
+  if(s){s.innerHTML=avatarInner();s.style.background=bg;}
 }
 function updateTop(){
   var t=document.getElementById('pageTitle');if(t)t.textContent=VIEW_TITLE[curView]||'今日任务';
