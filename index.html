@@ -344,6 +344,16 @@ body{padding:0;background:#eaf4e6}
 #topbar .ttl{color:var(--g);font-size:23px;font-weight:700;white-space:nowrap;letter-spacing:-.2px}
 #topbar .right{display:flex;align-items:center;gap:12px;min-width:0}
 #topbar .pts{background:#ffd85c;border:1px solid #efbd35;border-radius:22px;padding:5px 14px;color:#6b4a00;font-weight:700;white-space:nowrap}
+#topbar .acct{position:relative;cursor:pointer;flex:none}
+#topbar .acctAv{width:36px;height:36px;border-radius:50%;background:#397c3e;color:#fff;display:flex;align-items:center;justify-content:center;
+  font-size:16px;font-weight:700;border:2px solid #fff;box-shadow:0 1px 4px rgba(40,80,35,.2)}
+#topbar .acctMenu{position:absolute;right:0;top:44px;background:#fff;border:1px solid var(--line);border-radius:14px;
+  box-shadow:0 8px 24px rgba(30,70,30,.16);padding:8px;min-width:180px;z-index:50;display:none}
+#topbar .acctMenu.show{display:block}
+#topbar .acctMenu .am-em{font-size:15px;color:var(--muted);padding:8px 10px 10px;border-bottom:1px solid var(--line);word-break:break-all}
+#topbar .acctMenu button{width:100%;border:0;background:transparent;font-family:inherit;font-size:16px;color:#c94a4a;
+  padding:10px;border-radius:9px;cursor:pointer;text-align:left}
+#topbar .acctMenu button:hover{background:#fdecec}
 #topbar .kidbar{margin:0;gap:6px;flex-wrap:nowrap;overflow-x:auto;max-width:320px}
 #topbar .kid{padding:4px 10px 4px 4px;border-radius:22px;background:#fff;border-color:#e5eadf}
 #topbar .kid .av{width:26px;height:26px;font-size:16px}
@@ -3280,17 +3290,42 @@ function buildShell(){
   document.body.insertBefore(side,wrap);
   side.appendChild(document.getElementById('nav'));
   var top=document.createElement('header');top.id='topbar';
-  top.innerHTML='<div class="ttl" id="pageTitle">今日任务</div><div class="right"><div class="pts" id="topPts">☀ 0</div></div>';
+  top.innerHTML='<div class="ttl" id="pageTitle">今日任务</div><div class="right"><div class="pts" id="topPts">☀ 0</div>'+
+    '<div class="acct" id="acctBtn"><span class="acctAv" id="acctAv">?</span></div></div>';
   wrap.insertBefore(top,wrap.firstChild);
   var right=top.querySelector('.right');
   right.insertBefore(document.getElementById('kidbar'),right.firstChild);
   var main=document.createElement('main');main.id='content';
   while(wrap.children.length>1)main.appendChild(wrap.children[1]);
   wrap.appendChild(main);
+  // 账号下拉菜单（顶栏随时可退出，便于多账号测试）
+  var menu=document.createElement('div');menu.className='acctMenu';menu.id='acctMenu';
+  menu.innerHTML='<div class="am-em" id="acctMenuEmail">未登录</div>'+
+    '<button id="acctLogout">退出登录</button>';
+  document.getElementById('acctBtn').appendChild(menu);
+  document.getElementById('acctBtn').onclick=function(e){
+    if(e.target.closest('.acctMenu'))return;
+    menu.classList.toggle('show');
+    if(menu.classList.contains('show')){
+      document.getElementById('acctMenuEmail').textContent=auth.email||'未登录';
+      var lg=document.getElementById('acctLogout');
+      lg.style.display=authLogged()?'':'none';
+    }
+  };
+  document.getElementById('acctLogout').onclick=function(){
+    menu.classList.remove('show');
+    if(!confirm('退出后，这台设备要重新登录才能看到数据。确定退出？'))return;
+    authSignOut();
+  };
+  document.addEventListener('click',function(e){
+    if(!e.target.closest('#acctBtn'))menu.classList.remove('show');
+  });
 }
 function updateTop(){
   var t=document.getElementById('pageTitle');if(t)t.textContent=VIEW_TITLE[curView]||'今日任务';
   var p=document.getElementById('topPts');if(p)p.textContent='☀ '+available();
+  var av=document.getElementById('acctAv');
+  if(av)av.textContent=authLogged()?((auth.email||'?').slice(0,1).toUpperCase()):'?' ;
 }
 var curView='home';
 function setView(v){
@@ -4059,6 +4094,7 @@ if(acOutBtn)acOutBtn.onclick=function(){
 buildShell();
 renderAll();setView('home');
 authLoad();
+updateTop();
 renderAccount();
 if(authLogged()){
   authGateHide();
