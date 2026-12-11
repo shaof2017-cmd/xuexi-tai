@@ -555,6 +555,8 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
 .authTabs button.on{background:#fff;color:#2e6b34;box-shadow:0 1px 5px rgba(40,80,35,.12)}
 .authCard label{display:block;font-size:16px;color:var(--muted);margin:14px 0 5px}
 .authCard input{width:100%;font-size:17px;padding:11px 12px}
+.authCard .rememberMe{display:flex;align-items:center;gap:8px;font-size:15px;color:#4a5c4a;margin:12px 0 0;cursor:pointer;user-select:none}
+.authCard .rememberMe input{width:17px;height:17px;flex:none;accent-color:#578668;padding:0;margin:0;cursor:pointer}
 .authCard .btn{width:100%;margin-top:20px;padding:13px;font-size:18px;background:#578668}
 .authErr{color:#c94a4a;font-size:15px;margin-top:12px;min-height:22px;line-height:1.5}
 .authFoot{text-align:center;font-size:15px;color:var(--muted);margin-top:14px}
@@ -575,7 +577,8 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
     <input id="authEmail" type="email" inputmode="email" autocomplete="username" placeholder="例如 name@qq.com">
     <label>密码</label>
     <input id="authPass" type="password" autocomplete="current-password" placeholder="至少 6 位">
-    <div id="authForgotWrap" style="text-align:right;margin-top:8px">
+    <label class="rememberMe"><input type="checkbox" id="authRemember" checked> 记住账号密码，下次自动登录</label>
+    <div id="authForgotWrap" style="text-align:right;margin-top:6px">
       <a id="authForgot" style="font-size:15px;color:#3d7bbf;cursor:pointer">忘记密码？</a>
     </div>
     <button class="btn" id="authGo" style="margin-top:14px">登录</button>
@@ -3620,6 +3623,14 @@ function authLoad(){try{var s=localStorage.getItem(AUTHCFG);if(s){var o=JSON.par
 function authSave(){try{localStorage.setItem(AUTHCFG,JSON.stringify(auth));}catch(e){}}
 function authClear(){auth={token:'',refresh:'',uid:'',email:'',exp:0};try{localStorage.removeItem(AUTHCFG);}catch(e){}}
 function authLogged(){return !!(auth.token&&auth.uid);}
+/* ---- 记住账号密码：仅存本机，做可逆混淆避免明文直存（家庭自用设备） ---- */
+var CREDCFG='home edu.cred';
+function credObf(s){try{return btoa(unescape(encodeURIComponent(String(s||''))));}catch(e){return String(s||'');}}
+function credUnobf(s){try{return decodeURIComponent(escape(atob(String(s||''))));}catch(e){return String(s||'');}}
+function credSave(e,p){try{localStorage.setItem(CREDCFG,JSON.stringify({e:credObf(e),p:credObf(p)}));}catch(e){}}
+function credLoad(){try{var s=localStorage.getItem(CREDCFG);if(s){var o=JSON.parse(s)||{};return {e:credUnobf(o.e||''),p:credUnobf(o.p||'')};}}catch(e){}return {e:'',p:''};}
+function credClear(){try{localStorage.removeItem(CREDCFG);}catch(e){}}
+function credExists(){var c=credLoad();return !!(c.e&&c.p);}
 function authApi(path,body){
   return fetch(AUTH_URL+'/auth/v1/'+path,{
     method:'POST',
@@ -3686,13 +3697,22 @@ function grabResetToken(){
   return !!resetToken;
 }
 function authRefresh(){
-  if(!auth.refresh)return Promise.reject(new Error('登录已过期'));
+  if(!auth.refresh){
+    // 没有刷新令牌：若有记住的账号密码，用它静默重登（多设备轮转失效时最稳）
+    var c=credLoad();
+    if(c.e&&c.p)return authSignIn(c.e,c.p);
+    return Promise.reject(new Error('登录已过期'));
+  }
   return authApi('token?grant_type=refresh_token',{refresh_token:auth.refresh}).then(function(j){
     authSetSession(j);return j;
   }).catch(function(e){
-    // 只有服务端明确说凭证无效（4xx）才清；纯网络不通保留，等下次再试
-    if(e&&e.status>=400&&e.status<500){authClear();}
-    throw e;
+    // 刷新令牌失效（4xx，多设备轮转/过期）：优先用记住的账号密码静默重登，失败才清退
+    if(e&&e.status>=400&&e.status<500){
+      var c=credLoad();
+      if(c.e&&c.p)return authSignIn(c.e,c.p).catch(function(){authClear();throw e;});
+      authClear();
+    }
+    throw e; // 纯网络问题保留登录态，等下次再试
   });
 }
 function authEnsure(){
@@ -3700,9 +3720,10 @@ function authEnsure(){
   if(Date.now()<auth.exp-90000)return Promise.resolve();
   return authRefresh();
 }
-function authSignOut(){
+function authSignOut(keepCred){
   var t=auth.token;
   authClear();
+  if(!keepCred)credClear();   // 真正退出时清除记住的账号密码；换账号时才保留
   try{
     if(t)fetch(AUTH_URL+'/auth/v1/logout',{method:'POST',
       headers:{'apikey':AUTH_KEY,'Authorization':'Bearer '+t}}).catch(function(){});
@@ -3908,7 +3929,9 @@ function syncBoot(){
 function authGateShow(){
   var g=document.getElementById('authGate');if(g)g.classList.remove('hide');
   var e=document.getElementById('authEmail');
-  if(e&&auth.email)e.value=auth.email;
+  var c=credLoad();
+  if(e)e.value=auth.email||c.e||'';   // 回填上次记住的邮箱，密码不回填
+  var rm=document.getElementById('authRemember');if(rm)rm.checked=!!(c.e&&c.p)||true;
   setTimeout(function(){var p=document.getElementById('authPass');if(p)p.focus();},120);
 }
 function authGateHide(){
@@ -3945,6 +3968,8 @@ function authSubmit(){
       err.textContent='注册成功！去邮箱点一下确认链接，然后回来登录。';
       return;
     }
+    var _rm=document.getElementById('authRemember');
+    if(_rm&&_rm.checked)credSave(em,pw);else credClear();
     authGateHide();
     renderAccount();
     syncBoot();
@@ -4208,10 +4233,12 @@ function renderProfile(){
       return authUpdatePassword(n1);
     }).then(function(){
       cp.disabled=false;
+      // 若本机记住了账号，同步换成新密码，保证下次自动登录不失效
+      if(credExists())credSave(auth.email,n1);
       document.getElementById('pfOldPass').value='';
       document.getElementById('pfNewPass').value='';
       document.getElementById('pfNewPass2').value='';
-      msg.style.color='#2e6b34';msg.textContent='密码已修改，请用新密码登录。';
+      msg.style.color='#2e6b34';msg.textContent='密码已修改，下次打开会自动用新密码登录。';
       toast('密码已修改');
     }).catch(function(e){
       cp.disabled=false;
@@ -4261,13 +4288,26 @@ renderAll();setView('home');
 authLoad();
 updateTop();
 renderAccount();
-if(authLogged()){
+function startApp(){
   authGateHide();
   /* 直接把同步交给 syncBoot：只有真的 401 才弹登录门，网络抖动只提示 */
   syncBoot();
+}
+if(authLogged()){
+  startApp();
 }else{
-  if(!resetToken)authGateShow();   // 重置密码链接跳回来时，保持显示设置新密码面板
-  syncStatus('还没登录，登录后自动同步。');
+  /* 未登录但记住了账号密码：自动静默登录，免除重复输入 */
+  var _c=credLoad();
+  if(!resetToken&&_c.e&&_c.p){
+    syncStatus('正在自动登录…');
+    authSignIn(_c.e,_c.p).then(function(){
+      startApp();
+      toast('已自动登录');
+    }).catch(function(){authGateShow();syncStatus('自动登录失败，请手动登录。');});
+  }else{
+    if(!resetToken)authGateShow();   // 重置密码链接跳回来时，保持显示设置新密码面板
+    syncStatus('还没登录，登录后自动同步。');
+  }
 }
 </script>
 </body>
