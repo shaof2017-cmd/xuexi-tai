@@ -169,6 +169,18 @@ td input,td select{width:100%;padding:6px 8px;font-size:16px}
 .empty-hint{text-align:center;color:var(--muted);font-size:17px;padding:24px 0}
 .modal{position:fixed;inset:0;background:rgba(20,26,38,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:60}
 .modal.show{display:flex}.mbox{background:#fff;border-radius:18px;padding:24px;width:100%;max-width:560px;max-height:88vh;overflow:auto}
+.pf-head{display:flex;align-items:center;gap:14px;padding:6px 0 16px;border-bottom:1px solid var(--line)}
+.pf-avatar{width:64px;height:64px;border-radius:50%;background:#397c3e;color:#fff;display:flex;align-items:center;justify-content:center;
+  font-size:30px;font-weight:700;flex:none;overflow:hidden;border:2px solid #fff;box-shadow:0 2px 8px rgba(40,80,35,.18)}
+.pf-id{min-width:0;flex:1}.pf-name{font-size:21px;font-weight:700;color:var(--g)}
+.pf-email{font-size:15px;color:var(--muted);margin-top:3px;word-break:break-all}
+.pf-sec{padding:16px 0;border-bottom:1px solid var(--line)}
+.pf-sec:last-child{border-bottom:0;padding-bottom:4px}
+.pf-sec-t{font-size:16px;font-weight:700;color:var(--ink);margin-bottom:10px}
+.pf-emojis{display:flex;gap:8px;flex-wrap:wrap}
+.pf-emojis button{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:23px;cursor:pointer;transition:.15s}
+.pf-emojis button:hover{border-color:var(--g2);transform:translateY(-1px)}
+.pf-emojis button.on{border:2.5px solid var(--g2);background:#f3faf1}
 .qbar{display:flex;justify-content:space-between;align-items:center;font-size:17px;color:var(--muted);margin-bottom:16px}
 .qtext{font-size:23px;font-weight:600;line-height:1.7;white-space:pre-wrap;word-break:break-word;margin-bottom:18px}
 .qans{background:#e7f6ef;color:var(--green);border-radius:12px;padding:15px;font-size:20px;line-height:1.7;white-space:pre-wrap;word-break:break-word;margin-bottom:16px}
@@ -934,6 +946,44 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
   <div class="fieldrow" style="margin-top:12px"><button class="btn ok" id="pinOk" style="flex:1">确认</button></div>
   <div class="note" id="pinErr" style="color:#c94a4a;display:none;margin-top:8px">PIN 不对，再试一次</div>
 </div></div>
+
+<!-- 个人中心 -->
+<div class="modal" id="profileModal"><div class="mbox" style="max-width:480px">
+  <div class="section-head"><h2>个人中心</h2><button class="btn ghost mini" id="pfClose">关闭</button></div>
+  <div class="pf-head">
+    <div class="pf-avatar" id="pfAvatar"></div>
+    <div class="pf-id">
+      <div class="pf-name" id="pfName">家长</div>
+      <div class="pf-email" id="pfEmail">—</div>
+    </div>
+  </div>
+  <div class="pf-sec">
+    <div class="pf-sec-t">换个头像</div>
+    <div class="pf-emojis" id="pfEmojis"></div>
+    <div class="fieldrow" style="margin-top:10px">
+      <label style="min-width:auto">自定义字<input id="pfEmojiCustom" maxlength="2" placeholder="1-2 个字" style="width:110px"></label>
+      <label style="min-width:auto">底色<input type="color" id="pfColor" value="#397c3e" style="width:52px;height:38px;padding:2px"></label>
+      <label class="btn ghost mini" style="margin:0">上传图片<input type="file" id="pfImg" accept="image/*" style="display:none"></label>
+    </div>
+    <div class="sub" id="pfImgHint" style="margin-top:6px">图片会自动缩成小图保存，家人都能看到。</div>
+  </div>
+  <div class="pf-sec">
+    <div class="pf-sec-t">称呼</div>
+    <div class="fieldrow"><input id="pfNameInput" placeholder="如：妈妈 / 爸爸" style="width:100%;max-width:260px"></div>
+    <button class="btn mini" id="pfSaveName">保存称呼</button>
+  </div>
+  <div class="pf-sec">
+    <div class="pf-sec-t">修改密码</div>
+    <div class="fieldrow"><input id="pfOldPass" type="password" placeholder="当前密码" style="width:100%;max-width:260px"></div>
+    <div class="fieldrow"><input id="pfNewPass" type="password" placeholder="新密码（至少 6 位）" style="width:100%;max-width:260px"></div>
+    <div class="fieldrow"><input id="pfNewPass2" type="password" placeholder="再输一次新密码" style="width:100%;max-width:260px"></div>
+    <button class="btn mini" id="pfChangePwd">确认修改</button>
+    <div class="sub" id="pfPwdMsg" style="margin-top:6px"></div>
+  </div>
+  <div class="pf-sec">
+    <button class="btn ghost" id="pfLogout" style="width:100%">退出登录</button>
+  </div>
+</div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -950,6 +1000,7 @@ function mkKid(id,name,grade,tasks){
 }
 var DEFAULTS={
   settings:{pomodoroMinutes:25,pomodoroReward:5,morningMin:15,morningReward:3,trainLevel:1,termStart:'',subjects:DEF_SUBS,remindTime:'19:00',edition:'人教',vol:'上',customPoems:{},
+    profile:{name:'',emoji:'',color:'',img:''},
     previewSteps:['读课文两遍，圈出不认识的字','给生字注拼音，每字组一个词','标出自然段，想想每段讲什么','提一个自己不懂的问题','把不懂的地方做上记号']},
   kids:[
     mkKid('k1','小朱葛','一年级',[
@@ -985,6 +1036,7 @@ function load(){
     if(!d.settings)d.settings=clone(DEFAULTS.settings);
     var s=d.settings;
     if(!s.subjects||!s.subjects.length)s.subjects=clone(DEF_SUBS);
+    if(!s.profile)s.profile=clone(DEFAULTS.settings.profile);
     if(s.pomodoroMinutes===undefined)s.pomodoroMinutes=25;
     if(s.pomodoroReward===undefined)s.pomodoroReward=5;
     if(s.morningMin===undefined)s.morningMin=15;
@@ -3298,34 +3350,27 @@ function buildShell(){
   var main=document.createElement('main');main.id='content';
   while(wrap.children.length>1)main.appendChild(wrap.children[1]);
   wrap.appendChild(main);
-  // 账号下拉菜单（顶栏随时可退出，便于多账号测试）
-  var menu=document.createElement('div');menu.className='acctMenu';menu.id='acctMenu';
-  menu.innerHTML='<div class="am-em" id="acctMenuEmail">未登录</div>'+
-    '<button id="acctLogout">退出登录</button>';
-  document.getElementById('acctBtn').appendChild(menu);
-  document.getElementById('acctBtn').onclick=function(e){
-    if(e.target.closest('.acctMenu'))return;
-    menu.classList.toggle('show');
-    if(menu.classList.contains('show')){
-      document.getElementById('acctMenuEmail').textContent=auth.email||'未登录';
-      var lg=document.getElementById('acctLogout');
-      lg.style.display=authLogged()?'':'none';
-    }
-  };
-  document.getElementById('acctLogout').onclick=function(){
-    menu.classList.remove('show');
-    if(!confirm('退出后，这台设备要重新登录才能看到数据。确定退出？'))return;
-    authSignOut();
-  };
-  document.addEventListener('click',function(e){
-    if(!e.target.closest('#acctBtn'))menu.classList.remove('show');
-  });
+  // 点头像打开个人中心
+  document.getElementById('acctBtn').onclick=function(){openProfile();};
+}
+/* 个人头像：优先图片 > emoji > 首字母；背景色可自定义 */
+function profile(){if(!data.settings.profile)data.settings.profile=clone(DEFAULTS.settings.profile);return data.settings.profile;}
+function avatarInner(){
+  var p=profile(),letter=authLogged()?((auth.email||'?').slice(0,1).toUpperCase()):'?';
+  if(p.img)return '<img src="'+p.img+'" alt="头像" style="width:100%;height:100%;object-fit:cover;border-radius:50%">';
+  return esc(p.emoji||letter);
+}
+function applyAvatars(){
+  var bg=profile().color||'#397c3e';
+  var a=document.getElementById('acctAv');
+  if(a){a.innerHTML=avatarInner();a.style.background=bg;}
+  var b=document.getElementById('acAvatar');
+  if(b){b.innerHTML=avatarInner();b.style.background=bg;}
 }
 function updateTop(){
   var t=document.getElementById('pageTitle');if(t)t.textContent=VIEW_TITLE[curView]||'今日任务';
   var p=document.getElementById('topPts');if(p)p.textContent='☀ '+available();
-  var av=document.getElementById('acctAv');
-  if(av)av.textContent=authLogged()?((auth.email||'?').slice(0,1).toUpperCase()):'?' ;
+  applyAvatars();
 }
 var curView='home';
 function setView(v){
@@ -4047,21 +4092,129 @@ function renderAccount(){
   if(!em)return;
   if(authLogged()){
     em.textContent=auth.email||'已登录';
-    av.textContent=(auth.email||'?').slice(0,1).toUpperCase();
     hint.textContent='已连上云端，改动会自动同步';
     out.style.display='';
   }else{
     em.textContent='未登录';
-    av.textContent='?';
     hint.textContent='登录后，家里和公司看到同一份数据';
     out.style.display='none';
   }
+  applyAvatars();
 }
 var acOutBtn=document.getElementById('acOut');
 if(acOutBtn)acOutBtn.onclick=function(){
   if(!confirm('退出后，这台设备要重新登录才能看到数据。确定退出？'))return;
   authSignOut();
 };
+/* ================= 个人中心 ================= */
+var PF_EMOJIS=['🌱','😊','🦊','🐻','🐼','🦁','🐯','🐰','🌟','🌈','🍀','🎈','🚀','🎨','📚','⚽'];
+function openProfile(){
+  var m=document.getElementById('profileModal');if(!m)return;
+  renderProfile();
+  m.classList.add('show');
+}
+function renderProfile(){
+  var p=profile();
+  var av=document.getElementById('pfAvatar');
+  if(av){av.innerHTML=avatarInner();av.style.background=p.color||'#397c3e';}
+  var nm=document.getElementById('pfName');if(nm)nm.textContent=p.name||'家长';
+  var em=document.getElementById('pfEmail');if(em)em.textContent=authLogged()?(auth.email||'—'):'未登录';
+  var ni=document.getElementById('pfNameInput');if(ni)ni.value=p.name||'';
+  var ci=document.getElementById('pfColor');if(ci)ci.value=p.color||'#397c3e';
+  var ei=document.getElementById('pfEmojiCustom');if(ei)ei.value=p.emoji||'';
+  // emoji 网格：内置 + 自定义
+  var box=document.getElementById('pfEmojis');
+  if(box){
+    var all=PF_EMOJIS.slice();
+    if(p.emoji&&all.indexOf(p.emoji)<0)all.unshift(p.emoji);
+    box.innerHTML=all.map(function(e){
+      return '<button type="button" class="'+(p.emoji===e&&!p.img?'on':'')+'" data-emoji="'+esc(e)+'">'+esc(e)+'</button>';
+    }).join('');
+    box.querySelectorAll('[data-emoji]').forEach(function(b){
+      b.onclick=function(){
+        var e=b.getAttribute('data-emoji');
+        profile().emoji=e;profile().img='';save();renderProfile();applyAvatars();renderAccount();
+      };
+    });
+  }
+  var msg=document.getElementById('pfPwdMsg');if(msg){msg.textContent='';msg.style.color='var(--muted)';}
+}
+(function bindProfile(){
+  var close=document.getElementById('pfClose');
+  if(close)close.onclick=function(){document.getElementById('profileModal').classList.remove('show');};
+  document.getElementById('profileModal').addEventListener('click',function(e){
+    if(e.target===this)this.classList.remove('show');
+  });
+  var ei=document.getElementById('pfEmojiCustom');
+  if(ei)ei.onchange=function(){
+    var v=(ei.value||'').trim().slice(0,2);
+    if(!v){toast('填 1-2 个字');return;}
+    profile().emoji=v;profile().img='';save();renderProfile();applyAvatars();renderAccount();toast('头像已更新');
+  };
+  var ci=document.getElementById('pfColor');
+  if(ci)ci.onchange=function(){profile().color=ci.value;save();renderProfile();applyAvatars();renderAccount();};
+  var imgIn=document.getElementById('pfImg');
+  if(imgIn)imgIn.onchange=function(){
+    var f=imgIn.files&&imgIn.files[0];if(!f)return;
+    if(f.size>8*1024*1024){toast('图片太大，换一张小于 8MB 的');return;}
+    var reader=new FileReader();
+    reader.onload=function(){
+      var im=new Image();
+      im.onload=function(){
+        var size=160,c=document.createElement('canvas'),side=Math.min(im.width,im.height);
+        c.width=size;c.height=size;
+        var ctx=c.getContext('2d');
+        ctx.drawImage(im,(im.width-side)/2,(im.height-side)/2,side,side,0,0,size,size);
+        var dataURL=c.toDataURL('image/jpeg',0.8);
+        profile().img=dataURL;save();renderProfile();applyAvatars();renderAccount();toast('头像已更新');
+      };
+      im.onerror=function(){toast('图片读取失败');};
+      im.src=reader.result;
+    };
+    reader.readAsDataURL(f);
+    imgIn.value='';
+  };
+  var sn=document.getElementById('pfSaveName');
+  if(sn)sn.onclick=function(){
+    var v=(document.getElementById('pfNameInput').value||'').trim().slice(0,12);
+    profile().name=v;save();renderProfile();toast(v?'称呼已保存':'已清空称呼');
+  };
+  var cp=document.getElementById('pfChangePwd');
+  if(cp)cp.onclick=function(){
+    var old=(document.getElementById('pfOldPass').value||'').trim();
+    var n1=(document.getElementById('pfNewPass').value||'').trim();
+    var n2=(document.getElementById('pfNewPass2').value||'').trim();
+    var msg=document.getElementById('pfPwdMsg');
+    if(!authLogged()){msg.style.color='#c94a4a';msg.textContent='请先登录';return;}
+    if(!old){msg.style.color='#c94a4a';msg.textContent='请填当前密码';return;}
+    if(n1.length<6){msg.style.color='#c94a4a';msg.textContent='新密码至少 6 位';return;}
+    if(n1!==n2){msg.style.color='#c94a4a';msg.textContent='两次新密码不一样';return;}
+    msg.style.color='var(--muted)';msg.textContent='正在校验当前密码…';cp.disabled=true;
+    // 先用当前密码登录一次：既校验旧密码，又刷新 token 满足 Supabase 的 reauthentication 要求
+    authSignIn(auth.email,old).then(function(){
+      msg.textContent='正在修改…';
+      return authUpdatePassword(n1);
+    }).then(function(){
+      cp.disabled=false;
+      document.getElementById('pfOldPass').value='';
+      document.getElementById('pfNewPass').value='';
+      document.getElementById('pfNewPass2').value='';
+      msg.style.color='#2e6b34';msg.textContent='密码已修改，请用新密码登录。';
+      toast('密码已修改');
+    }).catch(function(e){
+      cp.disabled=false;
+      msg.style.color='#c94a4a';
+      var m=String(e.message||'');
+      msg.textContent=/invalid|credential|密码/i.test(m)?'当前密码不对，请重试':'修改失败：'+m+'（可退出后用「忘记密码」重设）';
+    });
+  };
+  var lo=document.getElementById('pfLogout');
+  if(lo)lo.onclick=function(){
+    document.getElementById('profileModal').classList.remove('show');
+    if(!confirm('退出后，这台设备要重新登录才能看到数据。确定退出？'))return;
+    authSignOut();
+  };
+})();
 /* ---- 补录积分事件 ---- */
 (function(){
   var sel=document.getElementById('adjKid'),add=document.getElementById('adjAdd');
