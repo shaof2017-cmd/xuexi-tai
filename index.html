@@ -532,6 +532,23 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
   .sc{padding:10px 6px}.sc .n{font-size:22px}
   .section-head{margin-bottom:9px}.seghead{margin-bottom:9px}
   .todo{padding:9px 11px;margin-bottom:7px;gap:9px}.todo .ic{width:28px;height:28px;font-size:15px}
+  /* ===== 手机端 UI 整理 v2：统一色调 + 顶部紧凑 + 分类横滚 ===== */
+  /* 1) 主 hero 从蓝紫粉改为柔和青绿，与侧栏豆绿/浅绿底同色系 */
+  #hero{background:linear-gradient(135deg,#5aa9c9 0%,#43b7a4 55%,#7fd0a8 100%)}
+  /* 2) 顶栏纯白 + 标题与孩子条更贴合，减少割裂 */
+  #topbar{background:#fff;border-bottom-color:#eef1ea}
+  #topbar .ttl{font-size:17px}
+  /* 3) 首页 8 学科分类：4×2 方块改为单行横向滚动，待办列表上移 */
+  #subnav{grid-template-columns:none;display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;
+    padding:2px 2px 8px;margin:0 -2px 4px;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+    -webkit-mask-image:linear-gradient(90deg,#000 90%,transparent 100%);mask-image:linear-gradient(90deg,#000 90%,transparent 100%)}
+  #subnav::-webkit-scrollbar{display:none}
+  #subnav .gcard{flex:0 0 auto;min-width:70px;padding:9px 12px;display:flex;align-items:center;gap:7px;text-align:left;border-radius:12px;background-clip:padding-box}
+  #subnav .gcard .tile{width:30px;height:30px;margin:0;font-size:14px;flex:none;border-radius:9px}
+  #subnav .gcard .gt{font-size:14px;white-space:nowrap}
+  #subnav .gcard .gx{font-size:12px;margin:0;white-space:nowrap}
+  /* 4) 卡片更轻：白底 + 极淡描边，弱化厚重感 */
+  .card{border-color:#edf1e9;box-shadow:0 1px 3px rgba(40,80,40,.03)}
 }
 .habitRow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
 .habitRow:last-child{border-bottom:0}
