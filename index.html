@@ -220,6 +220,15 @@ td input,td select{width:100%;padding:6px 8px;font-size:16px}
 .micbtn{position:relative}
 .micbtn.on{background:#ffe9e3!important;color:#c0392b!important;animation:micPulse 1.2s infinite}
 .speak-btn.on{background:#e7f6ef!important;color:#177a54!important;border-color:#22a97a!important}
+
+/* 阳光花园 */
+#gardenGrid .plot{aspect-ratio:1;border:0.5px solid var(--border);border-radius:var(--border-radius-md);background:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-size:30px;line-height:1;transition:opacity .2s}
+#gardenGrid .plot.empty{color:var(--muted-foreground);font-size:24px}
+#gardenGrid .plot.eaten{opacity:.32;filter:grayscale(1)}
+#gardenGrid .plot .pn{font-size:11px;color:var(--muted-foreground);margin-top:2px}
+#gardenMsg.warn{background:var(--status-warning-surface);color:var(--status-warning);border-color:var(--status-warning)}
+#gardenMsg.safe{background:var(--status-success-surface);color:var(--status-success);border-color:var(--status-success)}
+
 @keyframes micPulse{
   0%{box-shadow:0 0 0 0 rgba(214,80,60,.45)}
   70%{box-shadow:0 0 0 12px rgba(214,80,60,0)}
@@ -629,6 +638,7 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
     <button data-v="mistakes">错题</button>
     <button data-v="goals">目标</button>
     <button data-v="shop">积分</button>
+    <button data-v="garden">花园</button>
     <button data-v="report">报告</button>
     <button data-v="custom">设置</button>
   </div>
@@ -783,6 +793,19 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
     </div>
   </div>
 
+  <div id="v-garden" style="display:none">
+    <div class="card">
+      <div class="seghead"><div class="segico" id="gardenIco">🌻</div><div><h2>阳光花园</h2><div class="sub" id="gardenHint">打卡攒阳光，种出你的花园</div></div></div>
+      <div class="stats3" style="margin:12px 0">
+        <div class="stat"><div class="num" id="gardenSun">0</div><div class="lbl">🌞 阳光值</div></div>
+        <div class="stat"><div class="num" id="gardenPlants">0</div><div class="lbl">已种植物</div></div>
+        <div class="stat"><div class="num" id="gardenLapse">0</div><div class="lbl">昨天漏打卡</div></div>
+      </div>
+      <div id="gardenMsg" class="note" style="margin-bottom:12px"></div>
+      <div id="gardenGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:9px"></div>
+      <div class="sub" style="margin-top:12px">点空地种植物，完成一项打卡 +2 阳光。昨天漏打卡，左边的植物会变灰；今天全部完成就恢复。</div>
+    </div>
+  </div>
   <div id="v-shop" style="display:none">
     <div class="hero green"><div style="flex:1"><div class="ht">积分兑换</div>
       <div class="hs">积分换奖励 · 兑换需家长确认后生效</div></div></div>
@@ -1040,7 +1063,7 @@ var DEF_PREVIEW=['读课文两遍，圈出不认识的字','给生字注拼音�
 function previewSteps(){var s=data.settings.previewSteps;return (s&&s.length)?s:DEF_PREVIEW;}
 function mkT(list){return list.map(function(t,i){return {id:'t'+i,n:t[0],s:t[1],p:t[2],days:[1,2,3,4,5,6,7],est:0};});}
 function mkKid(id,name,grade,tasks){
-  return {id:id,name:name,grade:grade,pet:'小伙伴',tasks:mkT(tasks),mistakes:[],
+  return {id:id,name:name,grade:grade,pet:'小伙伴',sun:0,plants:[],tasks:mkT(tasks),mistakes:[],
     goals:[],rewards:[{id:'r1',name:'周末 iPad 30 分钟',cost:50},{id:'r2',name:'一次零食',cost:20}],redeems:[]};
 }
 var DEFAULTS={
@@ -1098,6 +1121,8 @@ function load(){
       if(!k.rewards||!k.rewards.length)k.rewards=clone(DEFAULTS.kids[0].rewards);if(!k.redeems)k.redeems=[];
       if(!k.pet)k.pet='小伙伴';
       if(!k.writings)k.writings=[];
+      if(k.sun===undefined)k.sun=0;
+      if(!k.plants)k.plants=[];
       if(!k.poemLog)k.poemLog={};
       if(!k.sentNotes)k.sentNotes=[];
       if(!k.previewLog)k.previewLog={};
@@ -1283,7 +1308,7 @@ function renderTodo(){
       '<button class="go">'+(done?'已完成':'去完成')+'</button>';
     el.querySelector('.go').onclick=function(){
       var p=r.done.indexOf(t.id);
-      if(p>=0)r.done.splice(p,1);else{r.done.push(t.id);beep();}
+      if(p>=0)r.done.splice(p,1);else{r.done.push(t.id);beep();kid().sun=(kid().sun||0)+2;}// 完成一项打卡 +2 阳光值
       save();renderAll();
       if(r.done.length===k.tasks.filter(taskDueToday).length&&p<0)cheer();
     };
@@ -3825,7 +3850,7 @@ function renderAdjustments(){
 }
 
 /* 绿野布局：把原有 nav / kidbar 搬进侧栏和顶栏，功能绑定不变 */
-var VIEW_TITLE={home:'今日任务',practice:'课本',mistakes:'错题整理',goals:'目标体系',shop:'积分',report:'成长报告',custom:'设置'};
+var VIEW_TITLE={home:'今日任务',practice:'课本',mistakes:'错题整理',goals:'目标体系',shop:'积分',garden:'阳光花园',report:'成长报告',custom:'设置'};
 function buildShell(){
   var wrap=document.querySelector('.wrap');
   var side=document.createElement('aside');side.id='sidebar';
@@ -3834,7 +3859,7 @@ function buildShell(){
   document.getElementById('sideLogo').onclick=function(){openProfile();};
   side.appendChild(document.getElementById('nav'));
   var top=document.createElement('header');top.id='topbar';
-  top.innerHTML='<div class="ttl" id="pageTitle">今日任务</div><div class="right"><div class="pts" id="topPts">☀ 0</div>'+
+  top.innerHTML='<div class="ttl" id="pageTitle">今日任务</div><div class="right"><div class="pts" id="topPts">★ 0</div>'+
     '<div class="acct" id="acctBtn"><span class="acctAv" id="acctAv">?</span></div></div>';
   wrap.insertBefore(top,wrap.firstChild);
   var right=top.querySelector('.right');
@@ -3869,13 +3894,13 @@ function applyAvatars(){
 }
 function updateTop(){
   var t=document.getElementById('pageTitle');if(t)t.textContent=VIEW_TITLE[curView]||'今日任务';
-  var p=document.getElementById('topPts');if(p)p.textContent='☀ '+available();
+  var p=document.getElementById('topPts');if(p)p.textContent='★ '+available();
   applyAvatars();
 }
 var curView='home';
 function setView(v){
   curView=v;
-  ['home','practice','mistakes','goals','shop','report','custom'].forEach(function(x){
+  ['home','practice','mistakes','goals','shop','garden','report','custom'].forEach(function(x){
     document.getElementById('v-'+x).style.display=(x===v?'':'none');});
   document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-v')===v);});
   renderAll();updateTop();
@@ -4535,8 +4560,78 @@ function checkReminder(){
     if(undone>0){new Notification('该打卡了',{body:'还有 '+undone+' 项没完成，去打勾吧'});notifiedKey=k;}}}
 setInterval(checkReminder,60000);setInterval(tickPomo,1000);setInterval(tickMorning,1000);
 
+
+/* ===== 阳光花园：种植物 + 逾期变灰（温和提醒） ===== */
+function yesterday(){var d=new Date();d.setDate(d.getDate()-1);return dk(d);}
+function gardenLapse(){
+  var k=kid(),yk=yesterday(),yd=new Date();yd.setDate(yd.getDate()-1);
+  var due=k.tasks.filter(function(t){return taskDueOn(t,yd);});
+  var r=data.records[yk]&&data.records[yk][k.id];
+  var done=(r&&r.done)||[];
+  return due.filter(function(t){return done.indexOf(t.id)<0;}).length;
+}
+function plantTypes(){return [
+  {t:'🌻',n:'向日葵',c:10},{t:'🌷',n:'郁金香',c:15},
+  {t:'🌳',n:'小树',c:20},{t:'🌵',n:'仙人掌',c:8},
+  {t:'🌸',n:'樱花',c:12},{t:'🍀',n:'四叶草',c:6}
+];}
+function renderGarden(){
+  var grid=document.getElementById('gardenGrid');if(!grid)return;
+  var k=kid(),sun=k.sun||0,plants=k.plants||[],lapse=gardenLapse();
+  var su=document.getElementById('gardenSun');if(su)su.textContent=sun;
+  var pl=document.getElementById('gardenPlants');if(pl)pl.textContent=plants.length;
+  var lp=document.getElementById('gardenLapse');if(lp)lp.textContent=plants.length?lapse:0;
+  var msg=document.getElementById('gardenMsg');
+  if(msg){
+    if(lapse>0&&plants.length>0){msg.className='note warn';msg.innerHTML='🧟 昨天有 <b>'+lapse+'</b> 项没打卡，左边 '+Math.min(lapse,plants.length)+' 棵植物蔫了。今天把任务都完成，它们就会恢复。';}
+    else if(!plants.length){msg.className='note';msg.textContent='🌱 还没有植物。完成打卡攒阳光，点下面的空地种下第一棵吧。';}
+    else{msg.className='note safe';msg.textContent='🌻 花园很安全，植物都长得很好！';}
+  }
+  var map={};plants.forEach(function(p){map[p.plot]=p;});
+  var html='';
+  for(var i=0;i<12;i++){
+    var p=map[i],eaten=(lapse>0&&i<Math.min(lapse,plants.length));
+    if(p){html+='<div class="plot'+(eaten?' eaten':'')+'" title="'+esc(p.n||'植物')+'"><div>'+p.t+'</div>'+(eaten?'<div class="pn">蔫了</div>':'')+'</div>';}
+    else{html+='<div class="plot empty" data-plot="'+i+'" title="点这里种植物">＋</div>';}
+  }
+  grid.innerHTML=html;
+  grid.querySelectorAll('[data-plot]').forEach(function(el){
+    el.onclick=function(){showPlantPicker(parseInt(el.getAttribute('data-plot'),10));};
+  });
+}
+var pickPlot=null;
+function showPlantPicker(plot){
+  pickPlot=plot;
+  var k=kid(),sun=k.sun||0;
+  var html='<div class="sub" style="margin-bottom:10px">你有 🌞 <b>'+sun+'</b> 阳光值，想种哪棵？</div><div class="fieldrow" style="flex-wrap:wrap">'+
+    plantTypes().map(function(p,i){
+      var can=sun>=p.c;
+      return '<button class="btn '+(can?'':'ghost')+' mini plantPick" data-i="'+i+'" '+(can?'':'disabled')+'>'+p.t+' '+p.n+' · '+p.c+'☀</button>';
+    }).join('')+'</div>';
+  modalShow('种植物',html);
+  document.querySelectorAll('.plantPick').forEach(function(b){
+    b.onclick=function(){
+      var p=plantTypes()[parseInt(b.getAttribute('data-i'),10)];
+      if((kid().sun||0)<p.c){toast('阳光不够，先去打卡');return;}
+      kid().sun-=p.c;
+      if(!kid().plants)kid().plants=[];
+      kid().plants.push({plot:pickPlot,t:p.t,n:p.n});
+      save();modalClose();renderAll();toast('种下'+p.n+'！');
+    };
+  });
+}
+function modalShow(title,html){
+  var m=document.getElementById('plantModal');
+  if(!m){m=document.createElement('div');m.id='plantModal';m.className='modal';m.innerHTML='<div class="mbox"><div class="qbar"><span id="pmTitle"></span><button class="btn ghost mini pmclose">关闭</button></div><div id="pmBody"></div></div>';document.body.appendChild(m);}
+  document.getElementById('pmTitle').textContent=title;
+  document.getElementById('pmBody').innerHTML=html;
+  m.classList.add('show');
+  m.querySelector('.pmclose').onclick=modalClose;
+}
+function modalClose(){var m=document.getElementById('plantModal');if(m)m.classList.remove('show');}
+
 function renderAll(){
-  checkGoals();renderKids();renderHome();renderPractice();renderGoals();renderShop();renderCustom();
+  checkGoals();renderKids();renderHome();renderPractice();renderGoals();renderShop();renderGarden();renderCustom();
   renderMSubTabs();renderMFilterSel();renderReport();renderTrainGrid();renderTrainFeature();renderDiffBar();renderWritings();renderCustomBook();renderBooks();updateTop();
   var isCn=(bookSubj==='语文'),tf=document.getElementById('tfCard'),wc=document.getElementById('writeCard');
   if(tf)tf.style.display=isCn?'':'none';
