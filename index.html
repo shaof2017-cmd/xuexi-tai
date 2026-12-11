@@ -235,6 +235,20 @@ td input,td select{width:100%;padding:6px 8px;font-size:16px}
   font-size:15px;color:#b8bfcb;letter-spacing:0}
 .trmask{background:#f7f9fc;border-radius:12px;padding:12px 14px;font-size:17px;line-height:1.9;color:var(--muted)}
 .trmask b{color:var(--ink);font-weight:600}
+.calcHud{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#eef6fd;border:1px solid #d6e8f7;border-radius:12px;padding:9px 14px;margin-bottom:12px;font-size:15px;color:#1d4f80;font-weight:600}
+.calcHud .clock{font-size:18px;color:#1d68a8;font-variant-numeric:tabular-nums}
+.calcHud .clock.run:before{content:"⏱ ";}.calcHud .clock.stop:before{content:"⏹ "}
+.calcAn{margin-top:14px;border-top:2px solid var(--line);padding-top:12px}
+.calcAn h3{font-size:17px;color:var(--ink);margin-bottom:8px}
+.calcWeak{background:var(--status-warning-surface);color:var(--status-warning);border-radius:10px;padding:8px 12px;font-size:15px;font-weight:600;margin-bottom:10px}
+.wrongItem{border:1px solid #f0d5d5;border-radius:12px;padding:11px 13px;margin-bottom:9px;background:#fffafa}
+.wrongItem .wh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:17px;font-weight:600;color:var(--ink)}
+.wrongItem .wtag{font-size:12px;font-weight:600;color:#fff;background:#e0972b;border-radius:999px;padding:1px 9px}
+.wrongItem .wline{font-size:15px;color:var(--muted);margin-top:6px;line-height:1.7}
+.wrongItem .wline b{color:var(--red)}
+.wrongItem .wfix{display:flex;align-items:center;gap:8px;margin-top:9px}
+.wrongItem .wfix input{width:90px;text-align:center;font-size:16px;padding:6px;border:1px solid var(--line);border-radius:8px}
+.wrongItem .wok{color:var(--green);font-weight:600;margin-left:auto;font-size:15px}
 .zirow{padding:12px 0;border-bottom:1px dashed var(--line)}
 .micbtn{position:relative}
 .micbtn.on{background:#ffe9e3!important;color:#c0392b!important;animation:micPulse 1.2s infinite}
@@ -2980,43 +2994,100 @@ function buildRecite(box){
   }
   draw();
 }
+var calcTimer=null;
+function calcStopTimer(){if(calcTimer){clearInterval(calcTimer);calcTimer=null;}}
+/* 口算错题分析：判断错因 + 给出订正提示 */
+function calcAnalyze(q,val){
+  var op='+',tip='';
+  if(q.q.indexOf('×')>=0)op='×';else if(q.q.indexOf('÷')>=0)op='÷';else if(q.q.indexOf('-')>=0)op='-';
+  var tag={'+':'加法','-':'减法','×':'乘法','÷':'除法'}[op];
+  var nums=(q.q.match(/\d+(\.\d+)?/g)||[]).map(Number);
+  if(val===''){tag='没填';tip='这题空着，没作答。';}
+  else{
+    var v=parseFloat(val),diff=Math.abs(v-q.a);
+    if(op==='+'&&nums.length>=2&&nums[1]>=5&&q.a>=10)tag='进位加法';
+    else if(op==='-'&&nums.length>=2&&nums[0]%10<nums[1]%10)tag='退位减法';
+    else if(op==='×')tag='乘法口诀';
+    else if(op==='÷')tag='除法';
+    if(diff<=Math.max(1,q.a*0.02))tip='就差一点点，再仔细算一遍。';
+    else if(op==='+'&&nums.length>=2&&Math.abs(v-(nums[0]+nums[1]+10))<1e-6)tip='个位相加满十要向十位进 1，别忘了进位。';
+    else if(op==='-'&&nums.length>=2)tip='不够减时向十位借 1 当 10，再减。';
+    else if(op==='×')tip='回想乘法口诀，再用竖式验算一遍。';
+    else if(op==='÷')tip='想乘法：除数 × 商 = 被除数，倒推一下。';
+    else tip='列竖式，对齐数位，一步一步算。';
+  }
+  return {tag:tag,tip:tip,answer:q.a};
+}
 function buildCalc(box,lvl){
+  calcStopTimer();
   var base=gradeNum(kid().grade);lvl=(lvl===undefined?(data.settings.trainLevel===undefined?1:data.settings.trainLevel):lvl);
   var g=Math.min(6,Math.max(1,base+lvl-1)),qs=genCalc(g,10),t0=Date.now();
   document.getElementById('trTitle').textContent='口算闯关 · '+kid().grade;
   var seg='<div class="seg">'+[['简单',0],['普通',1],['挑战',2]].map(function(x){
     return '<button data-l="'+x[1]+'" class="'+(x[1]===lvl?'on':'')+'">'+x[0]+'</button>';}).join('')+'</div>';
-  box.innerHTML=seg+'<div class="sub" style="margin-bottom:12px">10 道题，按'+kid().grade+'难度出。填完交卷，错的自动进错题本。</div>'+
+  box.innerHTML=seg+'<div class="calcHud"><span class="clock run" id="calcClock">0 秒</span><span>10 道题 · '+kid().grade+'难度</span><span style="margin-left:auto;color:var(--muted);font-weight:400">边做边计时，空着也能交卷</span></div>'+
+    '<div class="sub" style="margin-bottom:12px">做完点交卷。做错没关系，交卷后每题都会告诉你错在哪，还能当场重做。</div>'+
     '<div id="calcRes"></div>'+
     qs.map(function(q,i){
       return '<div class="qline"><span class="qi">'+(i+1)+'</span><span class="qq">'+q.q+' =</span>'+
         '<input id="ci'+i+'" inputmode="decimal" autocomplete="off" placeholder="?"><span class="rk" id="ck'+i+'"></span></div>';
     }).join('')+
-    '<div class="fieldrow" style="margin-top:14px"><button class="btn" id="calcSubmit">交卷</button>'+
+    '<div class="fieldrow" style="margin-top:14px"><button class="btn" id="calcSubmit">交卷 · 看分析</button>'+
     '<button class="btn ghost" id="calcAgain">换一批</button></div>';
+  var clockEl=document.getElementById('calcClock');
+  calcTimer=setInterval(function(){var el=document.getElementById('calcClock');if(el)el.textContent=Math.floor((Date.now()-t0)/1000)+' 秒';},1000);
   box.querySelectorAll('.seg button').forEach(function(b){
-    b.onclick=function(){buildCalc(box,parseInt(b.getAttribute('data-l'),10));};
+    b.onclick=function(){calcStopTimer();buildCalc(box,parseInt(b.getAttribute('data-l'),10));};
   });
-  document.getElementById('calcAgain').onclick=function(){buildCalc(box,lvl);};
+  document.getElementById('calcAgain').onclick=function(){calcStopTimer();buildCalc(box,lvl);};
   document.getElementById('calcSubmit').onclick=function(){
+    calcStopTimer();
+    if(clockEl){clockEl.textContent=Math.floor((Date.now()-t0)/1000)+' 秒';clockEl.className='clock stop';}
     var right=0,wrong=[];
     qs.forEach(function(q,i){
       var inp=document.getElementById('ci'+i),v=inp.value.trim();
       var ok=v!==''&&Math.abs(parseFloat(v)-q.a)<1e-6;
+      inp.disabled=true;
       document.getElementById('ck'+i).innerHTML=ok?'<span class="ok2">✓</span>':'<span class="no2">✗</span>';
       inp.style.borderColor=ok?'#22a97a':'#dc5a5a';
-      if(ok)right++;else wrong.push(q);
+      if(ok)right++;else wrong.push({q:q,i:i,val:v});
     });
-    var sec=Math.round((Date.now()-t0)/1000);
+    var sec=Math.floor((Date.now()-t0)/1000);
     var add=right===10?3:(right>=8?2:0);
     if(add){var r=rec(today());r.bonus=(r.bonus||0)+add;save();}
-    if(wrong.length)wrong.forEach(function(q){addMistakes(q.q+' = ?',String(q.a),'数学');});
-    document.getElementById('calcRes').innerHTML='<div class="trmask" style="margin-bottom:12px">'+
-      '答对 <b>'+right+'/10</b>，用时 <b>'+sec+' 秒</b>'+
+    if(wrong.length)wrong.forEach(function(w){addMistakes(w.q.q+' = ?',String(w.q.a),'数学');});
+    var rate=Math.round(right/10*100);
+    var an='<div class="trmask" style="margin-bottom:12px">答对 <b>'+right+'/10</b>（'+rate+'分），用时 <b>'+sec+' 秒</b>'+
       (add?'，奖励 <b>+'+add+' 分</b>':'')+
-      (wrong.length?'；错的 '+wrong.length+' 道已存进错题本，去「小练」能捞出来。':'；全对，很稳。')+'</div>';
-    if(wrong.length){document.getElementById('trTitle').textContent='口算闯关 · 对了 '+right+' 道';}
-    else{cheer();}
+      (wrong.length?'；错 '+wrong.length+' 道已进错题本，下面看分析。':'；全对，很稳！')+'</div>';
+    if(wrong.length){
+      var counts={};wrong.forEach(function(w){var tg=calcAnalyze(w.q,w.val).tag;counts[tg]=(counts[tg]||0)+1;});
+      var top=Object.keys(counts).sort(function(a,b){return counts[b]-counts[a];})[0];
+      an+='<div class="calcAn"><h3>错题分析 · 错在哪</h3>'+
+        '<div class="calcWeak">主要错在「'+top+'」，共 '+wrong.length+' 道。下面逐题看，还能当场重做 ✓</div>';
+      wrong.forEach(function(w){
+        var info=calcAnalyze(w.q,w.val);
+        an+='<div class="wrongItem" data-wi="'+w.i+'">'+
+          '<div class="wh"><span>'+(w.i+1)+'. '+esc(w.q.q)+' = '+w.q.a+'</span><span class="wtag">'+esc(info.tag)+'</span></div>'+
+          '<div class="wline">你填了 <b>'+esc(w.val||'（空）')+'</b> · '+esc(info.tip)+'</div>'+
+          '<div class="wfix"><input inputmode="decimal" placeholder="重做答案" class="redoIn"><button class="btn ghost mini redoBtn">检查</button><span class="wok"></span></div>'+
+          '</div>';
+      });
+      an+='</div>';
+    }
+    document.getElementById('calcRes').innerHTML=an;
+    box.querySelectorAll('.wrongItem').forEach(function(it){
+      var wi=it.getAttribute('data-wi'),w=wrong.filter(function(x){return x.i==wi;})[0];
+      var inEl=it.querySelector('.redoIn'),okEl=it.querySelector('.wok');
+      it.querySelector('.redoBtn').onclick=function(){
+        var v=inEl.value.trim();
+        if(v===''){toast('先填个答案');return;}
+        if(Math.abs(parseFloat(v)-w.q.a)<1e-6){okEl.textContent='✓ 对了，真棒！';okEl.style.color='#22a97a';inEl.style.borderColor='#22a97a';beep();}
+        else{okEl.textContent='还不对，再想想';okEl.style.color='#dc5a5a';inEl.style.borderColor='#dc5a5a';}
+      };
+    });
+    if(!wrong.length)cheer();
+    document.getElementById('trTitle').textContent='口算闯关 · 对了 '+right+' 道 · '+sec+' 秒';
     save();renderAll();
   };
 }
