@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>家庭教育工作台</title>
-<meta name="theme-color" content="#2f6fb0">
+<meta name="theme-color" content="#2e9bd6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -25,7 +25,7 @@
       start_url:location.pathname+location.search,
       scope:location.pathname.replace(/[^\/]*$/,''),
       display:'standalone',orientation:'portrait',
-      background_color:'#eaf2f9',theme_color:'#2f6fb0',
+      background_color:'#eaf6fd',theme_color:'#2e9bd6',
       icons:[{src:ICON,sizes:'180x180',type:'image/png',purpose:'any'},
              {src:ICON,sizes:'180x180',type:'image/png',purpose:'maskable'}]
     };
@@ -58,9 +58,9 @@ h2{font-size:20px;font-weight:600}
 .nav button{flex:1;border:0;background:transparent;border-radius:10px;padding:10px 4px;font-family:inherit;font-size:17px;
   font-weight:500;color:var(--muted);cursor:pointer;transition:.15s}
 .nav button.active{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.06)}
-.hero{background:linear-gradient(135deg,#3f9fd8 0%,#2f86c8 55%,#1d68a8 100%);border-radius:22px;padding:24px;
+.hero{background:linear-gradient(135deg,#5fc8f2 0%,#38a8e4 55%,#2e93d6 100%);border-radius:22px;padding:24px;
   color:#fff;display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:14px;position:relative;overflow:hidden}
-.hero.green{background:linear-gradient(135deg,#4fb3e0 0%,#2f9fc4 60%,#3fc0ae 100%)}
+.hero.green{background:linear-gradient(135deg,#5fd0f0 0%,#3cb8d8 60%,#4fd0c0 100%)}
 .hero:after{content:"";position:absolute;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.10);right:-60px;top:-80px}
 .hero .ht{font-size:27px;font-weight:700;position:relative;z-index:1}
 .hero .hs{font-size:17px;opacity:.92;margin-top:5px;position:relative;z-index:1}
@@ -160,7 +160,7 @@ td input,td select{width:100%;padding:6px 8px;font-size:16px}
 .calDot.none{background:var(--muted)}
 .calDot.future{opacity:.45}
 .ptsOverview{display:grid;grid-template-columns:220px 1fr;gap:16px;align-items:stretch}
-.po-main{background:linear-gradient(135deg,var(--g2),#5fb6e8);border-radius:18px;padding:22px 18px;text-align:center;color:#fff;display:flex;flex-direction:column;justify-content:center}
+.po-main{background:linear-gradient(135deg,var(--g2),#7fd0f4);border-radius:18px;padding:22px 18px;text-align:center;color:#fff;display:flex;flex-direction:column;justify-content:center}
 .po-num{font-size:52px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 2px 6px rgba(0,0,0,.12)}
 .po-lb{font-size:16px;margin-top:9px;opacity:.95}
 .po-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -172,7 +172,7 @@ td input,td select{width:100%;padding:6px 8px;font-size:16px}
 .wptsRow:last-child{border-bottom:0}
 .wptsRow .wd{font-size:16px;color:var(--gt);font-weight:600}
 .wptsRow .bar{height:10px;background:#eef0f4;border-radius:10px;overflow:hidden}
-.wptsRow .bar i{display:block;height:100%;background:linear-gradient(90deg,#5fb6e8,#2f86c8);border-radius:10px}
+.wptsRow .bar i{display:block;height:100%;background:linear-gradient(90deg,#7fd0f4,#38a8e4);border-radius:10px}
 .wptsRow .wv{font-size:17px;font-weight:700;color:var(--g2);font-variant-numeric:tabular-nums;min-width:52px;text-align:right}
 .wptsRow.future .wd,.wptsRow.future .wv{color:#b9c4b3}
 .wptsRow .det{grid-column:1/-1;font-size:14px;color:var(--muted);margin-top:-4px}
@@ -189,7 +189,7 @@ td input,td select{width:100%;padding:6px 8px;font-size:16px}
 .modal{position:fixed;inset:0;background:rgba(20,26,38,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:60}
 .modal.show{display:flex}.mbox{background:#fff;border-radius:18px;padding:24px;width:100%;max-width:560px;max-height:88vh;overflow:auto}
 .pf-head{display:flex;align-items:center;gap:14px;padding:6px 0 16px;border-bottom:1px solid var(--line)}
-.pf-avatar{width:64px;height:64px;border-radius:50%;background:#2f6fb0;color:#fff;display:flex;align-items:center;justify-content:center;
+.pf-avatar{width:64px;height:64px;border-radius:50%;background:#2e9bd6;color:#fff;display:flex;align-items:center;justify-content:center;
   font-size:30px;font-weight:700;flex:none;overflow:hidden;border:2px solid #fff;box-shadow:0 2px 8px rgba(40,80,35,.18)}
 .pf-id{min-width:0;flex:1}.pf-name{font-size:21px;font-weight:700;color:var(--g)}
 .pf-email{font-size:15px;color:var(--muted);margin-top:3px;word-break:break-all}
@@ -235,8 +235,8 @@ td input,td select{width:100%;padding:6px 8px;font-size:16px}
   font-size:15px;color:#b8bfcb;letter-spacing:0}
 .trmask{background:#f7f9fc;border-radius:12px;padding:12px 14px;font-size:17px;line-height:1.9;color:var(--muted)}
 .trmask b{color:var(--ink);font-weight:600}
-.calcHud{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#eef6fd;border:1px solid #d6e8f7;border-radius:12px;padding:9px 14px;margin-bottom:12px;font-size:15px;color:#1d4f80;font-weight:600}
-.calcHud .clock{font-size:18px;color:#1d68a8;font-variant-numeric:tabular-nums}
+.calcHud{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#eef6fd;border:1px solid #d6e8f7;border-radius:12px;padding:9px 14px;margin-bottom:12px;font-size:15px;color:#16679e;font-weight:600}
+.calcHud .clock{font-size:18px;color:#2e93d6;font-variant-numeric:tabular-nums}
 .calcHud .clock.run:before{content:"⏱ ";}.calcHud .clock.stop:before{content:"⏹ "}
 .calcAn{margin-top:14px;border-top:2px solid var(--line);padding-top:12px}
 .calcAn h3{font-size:17px;color:var(--ink);margin-bottom:8px}
@@ -277,7 +277,7 @@ td input,td select{width:100%;padding:6px 8px;font-size:16px}
 .vchip{display:inline-block;margin:0 6px 8px 0;min-width:54px;padding:8px 14px;border-radius:12px;
   border:1.5px solid #d9e5d2;background:#fff;font-size:24px;font-family:"Kaiti SC","KaiTi",serif;
   color:var(--g);cursor:pointer;font-weight:700}
-.vchip:hover{border-color:#2f86c8;background:#eef6fd}
+.vchip:hover{border-color:#38a8e4;background:#eef6fd}
 /* 查字笔顺 */
 .zsbox{display:flex;gap:20px;align-items:center;justify-content:center;flex-wrap:wrap;
   padding:8px 0 4px}
@@ -389,13 +389,13 @@ td input,td select{width:100%;padding:6px 8px;font-size:16px}
   .cmp{grid-template-columns:repeat(2,1fr)}}
 
 /* ===== 海洋蓝主题：海蓝侧栏 + 冷白顶栏 + 浅蓝网格底 ===== */
-:root{--g:#1d68a8;--g2:#2f86c8;--gt:#8a9bab}
-body{padding:0;background:#eaf2f9}
+:root{--g:#2e93d6;--g2:#38a8e4;--gt:#8a9bab}
+body{padding:0;background:#eaf6fd}
 .wrap{margin-left:122px;max-width:none;padding:0}
 #sidebar{position:fixed;left:0;top:0;bottom:0;width:122px;z-index:50;display:flex;flex-direction:column;align-items:center;
-  padding:14px 0;background:linear-gradient(180deg,#3f86c4 0%,#2f6fb0 48%,#1d4f80 100%);box-shadow:2px 0 14px rgba(24,54,86,.12)}
+  padding:14px 0;background:linear-gradient(180deg,#4fb4ea 0%,#2e9bd6 48%,#1f7fbd 100%);box-shadow:2px 0 14px rgba(24,54,86,.12)}
 #sidebar .logo{width:46px;height:46px;border-radius:50%;margin-bottom:18px;position:relative;flex-shrink:0;cursor:pointer;
-  background:#2f6fb0;box-shadow:inset 0 0 0 3px rgba(255,255,255,.32),0 3px 10px rgba(0,0,0,.18);
+  background:#2e9bd6;box-shadow:inset 0 0 0 3px rgba(255,255,255,.32),0 3px 10px rgba(0,0,0,.18);
   display:flex;align-items:center;justify-content:center;color:#fff;font-size:21px;font-weight:700;overflow:hidden}
 #sidebar .logo img{width:100%;height:100%;object-fit:cover}
 #sidebar #nav{width:100%;display:flex;flex-direction:column;gap:5px;background:transparent;padding:0;margin:0;border-radius:0;overflow:visible}
@@ -418,7 +418,7 @@ body{padding:0;background:#eaf2f9}
 #topbar .right{display:flex;align-items:center;gap:12px;min-width:0}
 #topbar .pts{background:#ffce54;border:1px solid #e9b02c;border-radius:22px;padding:5px 14px;color:#634400;font-weight:700;white-space:nowrap}
 #topbar .acct{position:relative;cursor:pointer;flex:none;display:none}
-#topbar .acctAv{width:36px;height:36px;border-radius:50%;background:#2f6fb0;color:#fff;display:flex;align-items:center;justify-content:center;
+#topbar .acctAv{width:36px;height:36px;border-radius:50%;background:#2e9bd6;color:#fff;display:flex;align-items:center;justify-content:center;
   font-size:16px;font-weight:700;border:2px solid #fff;box-shadow:0 1px 4px rgba(40,80,35,.2)}
 #topbar .acctMenu{position:absolute;right:0;top:44px;background:#fff;border:1px solid var(--line);border-radius:14px;
   box-shadow:0 8px 24px rgba(24,54,86,.18);padding:8px;min-width:180px;z-index:50;display:none}
@@ -432,7 +432,7 @@ body{padding:0;background:#eaf2f9}
 #topbar .kid .av{width:26px;height:26px;font-size:16px}
 #topbar .kid .nm{font-size:16px}#topbar .kid .gd{font-size:15px}
 #content{max-width:1020px;margin:0 auto;padding:16px 22px 70px;min-height:calc(100vh - 62px);
-  background:#eaf2f9;background-image:linear-gradient(rgba(255,255,255,.5) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.5) 1px,transparent 1px);
+  background:#eaf6fd;background-image:linear-gradient(rgba(255,255,255,.5) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.5) 1px,transparent 1px);
   background-size:28px 28px}
 /* 主屏安装模式：去掉点击灰块、撑满安全区 */
 html{-webkit-tap-highlight-color:transparent}
@@ -456,7 +456,7 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
   background:var(--acs,#f2f6ee);color:var(--ac,#6b8f3a);font-weight:600;letter-spacing:.02em}
 #trainGrid .gcard{border:1.5px solid #e8eee2;border-radius:16px;padding:15px 4px 13px;box-shadow:0 2px 8px rgba(40,80,35,.05)}
 #trainGrid .gcard:hover{border-color:#a9d29f;transform:translateY(-1px)}
-#trainGrid .gcard.on{border:2.5px solid #2f86c8;background:#eef6fd;padding:14.5px 3.5px 12.5px}
+#trainGrid .gcard.on{border:2.5px solid #38a8e4;background:#eef6fd;padding:14.5px 3.5px 12.5px}
 #trainGrid .gcard .tile{width:42px;height:42px;border-radius:13px;font-size:21px}
 #trainGrid .gcard .gt{color:var(--g);font-size:17px;font-weight:700}
 #trainGrid .gcard .gx{font-size:15px;color:var(--gt)}
@@ -502,7 +502,7 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
 .unitrow.done .unum{background:#d8efcf;color:#3a8c42}
 .unitrow .ubody .lesson{background:#f6faf4;border:1px solid #e2eddb;border-radius:12px;padding:11px 13px;margin:9px 0}
 .unitrow .ubody .lesson .ltitle{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
-.unitrow .ubody .lesson .ltitle b{font-size:17px;color:#1d4f80}
+.unitrow .ubody .lesson .ltitle b{font-size:17px;color:#16679e}
 .unitrow .ubody .lesson .recite-btn{flex:none;border:1px solid #bcd8bb;background:#fff;color:#3a8c42;border-radius:9px;
   padding:5px 11px;font-size:14px;cursor:pointer;font-family:inherit}
 .unitrow .ubody .lesson .recite-btn:hover{background:#eef6ec}
@@ -515,7 +515,7 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
   font-family:inherit;font-size:16.5px;color:#6b7a66;cursor:pointer}
 .bookbar .volbtn.on{background:var(--g2);border-color:var(--g2);color:#fff;font-weight:700}
 .bookprog{height:8px;background:#eef4e8;border-radius:8px;overflow:hidden;flex:1;min-width:90px}
-.bookprog i{display:block;height:100%;background:linear-gradient(90deg,#5fb6e8,#2f86c8);border-radius:8px}
+.bookprog i{display:block;height:100%;background:linear-gradient(90deg,#7fd0f4,#38a8e4);border-radius:8px}
 /* ---- 平板：iPad 竖屏 / 学习机 ---- */
 @media(max-width:1024px){
   #sidebar{width:104px}
@@ -598,7 +598,7 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
   .todo{padding:9px 11px;margin-bottom:7px;gap:9px}.todo .ic{width:28px;height:28px;font-size:15px}
   /* ===== 手机端 UI 整理 v2：统一色调 + 顶部紧凑 + 分类横滚 ===== */
   /* 1) 主 hero 从蓝紫粉改为柔和青绿，与侧栏豆绿/浅绿底同色系 */
-  #hero{background:linear-gradient(135deg,#3f9fd8 0%,#2f86c8 55%,#1d68a8 100%)}
+  #hero{background:linear-gradient(135deg,#5fc8f2 0%,#38a8e4 55%,#2e93d6 100%)}
   /* 2) 顶栏纯白 + 标题与孩子条更贴合，减少割裂 */
   #topbar{background:#fff;border-bottom-color:#eef1ea}
   #topbar .ttl{font-size:17px}
@@ -630,20 +630,20 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
 .sceneGrid .sval{font-weight:700;font-variant-numeric:tabular-nums}
 .sceneGrid .plus .sval{color:#22a97a}.sceneGrid .minus .sval{color:#dc5a5a}
 /* ===== 账号登录门 ===== */
-#authGate{position:fixed;inset:0;z-index:10000;background:#eaf2f9;display:flex;align-items:center;justify-content:center;padding:18px}
+#authGate{position:fixed;inset:0;z-index:10000;background:#eaf6fd;display:flex;align-items:center;justify-content:center;padding:18px}
 #authGate.hide{display:none}
 .authCard{background:#fff;border-radius:22px;padding:30px 24px;width:100%;max-width:410px;box-shadow:0 10px 34px rgba(40,80,35,.14)}
-.authCard .alogo{width:62px;height:62px;border-radius:18px;background:#2f6fb0;color:#fff;font-size:34px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
-.authCard h1{font-size:23px;color:#1d4f80;text-align:center}
+.authCard .alogo{width:62px;height:62px;border-radius:18px;background:#2e9bd6;color:#fff;font-size:34px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.authCard h1{font-size:23px;color:#16679e;text-align:center}
 .authCard .asub{text-align:center;color:var(--muted);font-size:16px;margin-top:4px}
 .authTabs{display:flex;gap:5px;background:#eef4ec;padding:5px;border-radius:13px;margin:20px 0 8px}
 .authTabs button{flex:1;border:0;background:transparent;border-radius:9px;padding:10px;font-family:inherit;font-size:17px;font-weight:600;color:var(--muted);cursor:pointer}
-.authTabs button.on{background:#fff;color:#1d4f80;box-shadow:0 1px 5px rgba(30,70,110,.14)}
+.authTabs button.on{background:#fff;color:#16679e;box-shadow:0 1px 5px rgba(30,70,110,.14)}
 .authCard label{display:block;font-size:16px;color:var(--muted);margin:14px 0 5px}
 .authCard input{width:100%;font-size:17px;padding:11px 12px}
 .authCard .rememberMe{display:flex;align-items:center;gap:8px;font-size:15px;color:#4a5c4a;margin:12px 0 0;cursor:pointer;user-select:none}
-.authCard .rememberMe input{width:17px;height:17px;flex:none;accent-color:#2f6fb0;padding:0;margin:0;cursor:pointer}
-.authCard .btn{width:100%;margin-top:20px;padding:13px;font-size:18px;background:#2f6fb0}
+.authCard .rememberMe input{width:17px;height:17px;flex:none;accent-color:#2e9bd6;padding:0;margin:0;cursor:pointer}
+.authCard .btn{width:100%;margin-top:20px;padding:13px;font-size:18px;background:#2e9bd6}
 .authErr{color:#c94a4a;font-size:15px;margin-top:12px;min-height:22px;line-height:1.5}
 .authFoot{text-align:center;font-size:15px;color:var(--muted);margin-top:14px}
 .authFoot a{color:#3d7bbf;cursor:pointer}
@@ -1077,7 +1077,7 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
       <div class="section-head" style="margin-top:20px"><h2>账号与多设备同步 <span class="hint">登录同一个邮箱即可</span></h2></div>
       <div class="card" style="border:1px solid #e2eade;border-radius:14px;padding:14px;margin-bottom:12px">
         <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-          <div style="width:44px;height:44px;border-radius:50%;background:#2f6fb0;color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700" id="acAvatar">?</div>
+          <div style="width:44px;height:44px;border-radius:50%;background:#2e9bd6;color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700" id="acAvatar">?</div>
           <div style="flex:1;min-width:150px">
             <div style="font-size:18px;font-weight:600" id="acEmail">未登录</div>
             <div class="sub" id="acHint" style="font-size:15px">登录后，家里和公司看到同一份数据</div>
@@ -1138,7 +1138,7 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
     <div class="pf-emojis" id="pfEmojis"></div>
     <div class="fieldrow" style="margin-top:10px">
       <label style="min-width:auto">自定义字<input id="pfEmojiCustom" maxlength="2" placeholder="1-2 个字" style="width:110px"></label>
-      <label style="min-width:auto">底色<input type="color" id="pfColor" value="#2f6fb0" style="width:52px;height:38px;padding:2px"></label>
+      <label style="min-width:auto">底色<input type="color" id="pfColor" value="#2e9bd6" style="width:52px;height:38px;padding:2px"></label>
       <label class="btn ghost mini" style="margin:0">上传图片<input type="file" id="pfImg" accept="image/*" style="display:none"></label>
     </div>
     <div class="sub" id="pfImgHint" style="margin-top:6px">图片会自动缩成小图保存，家人都能看到。</div>
@@ -2828,7 +2828,7 @@ function buildEnRead(box){
         '<div class="ercn sub" style="margin-top:5px;color:#6b7a5a">'+esc(pair[1])+'</div></div>';
     }).join('');
     body.innerHTML='<div class="card" style="padding:12px;margin-bottom:10px">'+
-      '<div style="font-size:16px;font-weight:700;color:#1d4f80;margin-bottom:8px">📖 '+esc(st.t)+(done?' <span style="font-size:12px;color:#22a97a">· 已读 '+(done.n||1)+' 次</span>':'')+'</div>'+rows+
+      '<div style="font-size:16px;font-weight:700;color:#16679e;margin-bottom:8px">📖 '+esc(st.t)+(done?' <span style="font-size:12px;color:#22a97a">· 已读 '+(done.n||1)+' 次</span>':'')+'</div>'+rows+
       '<div class="fieldrow" style="margin-top:12px;gap:8px">'+
       '<button class="btn" id="erDone">'+(done?'再读一遍 ✓':'✅ 读完了，打卡 +2🌞')+'</button>'+
       '<button class="btn ghost mini" id="erReadAll">🔊 连读全文</button></div></div>';
@@ -3537,7 +3537,7 @@ function buildZiSearch(box){
       grid.innerHTML='';
       hwWriter=window.HanziWriter.create(grid,ch,{
         width:SZ,height:SZ,padding:8,charDataLoader:charDataLoader,
-        strokeColor:'#1d4f80',radicalColor:'#1d4f80',
+        strokeColor:'#16679e',radicalColor:'#16679e',
         showOutline:true,strokeAnimationSpeed:1.2,delayBetweenStrokes:120
       });
       var n=0,stepIdx=0;
@@ -3575,7 +3575,7 @@ function buildZiSearch(box){
         document.getElementById('zsTip').textContent='照着淡灰轮廓描，一笔一笔来';
         hwWriter=window.HanziWriter.create(grid,ch,{
           width:SZ,height:SZ,padding:8,charDataLoader:charDataLoader,
-          strokeColor:'#1d4f80',showOutline:true,
+          strokeColor:'#16679e',showOutline:true,
           highlightOnComplete:true,highlightColor:'#ffce54',
           onComplete:function(){document.getElementById('zsTip').textContent='写对啦！真棒 👍';}
         });
@@ -4094,7 +4094,7 @@ function renderAdjustments(){
   var list=(kd&&kd.adjustments)||[];
   if(!list.length){box.innerHTML='<div class="sub" style="margin-top:10px">还没有补录记录。</div>';return;}
   var total=list.reduce(function(s,a){return s+(Number(a.pts)||0);},0);
-  var h='<div class="sub" style="margin:12px 0 8px">该孩子共补录 <b style="color:#2f6fb0">'+total+'</b> 分</div>';
+  var h='<div class="sub" style="margin:12px 0 8px">该孩子共补录 <b style="color:#2e9bd6">'+total+'</b> 分</div>';
   list.slice().reverse().forEach(function(a,i){
     var idx=list.indexOf(a);
     var sign=(Number(a.pts)>=0?'+':'');
@@ -4149,7 +4149,7 @@ function avatarInner(){
   return esc(p.emoji||autoAvatar());
 }
 function applyAvatars(){
-  var bg=profile().color||'#2f6fb0';
+  var bg=profile().color||'#2e9bd6';
   var a=document.getElementById('acctAv');
   if(a){a.innerHTML=avatarInner();a.style.background=bg;}
   var b=document.getElementById('acAvatar');
@@ -4698,7 +4698,7 @@ function authSubmit(){
     go.disabled=false;
     go.textContent=authMode==='in'?'登录':'注册';
     if(res&&res.needConfirm){
-      err.style.color='#1d4f80';
+      err.style.color='#16679e';
       err.textContent='注册成功！去邮箱点一下确认链接，然后回来登录。';
       return;
     }
@@ -4749,7 +4749,7 @@ function authForgot(){
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){
     err.style.color='#c94a4a';err.textContent='先在上面填你的邮箱，再点忘记密码';return;
   }
-  err.style.color='#1d4f80';
+  err.style.color='#16679e';
   err.textContent='正在发送重置邮件…';
   authRecover(em).then(function(){
     err.textContent='重置邮件已发出，去邮箱查收（可能在垃圾箱）。点开里面的链接就能设新密码。';
@@ -5031,11 +5031,11 @@ function openProfile(){
 function renderProfile(){
   var p=profile();
   var av=document.getElementById('pfAvatar');
-  if(av){av.innerHTML=avatarInner();av.style.background=p.color||'#2f6fb0';}
+  if(av){av.innerHTML=avatarInner();av.style.background=p.color||'#2e9bd6';}
   var nm=document.getElementById('pfName');if(nm)nm.textContent=p.name||'家长';
   var em=document.getElementById('pfEmail');if(em)em.textContent=authLogged()?(auth.email||'—'):'未登录';
   var ni=document.getElementById('pfNameInput');if(ni)ni.value=p.name||'';
-  var ci=document.getElementById('pfColor');if(ci)ci.value=p.color||'#2f6fb0';
+  var ci=document.getElementById('pfColor');if(ci)ci.value=p.color||'#2e9bd6';
   var ei=document.getElementById('pfEmojiCustom');if(ei)ei.value=p.emoji||'';
   // emoji 网格：内置 + 自定义
   var box=document.getElementById('pfEmojis');
@@ -5116,7 +5116,7 @@ function renderProfile(){
       document.getElementById('pfOldPass').value='';
       document.getElementById('pfNewPass').value='';
       document.getElementById('pfNewPass2').value='';
-      msg.style.color='#1d4f80';msg.textContent='密码已修改，下次打开会自动用新密码登录。';
+      msg.style.color='#16679e';msg.textContent='密码已修改，下次打开会自动用新密码登录。';
       toast('密码已修改');
     }).catch(function(e){
       cp.disabled=false;
