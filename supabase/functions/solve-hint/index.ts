@@ -1,5 +1,5 @@
 // 数字人学习伙伴「小蓝」：多轮对话式解题辅导，坚持不直接给答案，搭台阶引导孩子自己想出来。
-// 只用永久免费模型：智谱 GLM-4.6V-Flash（主）/ 魔搭 ModelScope Qwen3.5-35B-A3B（备），超限只限流、绝不扣费。
+// 永久免费模型：智谱 GLM-4.6V-Flash（主，能看图）/ 腾讯混元 hunyuan-lite（备，纯文本兜底、长期免费、不扣费）。
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -47,6 +47,25 @@ function parseReply(raw: string) {
   return { subject: "", reply: txt };
 }
 
+// 纯文本模型（如 hunyuan-lite）看不了图片：把消息里的 image_url 项剥离，只保留文字。
+// 若某条 user 消息只有图片没有文字，补一句引导让孩子把题目说出来。
+function stripImages(messages: any[]): any[] {
+  const out: any[] = [];
+  for (const m of messages) {
+    if (m.role !== "user" || !Array.isArray(m.content)) { out.push(m); continue; }
+    let text = "";
+    for (const part of m.content) {
+      if (part && part.type === "text" && typeof part.text === "string") text += part.text;
+    }
+    const hasImg = m.content.some(function (p: any) { return p && p.type === "image_url"; });
+    if (!text.trim() && hasImg) {
+      text = "我拍了题目照片，但你现在看不了图片。请让我用文字把题目说出来，你再给我提示。";
+    }
+    out.push({ role: "user", content: text });
+  }
+  return out;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ error: "method not allowed" }, 405);
@@ -56,42 +75,33 @@ Deno.serve(async (req) => {
     const messages: any[] = Array.isArray(body.messages) ? body.messages : [];
     if (!messages.length) return json({ error: "缺少对话内容" }, 400);
 
-    type Cand = { url: string; model: string; label: string };
+    type Cand = { url: string; model: string; label: string; noVision?: boolean };
     type Ch = { key: string; cands: Cand[] };
 
-    // 智谱主通道（永久免费视觉模型）
+    // 智谱主通道（永久免费视觉模型，能看图）
     function zhipuCands(configured: string): Cand[] {
       return [{ url: "https://open.bigmodel.cn/api/paas/v4/chat/completions", model: configured || "glm-4.6v-flash", label: "zhipu" }];
     }
 
-    // 魔搭备用通道（永久免费，每日 2000 次，超限只返回 429 限流、不会扣费）
-    // 多个视觉模型名依次尝试，哪个通用哪个
-    function modelscopeCands(configured: string): Cand[] {
-      const base = "https://api-inference.modelscope.cn/v1/chat/completions";
-      const models: string[] = [];
-      if (configured) models.push(configured);
-      ["Qwen/Qwen3.5-35B-A3B", "Qwen/Qwen2.5-VL-72B-Instruct", "PaddlePaddle/ERNIE-4.5-VL-28B-A3B-PT"].forEach(function (m) {
-        if (models.indexOf(m) < 0) models.push(m);
-      });
-      return models.map(function (m) { return { url: base, model: m, label: "modelscope@" + m }; });
+    // 腾讯混元备用通道（hunyuan-lite 长期免费、不限量、不扣费；纯文本，发前剥离图片）
+    function hunyuanCands(configured: string): Cand[] {
+      return [{ url: "https://api.hunyuan.cloud.tencent.com/v1/chat/completions", model: configured || "hunyuan-lite", label: "hunyuan", noVision: true }];
     }
 
     const chans: Ch[] = [];
     const k1 = Deno.env.get("AI_API_KEY") || "";
     if (k1) chans.push({ key: k1, cands: zhipuCands(Deno.env.get("AI_MODEL") || "") });
     const k2 = Deno.env.get("AI_API_KEY_2") || "";
-    if (k2) chans.push({ key: k2, cands: modelscopeCands(Deno.env.get("AI_MODEL_2") || "") });
+    if (k2) chans.push({ key: k2, cands: hunyuanCands(Deno.env.get("AI_MODEL_2") || "") });
     if (!chans.length) return json({ error: "服务端未配置 AI_API_KEY" }, 500);
 
-    const payloadBase = {
-      messages: [{ role: "system", content: SYSTEM_PROMPT }].concat(messages),
-      temperature: 0.6,
-    };
-
+    const systemMsg = { role: "system", content: SYSTEM_PROMPT };
     let lastDetail = "";
     for (const ch of chans) {
       for (const cand of ch.cands) {
-        const payload = Object.assign({ model: cand.model }, payloadBase);
+        // 纯文本通道：去掉图片项，避免 hunyuan-lite 收到 image_url 报错
+        const msgs = cand.noVision ? stripImages(messages) : messages;
+        const payload = { model: cand.model, messages: [systemMsg].concat(msgs), temperature: 0.6 };
         try {
           const resp = await fetch(cand.url, {
             method: "POST",
