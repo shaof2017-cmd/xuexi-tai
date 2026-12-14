@@ -42,108 +42,85 @@ Deno.serve(async (req) => {
     // 只保留 base64 数据部分
     const base64 = image.slice(image.indexOf(",") + 1);
 
-    const provider = (Deno.env.get("AI_PROVIDER") || "zhipu").toLowerCase();
-    const apiKey = Deno.env.get("AI_API_KEY") || "";
-    if (!apiKey) return json({ error: "服务端未配置 AI_API_KEY" }, 500);
-
     const userText = more
       ? "孩子看了提示还是不太懂，请在之前基础上再给一点更具体的提示，但仍然不要给答案。"
       : "请识图并给出分步启发指引。";
 
-    let apiUrl = "";
-    let payload: Record<string, unknown> = {};
+    // 主备双通道：主通道失败/限流时自动切备用，孩子无感
+    const channels: { provider: string; key: string; model: string }[] = [];
+    const p1 = (Deno.env.get("AI_PROVIDER") || "zhipu").toLowerCase();
+    const k1 = Deno.env.get("AI_API_KEY") || "";
+    const m1 = Deno.env.get("AI_MODEL") || "";
+    if (k1) channels.push({ provider: p1, key: k1, model: m1 });
+    const p2 = (Deno.env.get("AI_PROVIDER_2") || "").toLowerCase();
+    const k2 = Deno.env.get("AI_API_KEY_2") || "";
+    const m2 = Deno.env.get("AI_MODEL_2") || "";
+    if (k2) channels.push({ provider: p2 || "qwen", key: k2, model: m2 });
+    if (!channels.length) return json({ error: "服务端未配置 AI_API_KEY" }, 500);
 
-    if (provider === "zhipu") {
-      // 智谱 GLM-4.6V-Flash（免费视觉模型），OpenAI 兼容
-      apiUrl = "https://open.bigmodel.cn/api/paas/v4/chat/completions";
-      payload = {
-        model: Deno.env.get("AI_MODEL") || "glm-4.6v-flash",
-        messages: [
-          { role: "system", content: SYSTEM_PROMPT },
-          {
-            role: "user",
-            content: [
-              { type: "text", text: userText },
-              { type: "image_url", image_url: { url: `data:image/jpeg;base64,${base64}` } },
-            ],
-          },
-        ],
-        temperature: 0.5,
-      };
-    } else if (provider === "qwen") {
-      // 阿里云百炼 通义千问视觉
-      apiUrl = "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions";
-      payload = {
-        model: Deno.env.get("AI_MODEL") || "qwen-vl-flash",
-        messages: [
-          { role: "system", content: SYSTEM_PROMPT },
-          {
-            role: "user",
-            content: [
-              { type: "text", text: userText },
-              { type: "image_url", image_url: { url: `data:image/jpeg;base64,${base64}` } },
-            ],
-          },
-        ],
-        temperature: 0.5,
-      };
-    } else {
-      // OpenAI 兼容（默认 gpt-4o-mini）
-      apiUrl = "https://api.openai.com/v1/chat/completions";
-      payload = {
-        model: Deno.env.get("AI_MODEL") || "gpt-4o-mini",
-        messages: [
-          { role: "system", content: SYSTEM_PROMPT },
-          {
-            role: "user",
-            content: [
-              { type: "text", text: userText },
-              { type: "image_url", image_url: { url: `data:image/jpeg;base64,${base64}` } },
-            ],
-          },
-        ],
-        temperature: 0.5,
+    function endpoint(p: string): { url: string; model: string } {
+      if (p === "zhipu") return { url: "https://open.bigmodel.cn/api/paas/v4/chat/completions", model: "glm-4.6v-flash" };
+      if (p === "qwen") return { url: "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions", model: "qwen3-vl-flash" };
+      return { url: "https://api.openai.com/v1/chat/completions", model: "gpt-4o-mini" };
+    }
+
+    function parseAnswer(raw: string) {
+      const j = JSON.parse(raw);
+      const content = j.choices?.[0]?.message?.content || "";
+      let txt = String(content).trim().replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
+      let parsed: any = null;
+      try {
+        parsed = JSON.parse(txt);
+      } catch (_) {
+        const m = txt.match(/\{[\s\S]*\}/);
+        if (m) { try { parsed = JSON.parse(m[0]); } catch (_e) { /* ignore */ } }
+      }
+      if (!parsed || !Array.isArray(parsed.steps) || parsed.steps.length === 0) {
+        parsed = {
+          subject: "",
+          q: "这道题目",
+          steps: txt.split(/\n+/).map((s: string) => s.replace(/^\d+[\.、)]\s*/, "").trim()).filter(Boolean).slice(0, 4),
+        };
+      }
+      return {
+        subject: parsed.subject || "",
+        q: parsed.q || "这道题目",
+        steps: parsed.steps.map((s: unknown) => String(s)),
       };
     }
 
-    const resp = await fetch(apiUrl, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify(payload),
-    });
-    const raw = await resp.text();
-    if (!resp.ok) {
-      return json({ error: "AI 服务返回错误", detail: raw.slice(0, 200) }, 502);
-    }
-    const j = JSON.parse(raw);
-    const content = j.choices?.[0]?.message?.content || "";
-    // 清洗可能的 markdown 代码块
-    let txt = String(content).trim().replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
-    let parsed: any = null;
-    try {
-      parsed = JSON.parse(txt);
-    } catch (_) {
-      const m = txt.match(/\{[\s\S]*\}/);
-      if (m) {
-        try { parsed = JSON.parse(m[0]); } catch (_e) { /* ignore */ }
+    let lastDetail = "";
+    for (const ch of channels) {
+      const ep = endpoint(ch.provider);
+      const payload = {
+        model: ch.model || ep.model,
+        messages: [
+          { role: "system", content: SYSTEM_PROMPT },
+          {
+            role: "user",
+            content: [
+              { type: "text", text: userText },
+              { type: "image_url", image_url: { url: `data:image/jpeg;base64,${base64}` } },
+            ],
+          },
+        ],
+        temperature: 0.5,
+      };
+      try {
+        const resp = await fetch(ep.url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${ch.key}` },
+          body: JSON.stringify(payload),
+        });
+        const raw = await resp.text();
+        if (!resp.ok) { lastDetail = ch.provider + ": " + raw.slice(0, 160); continue; }
+        return json(parseAnswer(raw));
+      } catch (e) {
+        lastDetail = ch.provider + ": " + String(e).slice(0, 160);
+        continue;
       }
     }
-    if (!parsed || !Array.isArray(parsed.steps) || parsed.steps.length === 0) {
-      // 兜底：把纯文本按行拆成步骤
-      parsed = {
-        subject: "",
-        q: "这道题目",
-        steps: txt.split(/\n+/).map((s: string) => s.replace(/^\d+[\.、)]\s*/, "").trim()).filter(Boolean).slice(0, 4),
-      };
-    }
-    return json({
-      subject: parsed.subject || "",
-      q: parsed.q || "这道题目",
-      steps: parsed.steps.map((s: unknown) => String(s)),
-    });
+    return json({ error: "AI 服务返回错误", detail: lastDetail }, 502);
   } catch (e) {
     return json({ error: "处理失败", detail: String(e).slice(0, 200) }, 500);
   }
