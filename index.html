@@ -1274,8 +1274,8 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
         <input type="file" id="importFile" accept="application/json" style="display:none"></div>
       <div class="fieldrow"><label>提醒时间<input id="remindTime" type="time" style="width:110px"></label><button class="btn ghost" id="notifyBtn">开启提醒</button></div>
       <div class="note">同步码用于换设备：生成后复制这串码，到新设备导入即可恢复全部数据（含打卡、积分、宠物、错题、目标、奖励）。</div>
-      <div class="fieldrow" style="margin-top:12px"><button class="btn danger" id="resetTestBtn">清空测试数据（恢复初始）</button><span class="hint">正式给孩子用之前，把测试记录清掉</span></div>
-      <div class="note">会把两个孩子的打卡、积分、错题、目标、兑换、花园植物和课本已学标记全部清掉，恢复到初始状态；账号登录保留。测试完再点，点之前建议先「下载备份」。</div>
+      <div class="fieldrow" style="margin-top:12px"><button class="btn danger" id="resetTestBtn">清空测试数据（保留配置）</button><span class="hint">只清打卡记录，姓名/任务/规则/登录都保留</span></div>
+      <div class="note">只删除打卡、积分流水、错题、目标、兑换、花园植物、课本已学和解题历史；孩子姓名年级、每日任务、奖励清单、积分规则、头像、账号登录和解题 AI 配置全部保留。测试完再点，点之前建议先「下载备份」。</div>
       <div class="section-head" style="margin-top:20px"><h2>账号与多设备同步 <span class="hint">登录同一个邮箱即可</span></h2></div>
       <div class="card" style="border:1px solid #e2eade;border-radius:14px;padding:14px;margin-bottom:12px">
         <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
@@ -4631,19 +4631,35 @@ document.getElementById('gAddBtn').onclick=function(){
     reward:parseInt(document.getElementById('gReward').value,10)||0,awarded:[]});
   document.getElementById('gText').value='';save();renderAll();toast('目标已添加');};
 
-/* ---- 清空测试数据：本地 + 云端同时强制重置，绕开并集合并，防止旧数据回灌 ---- */
+/* ---- 清空测试数据：保留全部配置，只清使用流水；本地 + 云端同时强制重置，绕开并集合并，防止旧数据回灌 ---- */
 function resetTestData(){
-  if(!confirm('确定清空全部测试数据吗？\n\n将删除：两个孩子的打卡、积分、错题、目标、奖励兑换、花园植物、课本已学标记、解题历史，恢复到初始的两个孩子和默认任务。\n\n账号登录会保留，无需重新登录。此操作不可撤销。'))return;
-  if(!confirm('再次确认：真的要清空吗？\n\n建议先点「下载备份」留一份。清空后本机和云端都会恢复初始状态。'))return;
+  if(!confirm('确定清空测试数据吗？\n\n【保留】账号登录、解题 AI 配置、孩子姓名年级、每日任务、奖励清单、积分规则、头像、提醒时间等所有设置。\n\n【删除】打卡、积分流水、错题、目标、兑换、花园植物、课本已学、解题历史。\n\n此操作不可撤销。'))return;
+  if(!confirm('再次确认：真的要清空测试数据吗？\n\n建议先点「下载备份」留一份。清空后本机和云端都会重置，配置不受影响。'))return;
   var btn=document.getElementById('resetTestBtn');
   if(btn){btn.disabled=true;btn.textContent='正在清空…';}
   /* 1) 暂停所有同步，清掉在途定时器，防止旧数据被 pull/merge 回来 */
   syncPaused=true;
   clearTimeout(syncTimer);
   clearInterval(syncWatchTimer);
-  /* 2) 造一份全新默认数据 */
-  var fresh=clone(DEFAULTS);
+  /* 2) 基于当前数据复制一份，保留全部配置字段，只清测试流水 */
+  var fresh=clone(data);
   fresh._ts=Date.now();
+  fresh.records={};                       /* 打卡记录 + 积分流水 */
+  fresh.booksDone={};                     /* 课本已学标记 */
+  fresh.booksExtra=fresh.booksExtra||{};  /* 自定义课本单元：保留 */
+  fresh.tomb={};                          /* 删除墓碑随测试数据一并清掉 */
+  (fresh.kids||[]).forEach(function(k){
+    k.sun=0;                              /* 阳光值 */
+    k.plants=[];                          /* 花园植物 */
+    k.mistakes=[];                        /* 错题 */
+    k.goals=[];                           /* 目标进度 */
+    k.redeems=[];                         /* 奖励兑换记录 */
+    k.adjustments=[];                     /* 家长补录积分流水 */
+    k.writings=[];                        /* 作文 */
+    k.sentNotes=[];                       /* 句子 */
+    k.poemLog={};                         /* 古诗打卡 */
+    /* 保留：id / name / grade / pet / tasks / rewards 等所有配置 */
+  });
   /* 3) 本地覆盖：只清测试数据 key，保留登录态 auth / cred */
   try{
     localStorage.setItem(KEY,JSON.stringify(fresh));
@@ -4654,8 +4670,8 @@ function resetTestData(){
   renderAll();
   function done(){
     syncPaused=false;
-    if(btn){btn.disabled=false;btn.textContent='清空测试数据（恢复初始）';}
-    toast('已清空测试数据，本机和云端都恢复初始状态');
+    if(btn){btn.disabled=false;btn.textContent='清空测试数据（保留配置）';}
+    toast('已清空测试数据，配置和登录保持不变');
     setTimeout(function(){location.reload();},600);
   }
   function fail(msg){
@@ -4663,7 +4679,7 @@ function resetTestData(){
     if(btn){btn.disabled=false;btn.textContent='重试清空测试数据';}
     toast(msg);
   }
-  /* 4) 云端强制覆盖：直接把默认数据整行 upsert，不做 pull/merge */
+  /* 4) 云端强制覆盖：直接把新数据整行 upsert，不做 pull/merge */
   if(!syncReady()){done();return;}
   authEnsure().then(function(){
     var u=syncBase()+'/rest/v1/board?on_conflict=id';
