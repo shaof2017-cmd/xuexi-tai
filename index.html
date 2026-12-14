@@ -1188,6 +1188,8 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
         <input type="file" id="importFile" accept="application/json" style="display:none"></div>
       <div class="fieldrow"><label>提醒时间<input id="remindTime" type="time" style="width:110px"></label><button class="btn ghost" id="notifyBtn">开启提醒</button></div>
       <div class="note">同步码用于换设备：生成后复制这串码，到新设备导入即可恢复全部数据（含打卡、积分、宠物、错题、目标、奖励）。</div>
+      <div class="fieldrow" style="margin-top:12px"><button class="btn danger" id="resetTestBtn">清空测试数据（恢复初始）</button><span class="hint">正式给孩子用之前，把测试记录清掉</span></div>
+      <div class="note">会把两个孩子的打卡、积分、错题、目标、兑换、花园植物和课本已学标记全部清掉，恢复到初始状态；账号登录保留。测试完再点，点之前建议先「下载备份」。</div>
       <div class="section-head" style="margin-top:20px"><h2>账号与多设备同步 <span class="hint">登录同一个邮箱即可</span></h2></div>
       <div class="card" style="border:1px solid #e2eade;border-radius:14px;padding:14px;margin-bottom:12px">
         <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
@@ -4537,6 +4539,51 @@ document.getElementById('gAddBtn').onclick=function(){
     reward:parseInt(document.getElementById('gReward').value,10)||0,awarded:[]});
   document.getElementById('gText').value='';save();renderAll();toast('目标已添加');};
 
+/* ---- 清空测试数据：本地 + 云端同时强制重置，绕开并集合并，防止旧数据回灌 ---- */
+function resetTestData(){
+  if(!confirm('确定清空全部测试数据吗？\n\n将删除：两个孩子的打卡、积分、错题、目标、奖励兑换、花园植物、课本已学标记、解题历史，恢复到初始的两个孩子和默认任务。\n\n账号登录会保留，无需重新登录。此操作不可撤销。'))return;
+  if(!confirm('再次确认：真的要清空吗？\n\n建议先点「下载备份」留一份。清空后本机和云端都会恢复初始状态。'))return;
+  var btn=document.getElementById('resetTestBtn');
+  if(btn){btn.disabled=true;btn.textContent='正在清空…';}
+  /* 1) 暂停所有同步，清掉在途定时器，防止旧数据被 pull/merge 回来 */
+  syncPaused=true;
+  clearTimeout(syncTimer);
+  clearInterval(syncWatchTimer);
+  /* 2) 造一份全新默认数据 */
+  var fresh=clone(DEFAULTS);
+  fresh._ts=Date.now();
+  /* 3) 本地覆盖：只清测试数据 key，保留登录态 auth / cred */
+  try{
+    localStorage.setItem(KEY,JSON.stringify(fresh));
+    localStorage.removeItem('home edu.cur');
+    localStorage.removeItem('home edu.solveHist');
+  }catch(e){}
+  data=fresh;cur=0;
+  renderAll();
+  function done(){
+    syncPaused=false;
+    if(btn){btn.disabled=false;btn.textContent='清空测试数据（恢复初始）';}
+    toast('已清空测试数据，本机和云端都恢复初始状态');
+    setTimeout(function(){location.reload();},600);
+  }
+  function fail(msg){
+    /* 云端未覆盖成功：保持同步暂停，避免旧的云端数据被合并回来；用户可联网后点「重试清空」 */
+    if(btn){btn.disabled=false;btn.textContent='重试清空测试数据';}
+    toast(msg);
+  }
+  /* 4) 云端强制覆盖：直接把默认数据整行 upsert，不做 pull/merge */
+  if(!syncReady()){done();return;}
+  authEnsure().then(function(){
+    var u=syncBase()+'/rest/v1/board?on_conflict=id';
+    return fetch(u,{method:'POST',headers:syncHdr({'Prefer':'resolution=merge-duplicates'}),
+      body:JSON.stringify([{id:syncUid(),doc:fresh}])});
+  }).then(function(r){
+    if(!r.ok)return r.text().then(function(t){throw new Error(r.status+' '+(t||'').slice(0,100));});
+    done();
+  }).catch(function(e){
+    fail('本机已重置，但云端覆盖失败（'+e.message+'）。请联网后点「重试清空测试数据」。');
+  });
+}
 function exportCode(){return btoa(unescape(encodeURIComponent(JSON.stringify(data))));}
 function importCode(code){try{var d=JSON.parse(decodeURIComponent(escape(atob(code.trim()))));
   if(!d.kids||!d.records)throw 0;data=d;cur=0;save();renderAll();toast('同步码导入成功');}catch(e){toast('同步码无效');}}
@@ -4660,7 +4707,7 @@ function authSignOut(keepCred){
 var SYNC_DEFAULT_URL=AUTH_URL;
 var SYNC_DEFAULT_KEY=AUTH_KEY;
 var syncCfg={url:SYNC_DEFAULT_URL,key:SYNC_DEFAULT_KEY};
-var syncTimer=null,syncBusy=false;
+var syncTimer=null,syncBusy=false,syncPaused=false;
 var SYNC_SQL=[
 'create table if not exists public.board (',
 '  id text primary key,',
@@ -4683,6 +4730,7 @@ function syncHdr(extra){
 }
 function syncUid(){return auth.uid;}
 function syncPull(){
+  if(syncPaused)return Promise.resolve(null);
   if(!syncReady())return Promise.resolve(null);
   var u=syncBase()+'/rest/v1/board?id=eq.'+encodeURIComponent(syncUid())+'&select=doc';
   return authEnsure().then(function(){
@@ -4772,7 +4820,7 @@ function applyMerged(merged){
   return true;
 }
 function syncPush(){
-  if(!syncReady()||syncBusy)return Promise.resolve(false);
+  if(syncPaused||!syncReady()||syncBusy)return Promise.resolve(false);
   syncBusy=true;
   return syncPull().then(function(remote){
     if(remote){
@@ -4795,7 +4843,7 @@ function syncPush(){
 }
 function syncStatus(msg,bad){var el=document.getElementById('syStatus');if(!el)return;el.textContent=msg;el.style.color=bad?'#c94a4a':'';}
 function syncQueue(){
-  if(!syncReady())return;
+  if(syncPaused||!syncReady())return;
   clearTimeout(syncTimer);
   syncTimer=setTimeout(function(){
     syncPush().then(function(){syncStatus('已同步 '+hhmm());})
@@ -5001,6 +5049,7 @@ document.getElementById('exportBtn').onclick=function(){
   a.href=URL.createObjectURL(blob);a.download='教育工作台备份_'+today()+'.json';a.click();
   setTimeout(function(){URL.revokeObjectURL(a.href);},1000);toast('备份已下载');};
 document.getElementById('importFileBtn').onclick=function(){document.getElementById('importFile').click();};
+document.getElementById('resetTestBtn').onclick=resetTestData;
 document.getElementById('importFile').onchange=function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();
   r.onload=function(){try{var d=JSON.parse(r.result);if(!d.kids||!d.records)throw 0;data=d;cur=0;save();renderAll();toast('导入成功');}
     catch(err){toast('文件格式不对');}};r.readAsText(f);e.target.value='';};
