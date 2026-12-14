@@ -1,6 +1,5 @@
 // 拍照解题：识图后给出「分步启发指引」，严禁直接给答案。
 // 支持智谱 GLM-4.6V-Flash（免费）/ 通义千问 qwen-vl / OpenAI 兼容接口，通过环境变量切换。
-import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",

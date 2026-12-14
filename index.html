@@ -5518,28 +5518,35 @@ function compressImg(file,maxW,cb){
 function solveAskAI(more){
   if(!solveImg){toast('先拍一张题目照片');return;}
   var btn=document.getElementById('solveAsk'),st=document.getElementById('solveStatus');
-  btn.disabled=true;st.innerHTML='<span class="solve-loading">💡 正在想思路…</span>';
   var payload={image:solveImg,more:!!more,subject:solveSubject||''};
   var headers={'apikey':AUTH_KEY,'Content-Type':'application/json'};
   if(auth&&auth.token)headers['Authorization']='Bearer '+auth.token;
-  fetch(SOLVE_FN,{method:'POST',headers:headers,body:JSON.stringify(payload)})
-    .then(function(r){return r.text().then(function(t){
-      var j={};try{j=JSON.parse(t)||{};}catch(e){}
-      if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j;
-    });})
-    .then(function(j){
-      solveSteps=j.steps||[];solveSubject=j.subject||solveSubject;solveQ=j.q||solveQ;
-      if(more&&solveSteps.length)solveSteps=solveSteps.slice(-3);
-      showSolveSteps();st.textContent='已给出思路';
-    })
-    .catch(function(e){
-      var m=String(e&&e.message||e);
-      if(m.indexOf('404')>=0||m.toLowerCase().indexOf('function')>=0)
-        st.textContent='提示服务还没开通（云函数未部署）';
-      else st.textContent='分析失败：'+m.slice(0,30);
-      toast('暂时拿不到提示，检查网络或联系家长');
-    })
-    .then(function(){btn.disabled=false;});
+  btn.disabled=true;
+  function attempt(n){
+    st.innerHTML='<span class="solve-loading">💡 '+(n?'有点忙，再想一次…':'正在想思路…')+'</span>';
+    fetch(SOLVE_FN,{method:'POST',headers:headers,body:JSON.stringify(payload)})
+      .then(function(r){return r.text().then(function(t){
+        var j={};try{j=JSON.parse(t)||{};}catch(e){}
+        if(!r.ok){var em=j.error||('HTTP '+r.status);var dt=j.detail||'';
+          var busy=(em.indexOf('1305')>=0||em.indexOf('访问量过大')>=0||dt.indexOf('1305')>=0||dt.indexOf('访问量过大')>=0||em.indexOf('429')>=0);
+          var err=new Error(em);err.busy=busy;throw err;}
+        return j;
+      });})
+      .then(function(j){
+        solveSteps=j.steps||[];solveSubject=j.subject||solveSubject;solveQ=j.q||solveQ;
+        if(more&&solveSteps.length)solveSteps=solveSteps.slice(-3);
+        showSolveSteps();st.textContent='已给出思路';btn.disabled=false;
+      })
+      .catch(function(e){
+        var m=String(e&&e.message||e);
+        if(e&&e.busy&&n<3){setTimeout(function(){attempt(n+1);},1200);return;}
+        if(m.indexOf('404')>=0||m.toLowerCase().indexOf('function')>=0)
+          st.textContent='提示服务还没开通（云函数未部署）';
+        else st.textContent='分析失败：'+m.slice(0,30);
+        toast('暂时拿不到提示，检查网络或联系家长');btn.disabled=false;
+      });
+  }
+  attempt(0);
 }
 function initSolve(){
   var file=document.getElementById('solveFile');if(!file)return;
