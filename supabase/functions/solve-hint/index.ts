@@ -69,7 +69,10 @@ Deno.serve(async (req) => {
 
     function endpoint(p: string): { url: string; model: string } {
       if (p === "zhipu") return { url: "https://open.bigmodel.cn/api/paas/v4/chat/completions", model: "glm-4.6v-flash" };
-      if (p === "qwen") return { url: "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions", model: "qwen3-vl-flash" };
+      if (p === "qwen") {
+        const base = (Deno.env.get("AI_BASE_URL_2") || "https://dashscope.aliyuncs.com/compatible-mode/v1").replace(/\/+$/, "");
+        return { url: base + "/chat/completions", model: "qwen3-vl-flash" };
+      }
       return { url: "https://api.openai.com/v1/chat/completions", model: "gpt-4o-mini" };
     }
 
