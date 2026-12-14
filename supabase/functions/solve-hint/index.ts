@@ -1,5 +1,5 @@
 // 数字人学习伙伴「小蓝」：多轮对话式解题辅导，坚持不直接给答案，搭台阶引导孩子自己想出来。
-// 支持智谱 GLM-4.6V-Flash（免费）/ 通义千问 qwen-vl / OpenAI 兼容接口，通过环境变量切换。
+// 只用永久免费模型：智谱 GLM-4.6V-Flash（主）/ 魔搭 ModelScope Qwen3.5-35B-A3B（备），超限只限流、绝不扣费。
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -59,32 +59,28 @@ Deno.serve(async (req) => {
     type Cand = { url: string; model: string; label: string };
     type Ch = { key: string; cands: Cand[] };
 
-    // qwen 通道：多个域名 × 多个视觉模型名依次尝试，哪个通用哪个（兼容不同工作空间开通情况）
-    function qwenCands(configured: string): Cand[] {
-      const bases: string[] = [];
-      const b2 = (Deno.env.get("AI_BASE_URL_2") || "").replace(/\/+$/, "");
-      if (b2) bases.push(b2);
-      bases.push("https://dashscope.aliyuncs.com/compatible-mode/v1");
-      const seenB: Record<string, boolean> = {};
-      const ub = bases.filter(function (b) { if (seenB[b]) return false; seenB[b] = true; return true; });
+    // 智谱主通道（永久免费视觉模型）
+    function zhipuCands(configured: string): Cand[] {
+      return [{ url: "https://open.bigmodel.cn/api/paas/v4/chat/completions", model: configured || "glm-4.6v-flash", label: "zhipu" }];
+    }
+
+    // 魔搭备用通道（永久免费，每日 2000 次，超限只返回 429 限流、不会扣费）
+    // 多个视觉模型名依次尝试，哪个通用哪个
+    function modelscopeCands(configured: string): Cand[] {
+      const base = "https://api-inference.modelscope.cn/v1/chat/completions";
       const models: string[] = [];
       if (configured) models.push(configured);
-      ["qwen3-vl-flash", "qwen3-vl-plus", "qwen-vl-max", "qwen-vl-plus"].forEach(function (m) { if (models.indexOf(m) < 0) models.push(m); });
-      const out: Cand[] = [];
-      for (const b of ub) for (const m of models) out.push({ url: b + "/chat/completions", model: m, label: "qwen@" + m + "@" + b.replace(/^https?:\/\//, "").split("/")[0] });
-      return out;
-    }
-    function fixedCand(provider: string, configured: string): Cand[] {
-      if (provider === "zhipu") return [{ url: "https://open.bigmodel.cn/api/paas/v4/chat/completions", model: configured || "glm-4.6v-flash", label: "zhipu" }];
-      if (provider === "qwen") return qwenCands(configured);
-      return [{ url: "https://api.openai.com/v1/chat/completions", model: configured || "gpt-4o-mini", label: "openai" }];
+      ["Qwen/Qwen3.5-35B-A3B", "Qwen/Qwen2.5-VL-72B-Instruct", "PaddlePaddle/ERNIE-4.5-VL-28B-A3B-PT"].forEach(function (m) {
+        if (models.indexOf(m) < 0) models.push(m);
+      });
+      return models.map(function (m) { return { url: base, model: m, label: "modelscope@" + m }; });
     }
 
     const chans: Ch[] = [];
     const k1 = Deno.env.get("AI_API_KEY") || "";
-    if (k1) chans.push({ key: k1, cands: fixedCand((Deno.env.get("AI_PROVIDER") || "zhipu").toLowerCase(), Deno.env.get("AI_MODEL") || "") });
+    if (k1) chans.push({ key: k1, cands: zhipuCands(Deno.env.get("AI_MODEL") || "") });
     const k2 = Deno.env.get("AI_API_KEY_2") || "";
-    if (k2) chans.push({ key: k2, cands: fixedCand((Deno.env.get("AI_PROVIDER_2") || "qwen").toLowerCase(), Deno.env.get("AI_MODEL_2") || "") });
+    if (k2) chans.push({ key: k2, cands: modelscopeCands(Deno.env.get("AI_MODEL_2") || "") });
     if (!chans.length) return json({ error: "服务端未配置 AI_API_KEY" }, 500);
 
     const payloadBase = {
