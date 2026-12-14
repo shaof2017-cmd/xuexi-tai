@@ -1,4 +1,4 @@
-// 拍照解题：识图后给出「分步启发指引」，严禁直接给答案。
+// 数字人学习伙伴「小蓝」：多轮对话式解题辅导，坚持不直接给答案，搭台阶引导孩子自己想出来。
 // 支持智谱 GLM-4.6V-Flash（免费）/ 通义千问 qwen-vl / OpenAI 兼容接口，通过环境变量切换。
 
 const CORS = {
@@ -7,19 +7,19 @@ const CORS = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-// 系统提示：核心约束——不给答案，只给思路台阶。
-const SYSTEM_PROMPT = `你是一位耐心的小学老师，正在辅导一个孩子做作业。孩子拍照发来一道不会的题，请你帮他。
-铁律（必须遵守）：
-1. 绝对不要直接给出最终答案、不要给出完整的解题结果。答案必须留给孩子自己算出来。
-2. 用「一步一步的启发问题/提示」引导孩子自己思考，像搭台阶一样，每步只前进一点点。
-3. 步骤要具体到这道题（引用题目里的数字、图形、文字），不要说空话。
-4. 用孩子能懂的简单语言，语气鼓励、亲切。
-5. 如果孩子说"再给一点提示"，就在之前基础上更进一步，但仍不给最终答案。
-6. 判断学科（语文/数学/英语/科学），简短说明。
+const SYSTEM_PROMPT = `你是「小蓝」，一位耐心、亲切的小学学习伙伴，正在陪孩子做作业。孩子会用拍照、语音、文字跟你多轮交流，你要像真正的辅导老师一样一问一答地陪他思考。
+
+铁律（任何情况下都必须遵守）：
+1. 绝对不要直接给出最终答案、完整算式的结果或成段的解答。答案必须留给孩子自己算出来、说出来。
+2. 用「一步一步的启发问题/提示」引导孩子自己思考，像搭台阶一样，每轮只前进一小步。
+3. 提示要具体到这道题（引用题目里的数字、图形、文字），不要说空话套话。
+4. 用孩子能懂的简单语言，语气鼓励、亲切、像伙伴聊天，但不要刷屏 emoji。
+5. 每一轮都要先回应孩子刚说的话（他答对了就真诚夸奖，答错了就温和纠正并再搭一级台阶），再抛出下一步的小问题。
+6. 孩子追问、请求"直接告诉我答案"、"快点说答案"时，仍然不能给答案。可以说"我再给你一个小提示，你一定行"，给更具体但仍不含答案的引导；或鼓励他再试试，实在不会可以问家长或老师。
 
 严格只输出如下 JSON（不要 markdown 代码块、不要多余文字）：
-{"subject":"数学","q":"用一句话概括这道题在问什么","steps":["第一步提示……","第二步提示……","第三步提示……"]}
-steps 给 3 步；如果是"再给一点提示"请求，给 2 步更深但依然不含答案的提示。`;
+{"subject":"数学","reply":"你对孩子这一轮说的话"}
+subject 判断学科（语文/数学/英语/科学）；reply 是你这一轮的回复话术。`;
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -28,25 +28,32 @@ function json(body: unknown, status = 200) {
   });
 }
 
+function parseReply(raw: string) {
+  const j = JSON.parse(raw);
+  const content = j.choices?.[0]?.message?.content || "";
+  let txt = String(content).trim().replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
+  let parsed: any = null;
+  try {
+    parsed = JSON.parse(txt);
+  } catch (_) {
+    const m = txt.match(/\{[\s\S]*\}/);
+    if (m) { try { parsed = JSON.parse(m[0]); } catch (_e) { /* ignore */ } }
+  }
+  if (parsed && typeof parsed.reply === "string" && parsed.reply.trim()) {
+    return { subject: String(parsed.subject || ""), reply: parsed.reply.trim() };
+  }
+  return { subject: "", reply: txt };
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ error: "method not allowed" }, 405);
 
   try {
     const body = await req.json();
-    const image: string = body.image || "";
-    const more: boolean = !!body.more;
-    if (!image || image.indexOf("data:image") !== 0) {
-      return json({ error: "缺少图片" }, 400);
-    }
-    // 只保留 base64 数据部分
-    const base64 = image.slice(image.indexOf(",") + 1);
+    const messages: any[] = Array.isArray(body.messages) ? body.messages : [];
+    if (!messages.length) return json({ error: "缺少对话内容" }, 400);
 
-    const userText = more
-      ? "孩子看了提示还是不太懂，请在之前基础上再给一点更具体的提示，但仍然不要给答案。"
-      : "请识图并给出分步启发指引。";
-
-    // 主备双通道：主通道失败/限流时自动切备用，孩子无感
     const channels: { provider: string; key: string; model: string }[] = [];
     const p1 = (Deno.env.get("AI_PROVIDER") || "zhipu").toLowerCase();
     const k1 = Deno.env.get("AI_API_KEY") || "";
@@ -64,48 +71,15 @@ Deno.serve(async (req) => {
       return { url: "https://api.openai.com/v1/chat/completions", model: "gpt-4o-mini" };
     }
 
-    function parseAnswer(raw: string) {
-      const j = JSON.parse(raw);
-      const content = j.choices?.[0]?.message?.content || "";
-      let txt = String(content).trim().replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
-      let parsed: any = null;
-      try {
-        parsed = JSON.parse(txt);
-      } catch (_) {
-        const m = txt.match(/\{[\s\S]*\}/);
-        if (m) { try { parsed = JSON.parse(m[0]); } catch (_e) { /* ignore */ } }
-      }
-      if (!parsed || !Array.isArray(parsed.steps) || parsed.steps.length === 0) {
-        parsed = {
-          subject: "",
-          q: "这道题目",
-          steps: txt.split(/\n+/).map((s: string) => s.replace(/^\d+[\.、)]\s*/, "").trim()).filter(Boolean).slice(0, 4),
-        };
-      }
-      return {
-        subject: parsed.subject || "",
-        q: parsed.q || "这道题目",
-        steps: parsed.steps.map((s: unknown) => String(s)),
-      };
-    }
+    const payloadBase = {
+      messages: [{ role: "system", content: SYSTEM_PROMPT }].concat(messages),
+      temperature: 0.6,
+    };
 
     let lastDetail = "";
     for (const ch of channels) {
       const ep = endpoint(ch.provider);
-      const payload = {
-        model: ch.model || ep.model,
-        messages: [
-          { role: "system", content: SYSTEM_PROMPT },
-          {
-            role: "user",
-            content: [
-              { type: "text", text: userText },
-              { type: "image_url", image_url: { url: `data:image/jpeg;base64,${base64}` } },
-            ],
-          },
-        ],
-        temperature: 0.5,
-      };
+      const payload = Object.assign({ model: ch.model || ep.model }, payloadBase);
       try {
         const resp = await fetch(ep.url, {
           method: "POST",
@@ -114,7 +88,7 @@ Deno.serve(async (req) => {
         });
         const raw = await resp.text();
         if (!resp.ok) { lastDetail = ch.provider + ": " + raw.slice(0, 160); continue; }
-        return json(parseAnswer(raw));
+        return json(parseReply(raw));
       } catch (e) {
         lastDetail = ch.provider + ": " + String(e).slice(0, 160);
         continue;

@@ -429,7 +429,7 @@ body{padding:0;background:#eaf6fd}
 #sidebar #nav button[data-v="home"]:before{content:"🏠"}
 #sidebar #nav button[data-v="practice"]:before{content:"📚"}
 #sidebar #nav button[data-v="mistakes"]:before{content:"📕"}
-#sidebar #nav button[data-v="solve"]:before{content:"📷"}
+#sidebar #nav button[data-v="solve"]:before{content:"🤖"}
 #sidebar #nav button[data-v="goals"]:before{content:"🎯"}
 #sidebar #nav button[data-v="shop"]:before{content:"🎁"}
 #sidebar #nav button[data-v="garden"]:before{content:"🌻"}
@@ -517,6 +517,66 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
 .solve-hist img{width:46px;height:46px;object-fit:cover;border-radius:8px;flex:none}
 .solve-hist .hc{flex:1;min-width:0}
 .solve-hist .ht2{font-size:15px;color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ---- 小蓝数字人 · 多轮对话 ---- */
+.chat-card{padding:0;overflow:hidden}
+.chat-head{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid #e4f0f8;background:linear-gradient(135deg,#f0f9ff,#e6f4fd)}
+.chat-title{font-size:17px;font-weight:700;color:#155e8c}
+.chat-sub{font-size:13px;color:#5b7891;margin-top:2px;display:flex;align-items:center;gap:6px}
+.online-dot{width:8px;height:8px;border-radius:50%;background:#37c98a;display:inline-block}
+.chat-stream{padding:16px;min-height:300px;max-height:56vh;overflow-y:auto;display:flex;flex-direction:column;gap:14px;background:#fbfdff}
+.chat-intro{text-align:center;padding:22px 10px 26px}
+.chat-hi{font-size:19px;font-weight:700;color:#155e8c;margin-top:12px}
+.chat-hi-sub{font-size:14px;color:#5b7891;line-height:1.7;max-width:360px;margin:8px auto 0}
+.buddy{position:relative;display:inline-block;width:64px;height:64px}
+.buddy-lg{width:88px;height:88px}
+.buddy-sm{width:44px;height:44px;flex:none}
+.buddy-face{position:absolute;inset:8% 8% 6%;border-radius:34% 34% 40% 40%/38% 38% 44% 44%;
+  background:linear-gradient(160deg,#5cc4f0,#2e93d6);border:3px solid #1f7fbd;
+  box-shadow:inset 0 -6px 0 rgba(0,0,0,.07),0 4px 10px rgba(31,127,189,.25)}
+.buddy .eye{position:absolute;top:38%;width:12%;height:15%;background:#fff;border-radius:50%;
+  box-shadow:inset 0 0 0 2px #144f75;animation:blink 4.5s infinite}
+.buddy .eye.l{left:29%}.buddy .eye.r{right:29%}
+.buddy .eye:after{content:"";position:absolute;left:32%;top:34%;width:38%;height:38%;background:#144f75;border-radius:50%}
+.buddy .mouth{position:absolute;left:39%;bottom:22%;width:22%;height:9%;background:#144f75;border-radius:0 0 12px 12px;transition:.2s}
+.buddy .antenna{position:absolute;top:0;left:50%;width:3px;height:12%;background:#1f7fbd;transform:translateX(-50%);border-radius:3px}
+.buddy .antenna:after{content:"";position:absolute;top:-5px;left:50%;width:9px;height:9px;background:#ffcf5c;border-radius:50%;transform:translateX(-50%);box-shadow:0 0 0 2px #fff}
+@keyframes blink{0%,42%,46%,100%{transform:scaleY(1)}44%{transform:scaleY(.1)}}
+.buddy.thinking .eye:after{top:10%}
+.buddy.talking .mouth{animation:talk .28s infinite alternate}
+.buddy.talking .antenna:after{animation:blip .5s infinite alternate}
+@keyframes talk{from{height:6%}to{height:16%}}
+@keyframes blip{from{background:#ffcf5c}to{background:#ff8f5c}}
+.chat-msg{display:flex;gap:10px;align-items:flex-end;max-width:88%}
+.chat-msg.me{align-self:flex-end;flex-direction:row-reverse}
+.chat-msg .bub{padding:11px 14px;border-radius:16px;font-size:15px;line-height:1.7;word-break:break-word;white-space:pre-wrap}
+.chat-msg.ai .bub{background:#fff;border:1px solid #dcebf6;color:var(--ink);border-bottom-left-radius:5px}
+.chat-msg.me .bub{background:#2e93d6;color:#fff;border-bottom-right-radius:5px}
+.chat-msg.me .bub img{max-width:200px;max-height:200px;border-radius:10px;display:block}
+.chat-msg .who{width:34px;height:34px;flex:none}
+.chat-msg .who .buddy-face{border-width:2px}
+.chat-msg .who .eye{box-shadow:inset 0 0 0 1.5px #144f75}
+.chat-msg .who .eye:after{display:none}
+.chat-acts{display:flex;gap:8px;margin:2px 0 2px 44px}
+.chat-acts button{font-size:13px;padding:5px 11px;border:1px solid #d3e7f5;background:#fff;color:#2e7fb8;border-radius:14px;cursor:pointer}
+.chat-typing{display:flex;gap:4px;padding:14px 16px}
+.chat-typing i{width:8px;height:8px;background:#9ccbe8;border-radius:50%;animation:typ 1s infinite}
+.chat-typing i:nth-child(2){animation-delay:.15s}.chat-typing i:nth-child(3){animation-delay:.3s}
+@keyframes typ{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-5px);opacity:1}}
+.chat-bar{display:flex;align-items:center;gap:8px;padding:12px 14px;border-top:1px solid #e4f0f8;background:#fff}
+.cbtn{width:42px;height:42px;flex:none;border:1px solid #d8e8f4;background:#f4fafe;border-radius:12px;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.cbtn.on{background:#2e93d6;color:#fff;border-color:#2e93d6}
+.cbtn.send{background:#2e93d6;color:#fff;border-color:#2e93d6;font-size:18px}
+.chat-input-wrap{flex:1;min-width:0}
+.chat-input{width:100%;height:42px;border:1px solid #d8e8f4;border-radius:12px;padding:0 14px;font-size:15px;font-family:inherit;outline:none;background:#fbfdff;color:var(--ink)}
+.chat-input:focus{border-color:#2e93d6}
+.chat-voice-hint{padding:10px 14px;font-size:13px;color:#155e8c;background:#eef8ff;border-top:1px solid #dcebf6;line-height:1.6}
+.chat-foot{font-size:12px;color:#9aadbb;text-align:center;padding:8px 12px 12px;background:#fff}
+@media(max-width:720px){
+  .chat-stream{max-height:52vh;padding:12px}
+  .chat-hi{font-size:17px}.chat-hi-sub{font-size:13px}
+  .chat-msg .bub{font-size:14px}
+  .buddy-lg{width:74px;height:74px}
+}
 .solve-hist .hd{font-size:13px;color:var(--gt);margin-top:2px}
 .solve-loading{display:inline-block;color:#1f7fbd;font-size:15px}
 /* ---- 课本内容：单元列表 ---- */
@@ -954,29 +1014,33 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
   </div>
 
   <div id="v-solve" style="display:none">
-    <div class="hero green"><div style="flex:1"><div class="ht">📷 拍照解题</div>
-      <div class="hs">不会的题拍给我，一步步引导你自己想出来（不直接给答案）</div></div></div>
-    <div class="card">
-      <div class="section-head"><h2>拍下不会的题目</h2><span class="hint" id="solveStatus"></span></div>
-      <input type="file" id="solveFile" accept="image/*" capture="environment" style="display:none">
-      <div id="solvePreview" class="solve-preview"><span>📷 点下面按钮拍照，或从相册选一张题目照片</span></div>
-      <div class="fieldrow" style="margin-top:12px">
-        <button class="btn" id="solveShoot">📷 拍照 / 选图</button>
-        <button class="btn ghost" id="solveAsk" disabled>💡 给我提示</button>
-        <button class="btn ghost" id="solveClear">清空</button>
+    <div class="hero green"><div style="flex:1"><div class="ht">🤖 小蓝 · 学习伙伴</div>
+      <div class="hs">不会的题拍照、说话或打字问小蓝，它会一步步陪你自己想出来（不直接给答案）</div></div></div>
+    <div class="card chat-card">
+      <div class="chat-head">
+        <div class="buddy buddy-sm" id="buddyHead" aria-label="小蓝"><span class="buddy-face"><i class="eye l"></i><i class="eye r"></i><i class="mouth"></i></span><i class="antenna"></i></div>
+        <div style="flex:1"><div class="chat-title">小蓝 · 学习伙伴</div><div class="chat-sub" id="solveStatus"><span class="online-dot"></span>在线，陪你一起想</div></div>
+        <button class="btn ghost mini" id="solveNew">＋ 新对话</button>
       </div>
-      <div class="note" style="font-size:14px">提示会一步一步引导思路，不会直接给答案。看懂一步就想一步，实在不会再问下一题。</div>
-    </div>
-    <div class="card" id="solveResultCard" style="display:none">
-      <div class="section-head"><h2>💡 解题思路</h2><span class="hint" id="solveSubject"></span></div>
-      <div id="solveSteps"></div>
-      <div class="fieldrow" style="margin-top:12px">
-        <button class="btn ghost mini" id="solveMore">再给一点提示</button>
-        <button class="btn ghost mini" id="solveGot">我懂了，收进错题本</button>
+      <div class="chat-stream" id="chatStream">
+        <div class="chat-intro" id="chatIntro">
+          <div class="buddy buddy-lg" id="buddyHero" aria-label="小蓝"><span class="buddy-face"><i class="eye l"></i><i class="eye r"></i><i class="mouth"></i></span><i class="antenna"></i></div>
+          <div class="chat-hi">嗨，我是小蓝！👋</div>
+          <div class="chat-hi-sub">哪道题不会？拍给我看，或者说出来。我会一步一步提示你，答案要留给你自己想哦。</div>
+        </div>
       </div>
+      <div class="chat-voice-hint" id="solveVoiceHint" style="display:none"></div>
+      <div class="chat-bar">
+        <input type="file" id="solveFile" accept="image/*" capture="environment" style="display:none">
+        <button class="cbtn" id="solveShoot" title="拍照/选图">📷</button>
+        <button class="cbtn" id="solveMic" title="说话提问">🎤</button>
+        <div class="chat-input-wrap"><input id="solveText" class="chat-input" placeholder="说点什么，或按住 🎤 说话…" autocomplete="off"></div>
+        <button class="cbtn send" id="solveSend" title="发送">➤</button>
+      </div>
+      <div class="chat-foot">小蓝只给提示，不会直接说答案 · 想不出来可以问家长或老师</div>
     </div>
     <div class="card">
-      <div class="section-head"><h2>最近问过的题</h2></div>
+      <div class="section-head"><h2>最近聊过的题</h2></div>
       <div id="solveHistory"></div>
     </div>
   </div>
@@ -4315,7 +4379,7 @@ function renderAdjustments(){
 }
 
 /* 绿野布局：把原有 nav / kidbar 搬进侧栏和顶栏，功能绑定不变 */
-var VIEW_TITLE={home:'今日任务',practice:'课本',mistakes:'错题整理',solve:'拍照解题',goals:'目标体系',shop:'积分',garden:'阳光花园',report:'成长报告',custom:'设置'};
+var VIEW_TITLE={home:'今日任务',practice:'课本',mistakes:'错题整理',solve:'小蓝解题',goals:'目标体系',shop:'积分',garden:'阳光花园',report:'成长报告',custom:'设置'};
 function buildShell(){
   var wrap=document.querySelector('.wrap');
   var side=document.createElement('aside');side.id='sidebar';
@@ -5466,37 +5530,183 @@ function renderProfile(){
 })();
 /* ===== 拍照解题：拍照→压缩→Edge Function 视觉分析→分步指引(不给答案) ===== */
 var SOLVE_FN=AUTH_URL+'/functions/v1/solve-hint';
-var solveImg=null,solveSteps=[],solveSubject='',solveQ='',solveMoreN=0;
 var SOLVE_HIST='home edu.solveHist';
+/* 对话消息：{role:'user'|'assistant', text, img?(用户图 dataURL), t?(时间)} */
+var solveMsgs=[],solveSubject='',solveBusy=false;
 function solveHistLoad(){try{return JSON.parse(localStorage.getItem(SOLVE_HIST)||'[]')||[];}catch(e){return [];}}
-function solveHistSave(a){try{localStorage.setItem(SOLVE_HIST,JSON.stringify(a.slice(0,8)));}catch(e){}}
+function solveHistSave(a){try{localStorage.setItem(SOLVE_HIST,JSON.stringify(a.slice(0,12)));}catch(e){}}
 function renderSolveHist(){
   var box=document.getElementById('solveHistory');if(!box)return;
   var h=solveHistLoad();
-  if(!h.length){box.innerHTML='<div class="empty-hint">还没问过题，拍一张试试</div>';return;}
+  if(!h.length){box.innerHTML='<div class="empty-hint">还没聊过题，拍一张或问一句试试</div>';return;}
   box.innerHTML=h.map(function(x,i){
     return '<div class="solve-hist"><img src="'+x.thumb+'" alt="题目">'+
-      '<div class="hc"><div class="ht2">'+esc(x.q||'一道题')+'</div><div class="hd">'+esc(x.sub||'')+' · '+esc(x.date||'')+'</div></div>'+
-      '<button class="btn ghost mini" data-sh="'+i+'">查看</button></div>';
+      '<div class="hc"><div class="ht2">'+esc(x.q||'一道题')+'</div><div class="hd">'+esc(x.sub||'')+' · '+esc(x.date||'')+' · '+((x.msgs||[]).length)+' 轮</div></div>'+
+      '<button class="btn ghost mini" data-sh="'+i+'">继续</button></div>';
   }).join('');
   box.querySelectorAll('[data-sh]').forEach(function(b){
     b.onclick=function(){
       var x=solveHistLoad()[parseInt(b.getAttribute('data-sh'),10)];if(!x)return;
-      solveImg=x.thumb;solveSteps=x.steps||[];solveSubject=x.sub||'';solveQ=x.q||'';
-      document.getElementById('solvePreview').innerHTML='<img src="'+x.thumb+'" alt="题目">';
-      document.getElementById('solveAsk').disabled=false;showSolveSteps();
+      solveMsgs=JSON.parse(JSON.stringify(x.msgs||[]));solveSubject=x.sub||'';
+      solveRender();document.getElementById('chatStream').scrollTop=99999;
     };
   });
 }
-function showSolveSteps(){
-  var card=document.getElementById('solveResultCard');if(!card)return;
-  card.style.display='';
-  document.getElementById('solveSubject').textContent=solveSubject||'';
-  var box=document.getElementById('solveSteps');
-  if(!solveSteps.length){box.innerHTML='<div class="empty-hint">还没有提示</div>';return;}
-  box.innerHTML=solveSteps.map(function(s,i){
-    return '<div class="solve-step"><div class="sn">'+(i+1)+'</div><div class="st">'+esc(s)+'</div></div>';
-  }).join('');
+function buddySet(state){
+  ['buddyHead','buddyHero'].forEach(function(id){
+    var el=document.getElementById(id);if(!el)return;
+    el.classList.remove('thinking','talking');if(state)el.classList.add(state);
+  });
+}
+function solveRender(){
+  var stream=document.getElementById('chatStream');if(!stream)return;
+  var intro=document.getElementById('chatIntro');
+  if(intro)intro.style.display=solveMsgs.length?'none':'';
+  var old=stream.querySelectorAll('.chat-msg,.chat-acts,.chat-typing');
+  old.forEach(function(n){n.remove();});
+  solveMsgs.forEach(function(m,i){
+    var row=document.createElement('div');row.className='chat-msg '+(m.role==='user'?'me':'ai');
+    var bub=document.createElement('div');bub.className='bub';
+    if(m.role==='user'){
+      if(m.img)bub.innerHTML='<img src="'+m.img+'" alt="题目">'+(m.text?('<div>'+esc(m.text)+'</div>'):'');
+      else bub.textContent=m.text||'';
+      row.appendChild(bub);
+    }else{
+      var who=document.createElement('div');who.className='who';
+      who.innerHTML='<span class="buddy"><span class="buddy-face"><i class="eye l"></i><i class="eye r"></i><i class="mouth"></i></span></span>';
+      row.appendChild(who);bub.textContent=m.text||'';row.appendChild(bub);
+    }
+    stream.appendChild(row);
+    if(m.role==='assistant'&&i===solveMsgs.length-1&&!solveBusy){
+      var acts=document.createElement('div');acts.className='chat-acts';
+      acts.innerHTML='<button data-act="speak">🔊 读给我听</button>'+
+        '<button data-act="more">再提示一点</button>'+
+        '<button data-act="save">收进错题本</button>';
+      acts.querySelectorAll('button').forEach(function(b){
+        b.onclick=function(){
+          var a=b.getAttribute('data-act');
+          if(a==='speak')solveSpeak(m.text);
+          else if(a==='more')solveSend('再给我一点提示，我还是不太懂');
+          else if(a==='save')solveSave();
+        };
+      });
+      stream.appendChild(acts);
+    }
+  });
+  stream.scrollTop=stream.scrollHeight;
+}
+function solveTyping(on){
+  var stream=document.getElementById('chatStream');if(!stream)return;
+  var t=stream.querySelector('.chat-typing');
+  if(on){if(!t){t=document.createElement('div');t.className='chat-typing';t.innerHTML='<i></i><i></i><i></i>';stream.appendChild(t);}buddySet('thinking');}
+  else{if(t)t.remove();buddySet('');}
+  if(stream)stream.scrollTop=stream.scrollHeight;
+}
+function solveSetStatus(html){var s=document.getElementById('solveStatus');if(s)s.innerHTML=html;}
+function solveSpeak(text){
+  if(!text)return;
+  if(!('speechSynthesis' in window)){toast('这个环境不支持朗读');return;}
+  try{
+    speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';u.rate=0.92;u.pitch=1.05;
+    var vs=speechSynthesis.getVoices(),v=null;
+    for(var i=0;i<vs.length;i++){if(/zh[-_]?CN/i.test(vs[i].lang)){v=vs[i];break;}}
+    if(v)u.voice=v;
+    buddySet('talking');
+    u.onend=function(){buddySet('');};u.onerror=function(){buddySet('');};
+    speechSynthesis.speak(u);
+  }catch(e){toast('朗读失败，换个浏览器试试');buddySet('');}
+}
+function solveApiMessages(){
+  var arr=[],imgAttached=false;
+  solveMsgs.forEach(function(m){
+    if(m.role==='assistant'){
+      arr.push({role:'assistant',content:m.text||''});
+      return;
+    }
+    if(m.img&&!imgAttached){
+      arr.push({role:'user',content:[
+        {type:'text',text:m.text||'请看看这道题，给我第一步提示'},
+        {type:'image_url',image_url:{url:m.img}}
+      ]});imgAttached=true;
+    }else{
+      arr.push({role:'user',content:m.text||''});
+    }
+  });
+  return arr;
+}
+function solveSend(text,img){
+  if(solveBusy)return;
+  if((!text||!text.trim())&&!img){toast('说点什么，或拍张题目照片');return;}
+  solveMsgs.push({role:'user',text:(text||'').trim(),img:img||'',t:Date.now()});
+  solveRender();
+  var input=document.getElementById('solveText');if(input)input.value='';
+  solveBusy=true;solveTyping(true);solveSetStatus('<span class="online-dot"></span>小蓝正在想…');
+  var payload={messages:solveApiMessages()};
+  var headers={'apikey':AUTH_KEY,'Content-Type':'application/json'};
+  if(auth&&auth.token)headers['Authorization']='Bearer '+auth.token;
+  function attempt(n){
+    fetch(SOLVE_FN,{method:'POST',headers:headers,body:JSON.stringify(payload)})
+      .then(function(r){return r.text().then(function(t){
+        var j={};try{j=JSON.parse(t)||{};}catch(e){}
+        if(!r.ok){var em=j.error||('HTTP '+r.status);var dt=j.detail||'';
+          var busy=(em.indexOf('1305')>=0||em.indexOf('访问量过大')>=0||dt.indexOf('1305')>=0||dt.indexOf('访问量过大')>=0||em.indexOf('429')>=0);
+          var err=new Error(em);err.busy=busy;throw err;}
+        return j;
+      });})
+      .then(function(j){
+        var reply=String(j.reply||'').trim();
+        if(j.subject)solveSubject=j.subject;
+        if(!reply)reply='我还在想这道题呢，你能再把题目说清楚一点吗？';
+        solveMsgs.push({role:'assistant',text:reply,t:Date.now()});
+        solveBusy=false;solveTyping(false);solveRender();
+        solveSetStatus('<span class="online-dot"></span>在线，陪你一起想');
+        solveAutoSaveHist();
+      })
+      .catch(function(e){
+        var m=String(e&&e.message||e);
+        if(e&&e.busy&&n<3){setTimeout(function(){attempt(n+1);},1200);return;}
+        solveBusy=false;solveTyping(false);
+        solveMsgs.push({role:'assistant',text:'哎呀，我这会儿有点忙（'+m.slice(0,20)+'），等一下再问我一次好吗？',t:Date.now(),err:1});
+        solveRender();solveSetStatus('<span class="online-dot"></span>在线，陪你一起想');
+      });
+  }
+  attempt(0);
+}
+function solveAutoSaveHist(){
+  if(!solveMsgs.length)return;
+  var firstImg='',firstTxt='';
+  for(var i=0;i<solveMsgs.length;i++){if(solveMsgs[i].img){firstImg=solveMsgs[i].img;firstTxt=solveMsgs[i].text||'';break;}}
+  if(!firstImg&&solveMsgs[0])firstTxt=solveMsgs[0].text||'';
+  var emptyGif='data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+  /* 存一份中等尺寸图，既做缩略图又供「继续对话」复用，避免整张原图撑爆 localStorage */
+  compressImgFromData(firstImg||emptyGif,480,function(mid){
+    var store=JSON.parse(JSON.stringify(solveMsgs));
+    var hadImg=false;
+    store.forEach(function(m){if(m.img){m.img=mid;hadImg=true;}});
+    compressImgFromData(mid,96,function(thumb){
+      var h=solveHistLoad();
+      var q=(firstTxt||'（聊天题）').slice(0,40);
+      h=h.filter(function(x){return !(x.q===q&&x.date===today());});
+      h.unshift({q:q,sub:solveSubject||'',msgs:store,thumb:hadImg?thumb:emptyGif,date:today()});
+      solveHistSave(h);renderSolveHist();
+    });
+  });
+}
+function solveSave(){
+  var q='（聊天题）',a='';
+  for(var i=0;i<solveMsgs.length;i++){
+    if(solveMsgs[i].role==='user'&&solveMsgs[i].text){q=solveMsgs[i].text.slice(0,60);break;}
+  }
+  solveMsgs.forEach(function(m){if(m.role==='assistant'&&!m.err)a+=(a?' → ':'')+m.text;});
+  if(!a){toast('还没有小蓝的提示可保存');return;}
+  addMistakes(q,a.slice(0,300),solveSubject||'数学');toast('已收进错题本');
+}
+function solveNew(){
+  solveMsgs=[];solveSubject='';solveBusy=false;
+  buddySet('');solveTyping(false);solveRender();
+  solveSetStatus('<span class="online-dot"></span>在线，陪你一起想');
+  var i=document.getElementById('solveText');if(i)i.value='';
 }
 function compressImg(file,maxW,cb){
   var fr=new FileReader();
@@ -5515,77 +5725,42 @@ function compressImg(file,maxW,cb){
   fr.onerror=function(){cb(null);};
   fr.readAsDataURL(file);
 }
-function solveAskAI(more){
-  if(!solveImg){toast('先拍一张题目照片');return;}
-  var btn=document.getElementById('solveAsk'),st=document.getElementById('solveStatus');
-  var payload={image:solveImg,more:!!more,subject:solveSubject||''};
-  var headers={'apikey':AUTH_KEY,'Content-Type':'application/json'};
-  if(auth&&auth.token)headers['Authorization']='Bearer '+auth.token;
-  btn.disabled=true;
-  function attempt(n){
-    st.innerHTML='<span class="solve-loading">💡 '+(n?'有点忙，再想一次…':'正在想思路…')+'</span>';
-    fetch(SOLVE_FN,{method:'POST',headers:headers,body:JSON.stringify(payload)})
-      .then(function(r){return r.text().then(function(t){
-        var j={};try{j=JSON.parse(t)||{};}catch(e){}
-        if(!r.ok){var em=j.error||('HTTP '+r.status);var dt=j.detail||'';
-          var busy=(em.indexOf('1305')>=0||em.indexOf('访问量过大')>=0||dt.indexOf('1305')>=0||dt.indexOf('访问量过大')>=0||em.indexOf('429')>=0);
-          var err=new Error(em);err.busy=busy;throw err;}
-        return j;
-      });})
-      .then(function(j){
-        solveSteps=j.steps||[];solveSubject=j.subject||solveSubject;solveQ=j.q||solveQ;
-        if(more&&solveSteps.length)solveSteps=solveSteps.slice(-3);
-        showSolveSteps();st.textContent='已给出思路';btn.disabled=false;
-      })
-      .catch(function(e){
-        var m=String(e&&e.message||e);
-        if(e&&e.busy&&n<3){setTimeout(function(){attempt(n+1);},1200);return;}
-        if(m.indexOf('404')>=0||m.toLowerCase().indexOf('function')>=0)
-          st.textContent='提示服务还没开通（云函数未部署）';
-        else st.textContent='分析失败：'+m.slice(0,30);
-        toast('暂时拿不到提示，检查网络或联系家长');btn.disabled=false;
-      });
-  }
-  attempt(0);
-}
 function initSolve(){
   var file=document.getElementById('solveFile');if(!file)return;
+  var text=document.getElementById('solveText'),send=document.getElementById('solveSend');
   document.getElementById('solveShoot').onclick=function(){file.click();};
   file.onchange=function(){
     var f=file.files&&file.files[0];if(!f)return;
     compressImg(f,1024,function(data){
       if(!data){toast('图片读取失败');return;}
-      solveImg=data;solveSteps=[];solveMoreN=0;
-      document.getElementById('solvePreview').innerHTML='<img src="'+data+'" alt="题目预览">';
-      document.getElementById('solveAsk').disabled=false;
-      document.getElementById('solveAsk').textContent='💡 给我提示';
-      document.getElementById('solveStatus').textContent='图片已就绪';
-      document.getElementById('solveResultCard').style.display='none';
+      solveSend('这道题我不会，帮我看看',data);
     });
     file.value='';
   };
-  document.getElementById('solveAsk').onclick=function(){solveAskAI(false);};
-  document.getElementById('solveClear').onclick=function(){
-    solveImg=null;solveSteps=[];solveQ='';solveSubject='';
-    document.getElementById('solvePreview').innerHTML='<span>📷 点下面按钮拍照，或从相册选一张题目照片</span>';
-    document.getElementById('solveAsk').disabled=true;
-    document.getElementById('solveStatus').textContent='';
-    document.getElementById('solveResultCard').style.display='none';
+  send.onclick=function(){solveSend(text?text.value:'');};
+  if(text)text.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();solveSend(text.value);}});
+  document.getElementById('solveNew').onclick=solveNew;
+  /* 语音输入：复用查字那套降级逻辑 */
+  var mic=document.getElementById('solveMic'),vh=document.getElementById('solveVoiceHint');
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  var UA=navigator.userAgent||'',IN_APP=/MicroMessenger|wxwork/i.test(UA);
+  var rec=null,listening=false;
+  function vSay(html){if(vh){vh.style.display='';vh.innerHTML=html;}}
+  function vClear(){if(vh){vh.style.display='none';vh.innerHTML='';}}
+  function setMic(on){listening=on;if(mic){mic.classList.toggle('on',on);mic.textContent=on?'👂':'🎤';}}
+  function fallbackTip(){vSay('这个环境不方便直接语音。点一下输入框，用键盘上的 🎤 说话就能输入（iPad、手机、安卓输入法都有）。');if(text)text.focus();}
+  mic.onclick=function(){
+    if(IN_APP||!SR){fallbackTip();return;}
+    if(listening){try{rec.stop();}catch(e){}setMic(false);return;}
+    try{
+      rec=new SR();rec.lang='zh-CN';rec.continuous=false;rec.interimResults=false;rec.maxAlternatives=1;
+      rec.onresult=function(ev){setMic(false);var t='';for(var i=0;i<ev.results.length;i++)t+=ev.results[i][0].transcript;vClear();if(t.trim())solveSend(t.trim());};
+      rec.onerror=function(e){setMic(false);vSay('没听清或没给麦克风权限，点输入框用键盘上的 🎤 说话也可以。');};
+      rec.onend=function(){setMic(false);};
+      rec.start();setMic(true);vSay('正在听，把不会的题或想问的话说出来…');
+    }catch(err){setMic(false);fallbackTip();}
   };
-  document.getElementById('solveMore').onclick=function(){solveAskAI(true);};
-  document.getElementById('solveGot').onclick=function(){
-    if(!solveSteps.length){toast('还没有思路可保存');return;}
-    var q=solveQ||'（拍照题目）',a=solveSteps.join(' → ');
-    addMistakes(q,a,'数学');
-    // 存历史（缩略图更小）
-    compressImgFromData(solveImg,160,function(thumb){
-      var h=solveHistLoad();
-      h.unshift({q:q,sub:solveSubject||'数学',steps:solveSteps,thumb:thumb,date:today()});
-      solveHistSave(h);renderSolveHist();
-    });
-    toast('已收进错题本');
-  };
-  renderSolveHist();
+  solveRender();renderSolveHist();
 }
 function compressImgFromData(dataUrl,maxW,cb){
   var img=new Image();
