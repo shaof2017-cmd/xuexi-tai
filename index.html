@@ -5667,7 +5667,11 @@ function solveSend(text,img){
         var m=String(e&&e.message||e);
         if(e&&e.busy&&n<3){setTimeout(function(){attempt(n+1);},1200);return;}
         solveBusy=false;solveTyping(false);
-        solveMsgs.push({role:'assistant',text:'哎呀，我这会儿有点忙（'+m.slice(0,20)+'），等一下再问我一次好吗？',t:Date.now(),err:1});
+        var busyHint=(e&&e.busy)||m.indexOf('1305')>=0||m.indexOf('访问量过大')>=0||m.indexOf('429')>=0;
+        var tip=busyHint
+          ? '小蓝这会儿被问的人有点多，脑子转不过来了。稍等十几秒，再点一下「再提示一点」就行，我不走开。'
+          : '小蓝刚才走神了一下，没想好怎么说。再问我一次好吗？';
+        solveMsgs.push({role:'assistant',text:tip,t:Date.now(),err:1});
         solveRender();solveSetStatus('<span class="online-dot"></span>在线，陪你一起想');
       });
   }
