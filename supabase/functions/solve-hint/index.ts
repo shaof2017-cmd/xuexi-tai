@@ -56,25 +56,36 @@ Deno.serve(async (req) => {
     const messages: any[] = Array.isArray(body.messages) ? body.messages : [];
     if (!messages.length) return json({ error: "缺少对话内容" }, 400);
 
-    const channels: { provider: string; key: string; model: string }[] = [];
-    const p1 = (Deno.env.get("AI_PROVIDER") || "zhipu").toLowerCase();
-    const k1 = Deno.env.get("AI_API_KEY") || "";
-    const m1 = Deno.env.get("AI_MODEL") || "";
-    if (k1) channels.push({ provider: p1, key: k1, model: m1 });
-    const p2 = (Deno.env.get("AI_PROVIDER_2") || "").toLowerCase();
-    const k2 = Deno.env.get("AI_API_KEY_2") || "";
-    const m2 = Deno.env.get("AI_MODEL_2") || "";
-    if (k2) channels.push({ provider: p2 || "qwen", key: k2, model: m2 });
-    if (!channels.length) return json({ error: "服务端未配置 AI_API_KEY" }, 500);
+    type Cand = { url: string; model: string; label: string };
+    type Ch = { key: string; cands: Cand[] };
 
-    function endpoint(p: string): { url: string; model: string } {
-      if (p === "zhipu") return { url: "https://open.bigmodel.cn/api/paas/v4/chat/completions", model: "glm-4.6v-flash" };
-      if (p === "qwen") {
-        const base = (Deno.env.get("AI_BASE_URL_2") || "https://dashscope.aliyuncs.com/compatible-mode/v1").replace(/\/+$/, "");
-        return { url: base + "/chat/completions", model: "qwen3-vl-flash" };
-      }
-      return { url: "https://api.openai.com/v1/chat/completions", model: "gpt-4o-mini" };
+    // qwen 通道：多个域名 × 多个视觉模型名依次尝试，哪个通用哪个（兼容不同工作空间开通情况）
+    function qwenCands(configured: string): Cand[] {
+      const bases: string[] = [];
+      const b2 = (Deno.env.get("AI_BASE_URL_2") || "").replace(/\/+$/, "");
+      if (b2) bases.push(b2);
+      bases.push("https://dashscope.aliyuncs.com/compatible-mode/v1");
+      const seenB: Record<string, boolean> = {};
+      const ub = bases.filter(function (b) { if (seenB[b]) return false; seenB[b] = true; return true; });
+      const models: string[] = [];
+      if (configured) models.push(configured);
+      ["qwen3-vl-flash", "qwen3-vl-plus", "qwen-vl-max", "qwen-vl-plus"].forEach(function (m) { if (models.indexOf(m) < 0) models.push(m); });
+      const out: Cand[] = [];
+      for (const b of ub) for (const m of models) out.push({ url: b + "/chat/completions", model: m, label: "qwen@" + m + "@" + b.replace(/^https?:\/\//, "").split("/")[0] });
+      return out;
     }
+    function fixedCand(provider: string, configured: string): Cand[] {
+      if (provider === "zhipu") return [{ url: "https://open.bigmodel.cn/api/paas/v4/chat/completions", model: configured || "glm-4.6v-flash", label: "zhipu" }];
+      if (provider === "qwen") return qwenCands(configured);
+      return [{ url: "https://api.openai.com/v1/chat/completions", model: configured || "gpt-4o-mini", label: "openai" }];
+    }
+
+    const chans: Ch[] = [];
+    const k1 = Deno.env.get("AI_API_KEY") || "";
+    if (k1) chans.push({ key: k1, cands: fixedCand((Deno.env.get("AI_PROVIDER") || "zhipu").toLowerCase(), Deno.env.get("AI_MODEL") || "") });
+    const k2 = Deno.env.get("AI_API_KEY_2") || "";
+    if (k2) chans.push({ key: k2, cands: fixedCand((Deno.env.get("AI_PROVIDER_2") || "qwen").toLowerCase(), Deno.env.get("AI_MODEL_2") || "") });
+    if (!chans.length) return json({ error: "服务端未配置 AI_API_KEY" }, 500);
 
     const payloadBase = {
       messages: [{ role: "system", content: SYSTEM_PROMPT }].concat(messages),
@@ -82,21 +93,22 @@ Deno.serve(async (req) => {
     };
 
     let lastDetail = "";
-    for (const ch of channels) {
-      const ep = endpoint(ch.provider);
-      const payload = Object.assign({ model: ch.model || ep.model }, payloadBase);
-      try {
-        const resp = await fetch(ep.url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${ch.key}` },
-          body: JSON.stringify(payload),
-        });
-        const raw = await resp.text();
-        if (!resp.ok) { lastDetail = ch.provider + ": " + raw.slice(0, 160); continue; }
-        return json(parseReply(raw));
-      } catch (e) {
-        lastDetail = ch.provider + ": " + String(e).slice(0, 160);
-        continue;
+    for (const ch of chans) {
+      for (const cand of ch.cands) {
+        const payload = Object.assign({ model: cand.model }, payloadBase);
+        try {
+          const resp = await fetch(cand.url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${ch.key}` },
+            body: JSON.stringify(payload),
+          });
+          const raw = await resp.text();
+          if (!resp.ok) { lastDetail = cand.label + ": " + raw.slice(0, 160); continue; }
+          return json(parseReply(raw));
+        } catch (e) {
+          lastDetail = cand.label + ": " + String(e).slice(0, 160);
+          continue;
+        }
       }
     }
     return json({ error: "AI 服务返回错误", detail: lastDetail }, 502);
