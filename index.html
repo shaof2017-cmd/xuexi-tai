@@ -1886,6 +1886,7 @@ function renderMCleanBar(){
     '<button class="btn danger mini" id="mCleanBtn">清理</button>';
   document.getElementById('mCleanBtn').onclick=function(){
     if(!confirm('确定清理这 '+list.length+' 道非学科错题？不可恢复。'))return;
+    list.forEach(function(m){tombAdd('mistakes',m);});
     kid().mistakes=kid().mistakes.filter(function(m){return list.indexOf(m)<0;});
     save();renderAll();toast('已清理 '+list.length+' 道非学科错题');
   };
@@ -1902,7 +1903,8 @@ function renderMList(){
       (isMastered(m)?'<span class="pill mastered">已掌握</span>':(isDue(m)?'<span class="pill due">待复习</span>':''))+'</div></div>'+
       '<button class="btn danger mini">删</button>';
     el.querySelector('button').onclick=function(){if(!confirm('删除这道题？'))return;
-      var a=kid().mistakes,i=a.indexOf(m);if(i>=0)a.splice(i,1);save();renderAll();};
+      tombAdd('mistakes',m);
+      var a=kid().mistakes,i=a.indexOf(m);if(i>=0)a.splice(i,1);save();renderAll();toast('已删除这道题');};
     w.appendChild(el);
   });
 }
@@ -1974,9 +1976,9 @@ function renderGoals(){
     });
     card.innerHTML=html;w.appendChild(card);
     card.querySelectorAll('button[data-id]').forEach(function(b){b.onclick=function(){
-      var id=b.getAttribute('data-id'),i=-1;
-      kid().goals.forEach(function(g,j){if(g.id===id)i=j;});
-      if(i>=0){kid().goals.splice(i,1);save();renderGoals();}};});
+      var id=b.getAttribute('data-id'),i=-1,g0=null;
+      kid().goals.forEach(function(g,j){if(g.id===id){i=j;g0=g;}});
+      if(i>=0){if(g0)tombAdd('goals',g0);kid().goals.splice(i,1);save();renderGoals();toast('目标已删除');}};});
   });
 }
 /* ---- 积分总览 + 本周积分清单 ---- */
@@ -2066,7 +2068,7 @@ function renderShop(){
       '<button class="btn ok mini">通过</button><button class="btn danger mini">驳回</button>';
     var bs=el.querySelectorAll('button');
     bs[0].onclick=function(){r.approved=true;save();renderAll();toast('已通过，积分已扣除');};
-    bs[1].onclick=function(){var i=k.redeems.indexOf(r);if(i>=0)k.redeems.splice(i,1);save();renderShop();toast('已驳回');};
+    bs[1].onclick=function(){tombAdd('redeems',r);var i=k.redeems.indexOf(r);if(i>=0)k.redeems.splice(i,1);save();renderShop();toast('已驳回');};
     pl.appendChild(el);
   });
 }
@@ -2595,7 +2597,8 @@ function toggleItem(key,idx,total){
   var m=bookDoneMap(),rec=m[key];
   if(rec===1)rec={done:{},total:total};  // 旧数据首次点击转为逐项结构
   if(!rec||typeof rec!=='object')rec={done:{},total:total};
-  if(rec.done&&rec.done[idx])delete rec.done[idx];else{rec.done=rec.done||{};rec.done[idx]=1;}
+  var was=!!(rec.done&&rec.done[idx]);
+  if(was){delete rec.done[idx];tombAddKey('bookItem',key+'|'+idx);}else{rec.done=rec.done||{};rec.done[idx]=1;}
   rec.total=total;m[key]=rec;
   save();renderBooks();
 }
@@ -2605,7 +2608,8 @@ function unitProgComplete(key,rec){
 }
 function toggleBookDone(key){
   var m=bookDoneMap(),rec=m[key];
-  if(rec===1||(rec&&rec.legacy))delete m[key];else m[key]={legacy:1};
+  if(rec===1||(rec&&rec.legacy)){delete m[key];tombAddKey('booksDone',key);}
+  else{delete m[key];var t=tombMap();if(t.booksDone)delete t.booksDone[key];m[key]={legacy:1};}
   save();renderBooks();
 }
 function addBookUnit(){
@@ -4143,6 +4147,7 @@ function renderWritings(){
     el.querySelector('input').onchange=function(){x.comment=this.value;save();};
     el.querySelector('button').onclick=function(){
       if(!confirm('删除这篇作文？'))return;
+      tombAdd('writings',x);
       var arr=kid().writings,ix=arr.indexOf(x);if(ix>=0)arr.splice(ix,1);save();renderAll();
     };
     w.appendChild(el);
@@ -4303,6 +4308,7 @@ function renderAdjustments(){
     btn.onclick=function(){
       var i=parseInt(btn.getAttribute('data-adj'),10);
       if(!confirm('删除这笔补录？积分会相应扣回。'))return;
+      var a0=kd.adjustments[i];if(a0)tombAdd('adjustments',a0);
       kd.adjustments.splice(i,1);save();renderAll();toast('已删除补录');
     };
   });
@@ -4750,6 +4756,26 @@ function mUniq(arr,keyf){
   });
   return out;
 }
+/* ---- 删除墓碑：并集合并时剔除已删除条目，防止「删了又被同步复活」 ---- */
+/* 格式：data.tomb = {mistakes:{指纹:ts}, goals:{...}, redeems:{...}, adjustments:{...}, writings:{...}, booksDone:{key:ts}, bookItem:{key|idx:ts}} */
+function tombMap(){if(!data.tomb)data.tomb={};return data.tomb;}
+function tombKeyOf(kind,x){
+  if(kind==='mistakes')return String(x.q)+'|'+String(x.a)+'|'+String(x.sub||'');
+  if(kind==='adjustments')return String(x.id);
+  return (x&&x.id!==undefined&&x.id!==null)?('i'+x.id):JSON.stringify(x);
+}
+function tombAdd(kind,x){
+  var t=tombMap();if(!t[kind])t[kind]={};
+  t[kind][tombKeyOf(kind,x)]=Date.now();
+  if(!t._ts)t._ts=Date.now();
+}
+function tombAddKey(kind,key){
+  var t=tombMap();if(!t[kind])t[kind]={};t[kind][key]=Date.now();
+}
+function tombAlive(kind,x,tombs){
+  var src=tombs||data.tomb||{},t=src[kind]||{};
+  return !t[tombKeyOf(kind,x)];
+}
 function mRec(a,b){
   if(!a)return b;if(!b)return a;
   var pa=(a.pomodoros||[]),pb=(b.pomodoros||[]);
@@ -4794,10 +4820,34 @@ function mergeBoard(a,b){
   });
   Object.keys(rb).forEach(function(dk){if(!rec[dk])rec[dk]=JSON.parse(JSON.stringify(rb[dk]));});
   out.records=rec;
-  // 课本单元「已学」取并集，避免两台设备互相覆盖
-  var bd={},d1=a.booksDone||{},d2=b.booksDone||{};
-  Object.keys(d1).forEach(function(k){bd[k]=1;});
-  Object.keys(d2).forEach(function(k){bd[k]=1;});
+  // 合并删除墓碑（同类 key 取较新时间戳），用于过滤被删条目
+  var t1=a.tomb||{},t2=b.tomb||{},tb={};
+  Object.keys(t1).forEach(function(k){tb[k]=JSON.parse(JSON.stringify(t1[k]));});
+  Object.keys(t2).forEach(function(k){
+    if(!tb[k]||typeof tb[k]!=='object'){tb[k]=JSON.parse(JSON.stringify(t2[k]));return;}
+    Object.keys(t2[k]).forEach(function(kk){tb[k][kk]=Math.max(tb[k][kk]||0,t2[k][kk]||0);});
+  });
+  out.tomb=tb;
+  // 用墓碑剔除并集里已删除的条目（错题/作文/句子/兑换/目标/补录）
+  out.kids.forEach(function(k){
+    ['mistakes','writings','sentNotes','redeems','goals','adjustments'].forEach(function(f){
+      k[f]=(k[f]||[]).filter(function(x){return tombAlive(f,x,tb);});
+    });
+  });
+  // 课本单元「已学」：逐课 done 取并集（保留 {done,total} 结构，不再压成 1）
+  var bd={},d1=a.booksDone||{},d2=b.booksDone||{},dk={};
+  Object.keys(d1).forEach(function(k){dk[k]=1;});Object.keys(d2).forEach(function(k){dk[k]=1;});
+  var bdel=tb.booksDone||{},idel=tb.bookItem||{};
+  Object.keys(dk).forEach(function(k){
+    if(bdel[k])return;                       // 整单元被删
+    var x=d1[k],y=d2[k];
+    if(x===1||y===1){bd[k]=1;return;}        // 兼容旧值：全掌握
+    var dn={},xn=(x&&x.done)||{},yn=(y&&y.done)||{};
+    Object.keys(xn).forEach(function(i){dn[i]=xn[i];});
+    Object.keys(yn).forEach(function(i){dn[i]=yn[i];});
+    Object.keys(idel).forEach(function(kk){var p=kk.split('|');if(p[0]===k&&p.length===2)delete dn[p[1]];});
+    bd[k]={done:dn,total:Math.max((x&&x.total)||0,(y&&y.total)||0)};
+  });
   out.booksDone=bd;
   // 自定义单元取并集（按单元名去重）
   var e1=a.booksExtra||{},e2=b.booksExtra||{},ek={},eo={};
