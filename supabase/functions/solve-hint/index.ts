@@ -1,5 +1,5 @@
 // 数字人学习伙伴「小蓝」：多轮对话式解题辅导，坚持不直接给答案，搭台阶引导孩子自己想出来。
-// 永久免费模型：智谱 GLM-4.6V-Flash（主，能看图）/ 腾讯混元 hunyuan-lite（备，纯文本兜底、长期免费、不扣费）。
+// 只用智谱 GLM-4.6V-Flash（永久免费、能看图、不扣费）。限流由前端自动退避重试兜底。
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -47,25 +47,6 @@ function parseReply(raw: string) {
   return { subject: "", reply: txt };
 }
 
-// 纯文本模型（如 hunyuan-lite）看不了图片：把消息里的 image_url 项剥离，只保留文字。
-// 若某条 user 消息只有图片没有文字，补一句引导让孩子把题目说出来。
-function stripImages(messages: any[]): any[] {
-  const out: any[] = [];
-  for (const m of messages) {
-    if (m.role !== "user" || !Array.isArray(m.content)) { out.push(m); continue; }
-    let text = "";
-    for (const part of m.content) {
-      if (part && part.type === "text" && typeof part.text === "string") text += part.text;
-    }
-    const hasImg = m.content.some(function (p: any) { return p && p.type === "image_url"; });
-    if (!text.trim() && hasImg) {
-      text = "我拍了题目照片，但你现在看不了图片。请让我用文字把题目说出来，你再给我提示。";
-    }
-    out.push({ role: "user", content: text });
-  }
-  return out;
-}
-
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ error: "method not allowed" }, 405);
@@ -75,49 +56,28 @@ Deno.serve(async (req) => {
     const messages: any[] = Array.isArray(body.messages) ? body.messages : [];
     if (!messages.length) return json({ error: "缺少对话内容" }, 400);
 
-    type Cand = { url: string; model: string; label: string; noVision?: boolean };
-    type Ch = { key: string; cands: Cand[] };
+    const key = Deno.env.get("AI_API_KEY") || "";
+    if (!key) return json({ error: "服务端未配置 AI_API_KEY" }, 500);
+    const model = Deno.env.get("AI_MODEL") || "glm-4.6v-flash";
 
-    // 智谱主通道（永久免费视觉模型，能看图）
-    function zhipuCands(configured: string): Cand[] {
-      return [{ url: "https://open.bigmodel.cn/api/paas/v4/chat/completions", model: configured || "glm-4.6v-flash", label: "zhipu" }];
+    const payload = {
+      model: model,
+      messages: [{ role: "system", content: SYSTEM_PROMPT }].concat(messages),
+      temperature: 0.6,
+    };
+
+    try {
+      const resp = await fetch("https://open.bigmodel.cn/api/paas/v4/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+        body: JSON.stringify(payload),
+      });
+      const raw = await resp.text();
+      if (!resp.ok) return json({ error: "AI 服务返回错误", detail: raw.slice(0, 160) }, 502);
+      return json(parseReply(raw));
+    } catch (e) {
+      return json({ error: "AI 服务返回错误", detail: String(e).slice(0, 160) }, 502);
     }
-
-    // 腾讯混元备用通道（hunyuan-lite 长期免费、不限量、不扣费；纯文本，发前剥离图片）
-    function hunyuanCands(configured: string): Cand[] {
-      return [{ url: "https://api.hunyuan.cloud.tencent.com/v1/chat/completions", model: configured || "hunyuan-lite", label: "hunyuan", noVision: true }];
-    }
-
-    const chans: Ch[] = [];
-    const k1 = Deno.env.get("AI_API_KEY") || "";
-    if (k1) chans.push({ key: k1, cands: zhipuCands(Deno.env.get("AI_MODEL") || "") });
-    const k2 = Deno.env.get("AI_API_KEY_2") || "";
-    if (k2) chans.push({ key: k2, cands: hunyuanCands(Deno.env.get("AI_MODEL_2") || "") });
-    if (!chans.length) return json({ error: "服务端未配置 AI_API_KEY" }, 500);
-
-    const systemMsg = { role: "system", content: SYSTEM_PROMPT };
-    let lastDetail = "";
-    for (const ch of chans) {
-      for (const cand of ch.cands) {
-        // 纯文本通道：去掉图片项，避免 hunyuan-lite 收到 image_url 报错
-        const msgs = cand.noVision ? stripImages(messages) : messages;
-        const payload = { model: cand.model, messages: [systemMsg].concat(msgs), temperature: 0.6 };
-        try {
-          const resp = await fetch(cand.url, {
-            method: "POST",
-            headers: { "Content-Type": "application/json", Authorization: `Bearer ${ch.key}` },
-            body: JSON.stringify(payload),
-          });
-          const raw = await resp.text();
-          if (!resp.ok) { lastDetail = cand.label + ": " + raw.slice(0, 160); continue; }
-          return json(parseReply(raw));
-        } catch (e) {
-          lastDetail = cand.label + ": " + String(e).slice(0, 160);
-          continue;
-        }
-      }
-    }
-    return json({ error: "AI 服务返回错误", detail: lastDetail }, 502);
   } catch (e) {
     return json({ error: "处理失败", detail: String(e).slice(0, 200) }, 500);
   }

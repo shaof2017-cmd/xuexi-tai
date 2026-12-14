@@ -5742,13 +5742,21 @@ function solveSend(text,img){
   var payload={messages:solveApiMessages()};
   var headers={'apikey':AUTH_KEY,'Content-Type':'application/json'};
   if(auth&&auth.token)headers['Authorization']='Bearer '+auth.token;
+  function solveIsBusyText(s){
+    s=String(s||'');
+    return s.indexOf('1305')>=0||s.indexOf('访问量过大')>=0||s.indexOf('429')>=0
+      ||s.indexOf('rate limit')>=0||s.indexOf('限流')>=0||s.indexOf('繁忙')>=0||s.indexOf('too many')>=0;
+  }
+  var solveRetryDelays=[1500,3000,6000,10000];
   function attempt(n){
     fetch(SOLVE_FN,{method:'POST',headers:headers,body:JSON.stringify(payload)})
       .then(function(r){return r.text().then(function(t){
         var j={};try{j=JSON.parse(t)||{};}catch(e){}
-        if(!r.ok){var em=j.error||('HTTP '+r.status);var dt=j.detail||'';
-          var busy=(em.indexOf('1305')>=0||em.indexOf('访问量过大')>=0||dt.indexOf('1305')>=0||dt.indexOf('访问量过大')>=0||em.indexOf('429')>=0);
-          var err=new Error(em);err.busy=busy;throw err;}
+        if(!r.ok){
+          var em=j.error||('HTTP '+r.status),dt=j.detail||'';
+          var busy=r.status===429||r.status>=500||solveIsBusyText(em)||solveIsBusyText(dt);
+          var err=new Error(em);err.busy=busy;throw err;
+        }
         return j;
       });})
       .then(function(j){
@@ -5762,9 +5770,13 @@ function solveSend(text,img){
       })
       .catch(function(e){
         var m=String(e&&e.message||e);
-        if(e&&e.busy&&n<3){setTimeout(function(){attempt(n+1);},1200);return;}
+        var busyHint=(e&&e.busy)||solveIsBusyText(m)||/network|failed to fetch|timeout|timed out|abort/i.test(m);
+        if(busyHint&&n<solveRetryDelays.length){
+          solveSetStatus('<span class="online-dot"></span>小蓝被问的人有点多，排队再想一次…（'+(n+2)+'/'+(solveRetryDelays.length+1)+'）');
+          setTimeout(function(){attempt(n+1);},solveRetryDelays[n]);
+          return;
+        }
         solveBusy=false;solveTyping(false);
-        var busyHint=(e&&e.busy)||m.indexOf('1305')>=0||m.indexOf('访问量过大')>=0||m.indexOf('429')>=0;
         var tip=busyHint
           ? '小蓝这会儿被问的人有点多，脑子转不过来了。稍等十几秒，再点一下「再提示一点」就行，我不走开。'
           : '小蓝刚才走神了一下，没想好怎么说。再问我一次好吗？';
