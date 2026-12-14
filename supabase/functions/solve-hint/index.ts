@@ -1,5 +1,6 @@
 // 数字人学习伙伴「小蓝」：多轮对话式解题辅导，坚持不直接给答案，搭台阶引导孩子自己想出来。
-// 只用智谱 GLM-4.6V-Flash（永久免费、能看图、不扣费）。限流由前端自动退避重试兜底。
+// 双通道均为永久免费、能看图、不扣费：智谱 GLM-4.6V-Flash（主）/ 硅基流动 GLM-4.1V-9B-Thinking（备）。
+// 两通道都支持图片输入；任一路限流/失败自动切另一路，前端还有退避重试兜底。
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -56,28 +57,52 @@ Deno.serve(async (req) => {
     const messages: any[] = Array.isArray(body.messages) ? body.messages : [];
     if (!messages.length) return json({ error: "缺少对话内容" }, 400);
 
-    const key = Deno.env.get("AI_API_KEY") || "";
-    if (!key) return json({ error: "服务端未配置 AI_API_KEY" }, 500);
-    const model = Deno.env.get("AI_MODEL") || "glm-4.6v-flash";
+    type Cand = { url: string; model: string; key: string; label: string };
+    const chans: Cand[] = [];
 
-    const payload = {
-      model: model,
+    // 主通道：智谱（永久免费、能看图）
+    const k1 = Deno.env.get("AI_API_KEY") || "";
+    if (k1) chans.push({
+      url: "https://open.bigmodel.cn/api/paas/v4/chat/completions",
+      model: Deno.env.get("AI_MODEL") || "glm-4.6v-flash",
+      key: k1,
+      label: "zhipu",
+    });
+
+    // 备用通道：硅基流动（永久免费、能看图、1000RPM，超限只限流不扣费）
+    const k2 = Deno.env.get("AI_API_KEY_2") || "";
+    if (k2) chans.push({
+      url: "https://api.siliconflow.cn/v1/chat/completions",
+      model: Deno.env.get("AI_MODEL_2") || "THUDM/GLM-4.1V-9B-Thinking",
+      key: k2,
+      label: "siliconflow",
+    });
+
+    if (!chans.length) return json({ error: "服务端未配置 AI_API_KEY" }, 500);
+
+    const payloadBase = {
       messages: [{ role: "system", content: SYSTEM_PROMPT }].concat(messages),
       temperature: 0.6,
     };
 
-    try {
-      const resp = await fetch("https://open.bigmodel.cn/api/paas/v4/chat/completions", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-        body: JSON.stringify(payload),
-      });
-      const raw = await resp.text();
-      if (!resp.ok) return json({ error: "AI 服务返回错误", detail: raw.slice(0, 160) }, 502);
-      return json(parseReply(raw));
-    } catch (e) {
-      return json({ error: "AI 服务返回错误", detail: String(e).slice(0, 160) }, 502);
+    let lastDetail = "";
+    for (const cand of chans) {
+      const payload = Object.assign({ model: cand.model }, payloadBase);
+      try {
+        const resp = await fetch(cand.url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${cand.key}` },
+          body: JSON.stringify(payload),
+        });
+        const raw = await resp.text();
+        if (!resp.ok) { lastDetail = cand.label + ": " + raw.slice(0, 160); continue; }
+        return json(parseReply(raw));
+      } catch (e) {
+        lastDetail = cand.label + ": " + String(e).slice(0, 160);
+        continue;
+      }
     }
+    return json({ error: "AI 服务返回错误", detail: lastDetail }, 502);
   } catch (e) {
     return json({ error: "处理失败", detail: String(e).slice(0, 200) }, 500);
   }
