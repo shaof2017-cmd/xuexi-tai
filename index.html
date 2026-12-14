@@ -4845,7 +4845,7 @@ function mergeBoard(a,b){
     var dn={},xn=(x&&x.done)||{},yn=(y&&y.done)||{};
     Object.keys(xn).forEach(function(i){dn[i]=xn[i];});
     Object.keys(yn).forEach(function(i){dn[i]=yn[i];});
-    Object.keys(idel).forEach(function(kk){var p=kk.split('|');if(p[0]===k&&p.length===2)delete dn[p[1]];});
+    Object.keys(idel).forEach(function(kk){var sep=kk.lastIndexOf('|');if(sep<0)return;if(kk.slice(0,sep)===k)delete dn[kk.slice(sep+1)];});
     bd[k]={done:dn,total:Math.max((x&&x.total)||0,(y&&y.total)||0)};
   });
   out.booksDone=bd;
