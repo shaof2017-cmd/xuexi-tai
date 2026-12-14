@@ -515,13 +515,17 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
 .solve-step .st{font-size:16px;line-height:1.7;color:var(--ink)}
 .solve-hist{padding:10px 0;border-bottom:1px dashed var(--line);display:flex;gap:10px;align-items:center}
 .solve-hist img{width:46px;height:46px;object-fit:cover;border-radius:8px;flex:none}
+.solve-hist .hist-ico{width:46px;height:46px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;font-size:24px;background:#eaf4fd}
 .solve-hist .hc{flex:1;min-width:0}
 .solve-hist .ht2{font-size:15px;color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.solve-hist .hb{margin-left:2px}
+.solve-hist .hb button{font-size:13px;padding:5px 10px;border:1px solid #d3e7f5;background:#fff;color:#2e7fb8;border-radius:12px;cursor:pointer}
 /* ---- 小蓝数字人 · 多轮对话 ---- */
 .chat-card{padding:0;overflow:hidden}
 .chat-head{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid #e4f0f8;background:linear-gradient(135deg,#f0f9ff,#e6f4fd)}
 .chat-title{font-size:17px;font-weight:700;color:#155e8c}
 .chat-sub{font-size:13px;color:#5b7891;margin-top:2px;display:flex;align-items:center;gap:6px}
+.speak-toggle.on{background:#2e93d6;color:#fff;border-color:#2e93d6}
 .online-dot{width:8px;height:8px;border-radius:50%;background:#37c98a;display:inline-block}
 .chat-stream{padding:16px;min-height:300px;max-height:56vh;overflow-y:auto;display:flex;flex-direction:column;gap:14px;background:#fbfdff}
 .chat-intro{text-align:center;padding:22px 10px 26px}
@@ -530,22 +534,37 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
 .buddy{position:relative;display:inline-block;width:64px;height:64px}
 .buddy-lg{width:88px;height:88px}
 .buddy-sm{width:44px;height:44px;flex:none}
+.buddy-body{position:absolute;inset:0;animation:floaty 3.2s ease-in-out infinite;transform-origin:50% 90%}
 .buddy-face{position:absolute;inset:8% 8% 6%;border-radius:34% 34% 40% 40%/38% 38% 44% 44%;
   background:linear-gradient(160deg,#5cc4f0,#2e93d6);border:3px solid #1f7fbd;
   box-shadow:inset 0 -6px 0 rgba(0,0,0,.07),0 4px 10px rgba(31,127,189,.25)}
+.buddy .cheek{position:absolute;top:52%;width:13%;height:8%;background:#ff9db0;border-radius:50%;opacity:.55;filter:blur(1px)}
+.buddy .cheek.l{left:16%}.buddy .cheek.r{right:16%}
 .buddy .eye{position:absolute;top:38%;width:12%;height:15%;background:#fff;border-radius:50%;
   box-shadow:inset 0 0 0 2px #144f75;animation:blink 4.5s infinite}
 .buddy .eye.l{left:29%}.buddy .eye.r{right:29%}
 .buddy .eye:after{content:"";position:absolute;left:32%;top:34%;width:38%;height:38%;background:#144f75;border-radius:50%}
 .buddy .mouth{position:absolute;left:39%;bottom:22%;width:22%;height:9%;background:#144f75;border-radius:0 0 12px 12px;transition:.2s}
 .buddy .antenna{position:absolute;top:0;left:50%;width:3px;height:12%;background:#1f7fbd;transform:translateX(-50%);border-radius:3px}
-.buddy .antenna:after{content:"";position:absolute;top:-5px;left:50%;width:9px;height:9px;background:#ffcf5c;border-radius:50%;transform:translateX(-50%);box-shadow:0 0 0 2px #fff}
+.buddy .antenna:after{content:"";position:absolute;top:-5px;left:50%;width:9px;height:9px;background:#ffcf5c;border-radius:50%;transform:translateX(-50%);box-shadow:0 0 0 2px #fff;animation:glow 2.4s ease-in-out infinite}
+.buddy .arm{position:absolute;top:46%;width:16%;height:8%;background:#2e93d6;border-radius:6px;z-index:-1}
+.buddy .arm.l{left:-6%;transform-origin:right center;transform:rotate(24deg)}
+.buddy .arm.r{right:-6%;transform-origin:left center;transform:rotate(-24deg)}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-4px) rotate(1deg)}}
 @keyframes blink{0%,42%,46%,100%{transform:scaleY(1)}44%{transform:scaleY(.1)}}
-.buddy.thinking .eye:after{top:10%}
-.buddy.talking .mouth{animation:talk .28s infinite alternate}
-.buddy.talking .antenna:after{animation:blip .5s infinite alternate}
-@keyframes talk{from{height:6%}to{height:16%}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 2px #fff,0 0 2px #ffcf5c}50%{box-shadow:0 0 0 2px #fff,0 0 9px #ffcf5c}}
+.buddy.thinking .eye:after{top:10%;left:44%;animation:look 1.2s ease-in-out infinite}
+.buddy.thinking .antenna:after{animation:blip .35s infinite alternate}
+.buddy.talking .mouth{animation:talk .22s infinite alternate}
+.buddy.talking .eye{animation:blink 2.2s infinite}
+.buddy.talking .antenna:after{animation:blip .4s infinite alternate}
+.buddy.happy .mouth{height:14%;border-radius:0 0 18px 18px}
+.buddy.happy .arm.l{animation:wave .5s ease-in-out 3}
+.buddy.wave .arm.l{animation:wave .6s ease-in-out 3}
+@keyframes talk{from{height:5%}to{height:17%}}
 @keyframes blip{from{background:#ffcf5c}to{background:#ff8f5c}}
+@keyframes look{0%,100%{left:44%}50%{left:20%}}
+@keyframes wave{0%,100%{transform:rotate(24deg)}50%{transform:rotate(90deg)}}
 .chat-msg{display:flex;gap:10px;align-items:flex-end;max-width:88%}
 .chat-msg.me{align-self:flex-end;flex-direction:row-reverse}
 .chat-msg .bub{padding:11px 14px;border-radius:16px;font-size:15px;line-height:1.7;word-break:break-word;white-space:pre-wrap}
@@ -562,6 +581,8 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
 .chat-typing i{width:8px;height:8px;background:#9ccbe8;border-radius:50%;animation:typ 1s infinite}
 .chat-typing i:nth-child(2){animation-delay:.15s}.chat-typing i:nth-child(3){animation-delay:.3s}
 @keyframes typ{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-5px);opacity:1}}
+.typing-cursor:after{content:"▍";color:#2e93d6;animation:cur .7s step-end infinite;margin-left:1px}
+@keyframes cur{0%,100%{opacity:1}50%{opacity:0}}
 .chat-bar{display:flex;align-items:center;gap:8px;padding:12px 14px;border-top:1px solid #e4f0f8;background:#fff}
 .cbtn{width:42px;height:42px;flex:none;border:1px solid #d8e8f4;background:#f4fafe;border-radius:12px;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .cbtn.on{background:#2e93d6;color:#fff;border-color:#2e93d6}
@@ -1018,13 +1039,14 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
       <div class="hs">不会的题拍照、说话或打字问小蓝，它会一步步陪你自己想出来（不直接给答案）</div></div></div>
     <div class="card chat-card">
       <div class="chat-head">
-        <div class="buddy buddy-sm" id="buddyHead" aria-label="小蓝"><span class="buddy-face"><i class="eye l"></i><i class="eye r"></i><i class="mouth"></i></span><i class="antenna"></i></div>
+        <div class="buddy buddy-sm" id="buddyHead" aria-label="小蓝"><span class="buddy-body"><span class="buddy-face"><i class="cheek l"></i><i class="cheek r"></i><i class="eye l"></i><i class="eye r"></i><i class="mouth"></i></span><i class="arm l"></i><i class="arm r"></i><i class="antenna"></i></span></div>
         <div style="flex:1"><div class="chat-title">小蓝 · 学习伙伴</div><div class="chat-sub" id="solveStatus"><span class="online-dot"></span>在线，陪你一起想</div></div>
+        <button class="btn ghost mini speak-toggle" id="solveSpeakToggle" title="自动读出小蓝的回复">🔊 朗读</button>
         <button class="btn ghost mini" id="solveNew">＋ 新对话</button>
       </div>
       <div class="chat-stream" id="chatStream">
         <div class="chat-intro" id="chatIntro">
-          <div class="buddy buddy-lg" id="buddyHero" aria-label="小蓝"><span class="buddy-face"><i class="eye l"></i><i class="eye r"></i><i class="mouth"></i></span><i class="antenna"></i></div>
+          <div class="buddy buddy-lg" id="buddyHero" aria-label="小蓝"><span class="buddy-body"><span class="buddy-face"><i class="cheek l"></i><i class="cheek r"></i><i class="eye l"></i><i class="eye r"></i><i class="mouth"></i></span><i class="arm l"></i><i class="arm r"></i><i class="antenna"></i></span></div>
           <div class="chat-hi">嗨，我是小蓝！👋</div>
           <div class="chat-hi-sub">哪道题不会？拍给我看，或者说出来。我会一步一步提示你，答案要留给你自己想哦。</div>
         </div>
@@ -5535,15 +5557,34 @@ var SOLVE_HIST='home edu.solveHist';
 var solveMsgs=[],solveSubject='',solveBusy=false;
 function solveHistLoad(){try{return JSON.parse(localStorage.getItem(SOLVE_HIST)||'[]')||[];}catch(e){return [];}}
 function solveHistSave(a){try{localStorage.setItem(SOLVE_HIST,JSON.stringify(a.slice(0,12)));}catch(e){}}
+/* 数字人完整结构（身体+脸+腮红+眼睛+嘴+天线+手臂），供各处复用 */
+function buddyHTML(extra){
+  return '<span class="buddy-body">'+
+    '<span class="buddy-face"><i class="cheek l"></i><i class="cheek r"></i>'+
+    '<i class="eye l"></i><i class="eye r"></i><i class="mouth"></i></span>'+
+    '<i class="arm l"></i><i class="arm r"></i><i class="antenna"></i>'+
+    '</span>'+(extra||'');
+}
 function renderSolveHist(){
   var box=document.getElementById('solveHistory');if(!box)return;
   var h=solveHistLoad();
   if(!h.length){box.innerHTML='<div class="empty-hint">还没聊过题，拍一张或问一句试试</div>';return;}
   box.innerHTML=h.map(function(x,i){
-    return '<div class="solve-hist"><img src="'+x.thumb+'" alt="题目">'+
-      '<div class="hc"><div class="ht2">'+esc(x.q||'一道题')+'</div><div class="hd">'+esc(x.sub||'')+' · '+esc(x.date||'')+' · '+((x.msgs||[]).length)+' 轮</div></div>'+
-      '<button class="btn ghost mini" data-sh="'+i+'">继续</button></div>';
+    var thumb=(x.thumb&&x.thumb.indexOf('data:image')===0)
+      ? '<img src="'+x.thumb+'" alt="题目">'
+      : '<div class="hist-ico">💬</div>';
+    var rounds=Math.ceil(((x.msgs||[]).length)/2);
+    return '<div class="solve-hist">'+thumb+
+      '<div class="hc"><div class="ht2">'+esc(x.q||'一道题')+'</div>'+
+      '<div class="hd">'+esc(x.sub||'')+' · '+esc(x.date||'')+' · '+rounds+' 轮</div></div>'+
+      '<div class="hb"><button data-view="'+i+'">查看</button> <button data-sh="'+i+'">继续</button></div></div>';
   }).join('');
+  box.querySelectorAll('[data-view]').forEach(function(b){
+    b.onclick=function(){
+      var x=solveHistLoad()[parseInt(b.getAttribute('data-view'),10)];if(!x)return;
+      solveViewHistory(x);
+    };
+  });
   box.querySelectorAll('[data-sh]').forEach(function(b){
     b.onclick=function(){
       var x=solveHistLoad()[parseInt(b.getAttribute('data-sh'),10)];if(!x)return;
@@ -5552,18 +5593,58 @@ function renderSolveHist(){
     };
   });
 }
+/* 历史对话查看弹窗 */
+function solveViewHistory(x){
+  var old=document.getElementById('solveHistModal');if(old)old.remove();
+  var m=x.msgs||[],body='';
+  m.forEach(function(msg){
+    if(msg.role==='user'){
+      body+='<div style="display:flex;justify-content:flex-end;margin:10px 0">'+
+        '<div style="max-width:82%;background:#2e93d6;color:#fff;border-radius:14px 14px 4px 14px;padding:10px 13px;font-size:15px;line-height:1.65">'+
+        (msg.img?'<img src="'+msg.img+'" alt="题目" style="max-width:100%;max-height:160px;border-radius:8px;display:block;margin-bottom:6px">':'')+
+        esc(msg.text||'')+'</div></div>';
+    }else{
+      body+='<div style="display:flex;gap:8px;margin:10px 0;align-items:flex-start">'+
+        '<span class="buddy buddy-sm">'+buddyHTML()+'</span>'+
+        '<div style="flex:1;background:#f2f8fd;border:1px solid #dcebf6;border-radius:14px 14px 14px 4px;padding:10px 13px;font-size:15px;line-height:1.7;white-space:pre-wrap">'+esc(msg.text||'')+'</div></div>';
+    }
+  });
+  if(!body)body='<div class="empty-hint">这段对话没有内容</div>';
+  var mdl=document.createElement('div');mdl.className='modal';mdl.id='solveHistModal';
+  mdl.innerHTML='<div class="mbox" style="max-width:620px">'+
+    '<div class="section-head"><h2>'+esc(x.q||'一道题')+'</h2><button class="btn ghost mini" id="shmClose">关闭</button></div>'+
+    '<div style="font-size:13px;color:var(--muted);margin-bottom:10px">'+esc(x.sub||'')+' · '+esc(x.date||'')+'</div>'+
+    '<div style="max-height:60vh;overflow:auto;background:#fbfdff;border-radius:12px;padding:12px">'+body+'</div>'+
+    '<div class="fieldrow" style="margin-top:14px"><button class="btn" id="shmContinue">继续这段对话</button></div>'+
+    '</div>';
+  document.body.appendChild(mdl);mdl.classList.add('show');
+  mdl.onclick=function(e){if(e.target===mdl)mdl.classList.remove('show');};
+  document.getElementById('shmClose').onclick=function(){mdl.classList.remove('show');};
+  document.getElementById('shmContinue').onclick=function(){
+    solveMsgs=JSON.parse(JSON.stringify(m));solveSubject=x.sub||'';
+    mdl.classList.remove('show');solveRender();
+    var st=document.getElementById('chatStream');if(st)st.scrollTop=99999;
+  };
+}
 function buddySet(state){
   ['buddyHead','buddyHero'].forEach(function(id){
     var el=document.getElementById(id);if(!el)return;
-    el.classList.remove('thinking','talking');if(state)el.classList.add(state);
+    el.classList.remove('thinking','talking','happy');if(state)el.classList.add(state);
+  });
+  var stream=document.getElementById('chatStream');
+  if(stream)stream.querySelectorAll('.chat-msg.ai .buddy').forEach(function(el){
+    el.classList.remove('thinking','talking','happy');
+    if(state&&el.closest('.chat-msg.ai')===stream.querySelector('.chat-msg.ai:last-of-type'))el.classList.add(state);
   });
 }
-function solveRender(){
+var solveSpeakOn=true;
+function solveRender(animateLast){
   var stream=document.getElementById('chatStream');if(!stream)return;
   var intro=document.getElementById('chatIntro');
   if(intro)intro.style.display=solveMsgs.length?'none':'';
   var old=stream.querySelectorAll('.chat-msg,.chat-acts,.chat-typing');
   old.forEach(function(n){n.remove();});
+  var lastIdx=solveMsgs.length-1;
   solveMsgs.forEach(function(m,i){
     var row=document.createElement('div');row.className='chat-msg '+(m.role==='user'?'me':'ai');
     var bub=document.createElement('div');bub.className='bub';
@@ -5573,27 +5654,43 @@ function solveRender(){
       row.appendChild(bub);
     }else{
       var who=document.createElement('div');who.className='who';
-      who.innerHTML='<span class="buddy"><span class="buddy-face"><i class="eye l"></i><i class="eye r"></i><i class="mouth"></i></span></span>';
+      who.innerHTML='<span class="buddy">'+buddyHTML()+'</span>';
       row.appendChild(who);bub.textContent=m.text||'';row.appendChild(bub);
     }
     stream.appendChild(row);
-    if(m.role==='assistant'&&i===solveMsgs.length-1&&!solveBusy){
-      var acts=document.createElement('div');acts.className='chat-acts';
-      acts.innerHTML='<button data-act="speak">🔊 读给我听</button>'+
-        '<button data-act="more">再提示一点</button>'+
-        '<button data-act="save">收进错题本</button>';
-      acts.querySelectorAll('button').forEach(function(b){
-        b.onclick=function(){
-          var a=b.getAttribute('data-act');
-          if(a==='speak')solveSpeak(m.text);
-          else if(a==='more')solveSend('再给我一点提示，我还是不太懂');
-          else if(a==='save')solveSave();
-        };
-      });
-      stream.appendChild(acts);
+    var isNewTalk=(animateLast&&m.role==='assistant'&&i===lastIdx&&m.text);
+    if(isNewTalk){
+      /* 打字机：文字逐个出现，同时数字人说话动嘴 */
+      bub.textContent='';bub.classList.add('typing-cursor');
+      buddySet('talking');
+      var full=m.text||'',pos=0;
+      var timer=setInterval(function(){
+        pos+=2;if(pos>=full.length){
+          pos=full.length;clearInterval(timer);bub.classList.remove('typing-cursor');
+          buddySet('');solveAttachActs();
+          if(solveSpeakOn)solveSpeak(full);
+        }
+        bub.textContent=full.slice(0,pos);stream.scrollTop=stream.scrollHeight;
+      },28);
     }
   });
   stream.scrollTop=stream.scrollHeight;
+}
+/* 给最后一条小蓝回复挂操作按钮（打字机放完后调用） */
+function solveAttachActs(){
+  var stream=document.getElementById('chatStream');if(!stream)return;
+  if(stream.querySelector('.chat-acts'))return;
+  var m=solveMsgs[solveMsgs.length-1];
+  if(!m||m.role!=='assistant')return;
+  var acts=document.createElement('div');acts.className='chat-acts';
+  acts.innerHTML='<button data-act="speak">🔊 读给我听</button>'+
+    '<button data-act="more">再提示一点</button>'+
+    '<button data-act="save">收进错题本</button>';
+  acts.querySelectorAll('button').forEach(function(b){
+    b.onclick=function(){var a=b.getAttribute('data-act');
+      if(a==='speak')solveSpeak(m.text);else if(a==='more')solveSend('再给我一点提示，我还是不太懂');else if(a==='save')solveSave();};
+  });
+  stream.appendChild(acts);
 }
 function solveTyping(on){
   var stream=document.getElementById('chatStream');if(!stream)return;
@@ -5659,7 +5756,7 @@ function solveSend(text,img){
         if(j.subject)solveSubject=j.subject;
         if(!reply)reply='我还在想这道题呢，你能再把题目说清楚一点吗？';
         solveMsgs.push({role:'assistant',text:reply,t:Date.now()});
-        solveBusy=false;solveTyping(false);solveRender();
+        solveBusy=false;solveTyping(false);solveRender(true);
         solveSetStatus('<span class="online-dot"></span>在线，陪你一起想');
         solveAutoSaveHist();
       })
@@ -5680,21 +5777,22 @@ function solveSend(text,img){
 function solveAutoSaveHist(){
   if(!solveMsgs.length)return;
   var firstImg='',firstTxt='';
-  for(var i=0;i<solveMsgs.length;i++){if(solveMsgs[i].img){firstImg=solveMsgs[i].img;firstTxt=solveMsgs[i].text||'';break;}}
+  for(var i=0;i<solveMsgs.length;i++){if(solveMsgs[i].img&&solveMsgs[i].img.indexOf('data:image')===0){firstImg=solveMsgs[i].img;firstTxt=solveMsgs[i].text||'';break;}}
   if(!firstImg&&solveMsgs[0])firstTxt=solveMsgs[0].text||'';
-  var emptyGif='data:image/gif;base64,R0lGODlhAQABAAAAACw=';
-  /* 存一份中等尺寸图，既做缩略图又供「继续对话」复用，避免整张原图撑爆 localStorage */
-  compressImgFromData(firstImg||emptyGif,480,function(mid){
+  function put(thumb,imgForStore){
     var store=JSON.parse(JSON.stringify(solveMsgs));
-    var hadImg=false;
-    store.forEach(function(m){if(m.img){m.img=mid;hadImg=true;}});
-    compressImgFromData(mid,96,function(thumb){
-      var h=solveHistLoad();
-      var q=(firstTxt||'（聊天题）').slice(0,40);
-      h=h.filter(function(x){return !(x.q===q&&x.date===today());});
-      h.unshift({q:q,sub:solveSubject||'',msgs:store,thumb:hadImg?thumb:emptyGif,date:today()});
-      solveHistSave(h);renderSolveHist();
-    });
+    if(imgForStore)store.forEach(function(m){if(m.img&&m.img.indexOf('data:image')===0)m.img=imgForStore;});
+    else store.forEach(function(m){if(m.img)m.img='';});
+    var h=solveHistLoad();
+    var q=(firstTxt||'（聊天题）').slice(0,40);
+    h=h.filter(function(x){return !(x.q===q&&x.date===today());});
+    h.unshift({q:q,sub:solveSubject||'',msgs:store,thumb:thumb,date:today()});
+    solveHistSave(h);renderSolveHist();
+  }
+  if(!firstImg){put('','');return;}
+  /* 有真实图：存一份中等尺寸供「继续对话」复用 + 小缩略图，避免撑爆 localStorage */
+  compressImgFromData(firstImg,480,function(mid){
+    compressImgFromData(mid,96,function(thumb){put(thumb,mid);});
   });
 }
 function solveSave(){
@@ -5744,6 +5842,14 @@ function initSolve(){
   send.onclick=function(){solveSend(text?text.value:'');};
   if(text)text.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();solveSend(text.value);}});
   document.getElementById('solveNew').onclick=solveNew;
+  /* 自动朗读开关：默认开，关掉则只出文字不发声 */
+  var stBtn=document.getElementById('solveSpeakToggle');
+  function paintSpeak(){if(!stBtn)return;stBtn.classList.toggle('on',solveSpeakOn);stBtn.textContent=solveSpeakOn?'🔊 朗读':'🔇 静音';}
+  if(stBtn)stBtn.onclick=function(){
+    solveSpeakOn=!solveSpeakOn;paintSpeak();
+    if(!solveSpeakOn&&('speechSynthesis' in window)){try{speechSynthesis.cancel();}catch(e){}}
+  };
+  paintSpeak();
   /* 语音输入：复用查字那套降级逻辑 */
   var mic=document.getElementById('solveMic'),vh=document.getElementById('solveVoiceHint');
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
