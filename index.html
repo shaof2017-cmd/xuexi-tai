@@ -263,10 +263,23 @@ td input,td select{width:100%;padding:6px 8px;font-size:16px}
 .micbtn.on{background:#ffe9e3!important;color:#c0392b!important;animation:micPulse 1.2s infinite}
 .speak-btn.on{background:#e7f6ef!important;color:#177a54!important;border-color:#22a97a!important}
 
-/* 阳光花园 */
-#gardenGrid .plot{aspect-ratio:1;border:0.5px solid var(--border);border-radius:var(--border-radius-md);background:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-size:30px;line-height:1;transition:opacity .2s}
-#gardenGrid .plot.empty{color:var(--muted-foreground);font-size:24px}
-#gardenGrid .plot.eaten{opacity:.32;filter:grayscale(1)}
+/* 阳光花园：清新土壤 + 成长阶段 */
+#gardenGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+#gardenGrid .plot{aspect-ratio:1;border:1px solid #d9e6c9;border-radius:14px;
+  background:linear-gradient(180deg,#eaf5dc 0%,#d9edc4 55%,#cfe4b6 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;line-height:1;
+  transition:transform .2s,box-shadow .2s;position:relative;overflow:hidden}
+#gardenGrid .plot:not(.empty):hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(90,140,60,.2)}
+#gardenGrid .plot.empty{color:#8fb37a;font-size:24px;background:#f2f9ea;border-style:dashed}
+#gardenGrid .plot .plant{font-size:30px;filter:drop-shadow(0 3px 3px rgba(60,90,40,.22));animation:grow .5s ease}
+#gardenGrid .plot .plant.s1{font-size:19px}
+#gardenGrid .plot .plant.s2{font-size:25px}
+#gardenGrid .plot .plant.s3{font-size:32px}
+#gardenGrid .plot .plant.s4{font-size:38px}
+@keyframes grow{0%{transform:scale(.3) translateY(8px);opacity:0}100%{transform:scale(1) translateY(0);opacity:1}}
+#gardenGrid .plot .stage{font-size:10.5px;color:#5c8046;margin-top:3px;font-weight:600}
+#gardenGrid .plot.eaten{background:linear-gradient(180deg,#eef0ea 0%,#e2e6dc 100%);border-color:#d5dbcc}
+#gardenGrid .plot.eaten .plant{filter:grayscale(.85);opacity:.55}
 #gardenGrid .plot.chomp{animation:chomp .5s ease}
 @keyframes chomp{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-6px) rotate(-6deg)}75%{transform:translateX(6px) rotate(6deg)}}
 #gardenStage{position:relative}
@@ -416,6 +429,7 @@ body{padding:0;background:#eaf6fd}
 #sidebar #nav button[data-v="home"]:before{content:"🏠"}
 #sidebar #nav button[data-v="practice"]:before{content:"📚"}
 #sidebar #nav button[data-v="mistakes"]:before{content:"📕"}
+#sidebar #nav button[data-v="solve"]:before{content:"📷"}
 #sidebar #nav button[data-v="goals"]:before{content:"🎯"}
 #sidebar #nav button[data-v="shop"]:before{content:"🎁"}
 #sidebar #nav button[data-v="garden"]:before{content:"🌻"}
@@ -490,6 +504,21 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
   font-size:15.5px;font-weight:700;color:#fff;background:var(--sc,#8aa);flex:none}
 .subjRow button.on{color:#fff;border-color:transparent;box-shadow:0 3px 10px rgba(40,80,35,.16);background:var(--sc)}
 .subjRow button.on .siTile{background:rgba(255,255,255,.26)}
+/* ---- 拍照解题 ---- */
+.solve-preview{min-height:150px;border:2px dashed #cfe0ee;border-radius:14px;background:#f6fbff;
+  display:flex;align-items:center;justify-content:center;text-align:center;color:#8aa8bf;font-size:15px;padding:16px;overflow:hidden}
+.solve-preview img{max-width:100%;max-height:320px;border-radius:10px;display:block}
+.solve-step{display:flex;gap:11px;padding:12px 0;border-bottom:1px dashed var(--line)}
+.solve-step:last-child{border-bottom:0}
+.solve-step .sn{flex:none;width:27px;height:27px;border-radius:50%;background:#e4f4fd;color:#1f7fbd;
+  font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
+.solve-step .st{font-size:16px;line-height:1.7;color:var(--ink)}
+.solve-hist{padding:10px 0;border-bottom:1px dashed var(--line);display:flex;gap:10px;align-items:center}
+.solve-hist img{width:46px;height:46px;object-fit:cover;border-radius:8px;flex:none}
+.solve-hist .hc{flex:1;min-width:0}
+.solve-hist .ht2{font-size:15px;color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.solve-hist .hd{font-size:13px;color:var(--gt);margin-top:2px}
+.solve-loading{display:inline-block;color:#1f7fbd;font-size:15px}
 /* ---- 课本内容：单元列表 ---- */
 #bookUnits{display:grid;grid-template-columns:1fr 1fr;gap:9px;align-items:start}
 .unitrow{border:1px solid #e8eee2;border-radius:14px;margin:0;background:#fff;overflow:hidden}
@@ -507,9 +536,24 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
 .unitrow .ubody li:before{content:"·";position:absolute;left:-13px;color:#a9c79c;font-weight:700}
 .unitrow .ubody .uact{margin-top:10px}
 .unitrow.open{grid-column:1 / -1}
-.unitrow.done{border-color:#cbe6c1;background:#fbfdfa}
-.unitrow.done .uname{color:#7d927a;text-decoration:line-through;text-decoration-color:#b9d4b0}
-.unitrow.done .unum{background:#d8efcf;color:#3a8c42}
+/* 单元掌握进度：不用删除线，用进度条 + 完成勾选 */
+.unitrow.done{border-color:#bfe4f5;background:#fbfdff}
+.unitrow.done .unum{background:#d6eefb;color:#1f7fbd}
+.unitrow .udone-badge{font-size:12px;color:#1f7fbd;font-weight:700;flex:none;background:#e4f4fd;border-radius:9px;padding:2px 7px}
+.unitrow .uprog{height:5px;background:#eef4f8;border-radius:5px;overflow:hidden;margin:0 13px 11px}
+.unitrow .uprog i{display:block;height:100%;background:linear-gradient(90deg,#7fd0f4,#2e93d6);border-radius:5px;transition:width .3s}
+/* 课文/知识点掌握勾选 */
+.lesson.mastered{border-color:#bfe4f5;background:#f3fafe}
+.lesson .mchk{flex:none;border:1.5px solid #bcd8e8;background:#fff;color:#8aa; border-radius:9px;
+  padding:5px 10px;font-size:13.5px;cursor:pointer;font-family:inherit;white-space:nowrap;transition:.15s}
+.lesson .mchk:hover{border-color:#2e93d6;color:#2e93d6}
+.lesson.mastered .mchk{background:#2e93d6;border-color:#2e93d6;color:#fff}
+.klearn{display:flex;align-items:flex-start;gap:8px;margin:7px 0}
+.klearn .mchk{flex:none;border:1.5px solid #bcd8e8;background:#fff;color:#8aa;border-radius:8px;
+  padding:3px 9px;font-size:13px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.klearn.on .mchk{background:#2e93d6;border-color:#2e93d6;color:#fff}
+.klearn span{font-size:16px;color:#4a5c4a;line-height:1.6}
+.klearn.on span{color:#89a3b5}
 .unitrow .ubody .lesson{background:#f6faf4;border:1px solid #e2eddb;border-radius:12px;padding:11px 13px;margin:9px 0}
 .unitrow .ubody .lesson .ltitle{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
 .unitrow .ubody .lesson .ltitle b{font-size:17px;color:#16679e}
@@ -757,6 +801,7 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
     <button data-v="home" class="active">打卡</button>
     <button data-v="practice">课本</button>
     <button data-v="mistakes">错题</button>
+    <button data-v="solve">解题</button>
     <button data-v="goals">目标</button>
     <button data-v="shop">积分</button>
     <button data-v="garden">花园</button>
@@ -908,6 +953,34 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
     </div>
   </div>
 
+  <div id="v-solve" style="display:none">
+    <div class="hero green"><div style="flex:1"><div class="ht">📷 拍照解题</div>
+      <div class="hs">不会的题拍给我，一步步引导你自己想出来（不直接给答案）</div></div></div>
+    <div class="card">
+      <div class="section-head"><h2>拍下不会的题目</h2><span class="hint" id="solveStatus"></span></div>
+      <input type="file" id="solveFile" accept="image/*" capture="environment" style="display:none">
+      <div id="solvePreview" class="solve-preview"><span>📷 点下面按钮拍照，或从相册选一张题目照片</span></div>
+      <div class="fieldrow" style="margin-top:12px">
+        <button class="btn" id="solveShoot">📷 拍照 / 选图</button>
+        <button class="btn ghost" id="solveAsk" disabled>💡 给我提示</button>
+        <button class="btn ghost" id="solveClear">清空</button>
+      </div>
+      <div class="note" style="font-size:14px">提示会一步一步引导思路，不会直接给答案。看懂一步就想一步，实在不会再问下一题。</div>
+    </div>
+    <div class="card" id="solveResultCard" style="display:none">
+      <div class="section-head"><h2>💡 解题思路</h2><span class="hint" id="solveSubject"></span></div>
+      <div id="solveSteps"></div>
+      <div class="fieldrow" style="margin-top:12px">
+        <button class="btn ghost mini" id="solveMore">再给一点提示</button>
+        <button class="btn ghost mini" id="solveGot">我懂了，收进错题本</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-head"><h2>最近问过的题</h2></div>
+      <div id="solveHistory"></div>
+    </div>
+  </div>
+
   <div id="v-goals" style="display:none">
     <div class="hero green"><div style="flex:1"><div class="ht">目标体系</div>
       <div class="hs">日 / 周 / 月 / 学期四层，达标自动核对加分</div></div></div>
@@ -935,11 +1008,11 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
         <div id="gardenGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:9px"></div>
         <div id="zombie" class="zombie" style="display:none">🧟</div>
       </div>
-      <div class="sub" style="margin-top:12px">点空地种植物，完成一项打卡 +2 阳光。昨天漏打卡，僵尸会来啃植物；今天全部完成就恢复。</div>
+      <div class="sub" style="margin-top:12px">点空地种下幼苗，之后每天它会慢慢长大（发芽→幼苗→成长→开花）。完成一项打卡 +2 阳光；昨天漏打卡，老植物会有点蔫，今天全部完成就恢复。</div>
       <div class="fieldrow" style="margin-top:8px;gap:8px;align-items:center">
         <span class="sub" style="margin:0">僵尸强度：</span>
-        <button class="btn ghost mini zmBtn" data-z="gentle">温和（只变灰）</button>
-        <button class="btn ghost mini zmBtn" data-z="fun">好玩（僵尸来啃）</button>
+        <button class="btn ghost mini zmBtn" data-z="gentle">安静（无僵尸）</button>
+        <button class="btn ghost mini zmBtn" data-z="fun">好玩（僵尸来逛）</button>
       </div>
     </div>
     <div class="card" style="margin-top:12px">
@@ -2503,10 +2576,34 @@ function bookUnits(sub,vol){
   return base.concat(extra);
 }
 function bookDoneMap(){if(!data.booksDone)data.booksDone={};return data.booksDone;}
-function bookDone(key){return !!bookDoneMap()[key];}
+/* 单元掌握：新结构 {done:{0:1,2:1},total:N}；兼容旧结构 1=全掌握 */
+function unitItems(u){return (u.les&&u.les.length)?u.les:(u.k||[]);}
+function unitProg(key,u){
+  var m=bookDoneMap(),rec=m[key],total=unitItems(u).length,done=0;
+  if(rec===1)return {done:total,total:total,pct:100,old:true};
+  if(rec&&typeof rec==='object'){for(var x in (rec.done||{}))if(rec.done[x])done++;}
+  return {done:Math.min(done,total),total:total,pct:total?Math.round(Math.min(done,total)/total*100):0};
+}
+function itemMastered(key,idx){
+  var rec=bookDoneMap()[key];
+  if(rec===1)return true;
+  return !!(rec&&rec.done&&rec.done[idx]);
+}
+function toggleItem(key,idx,total){
+  var m=bookDoneMap(),rec=m[key];
+  if(rec===1)rec={done:{},total:total};  // 旧数据首次点击转为逐项结构
+  if(!rec||typeof rec!=='object')rec={done:{},total:total};
+  if(rec.done&&rec.done[idx])delete rec.done[idx];else{rec.done=rec.done||{};rec.done[idx]=1;}
+  rec.total=total;m[key]=rec;
+  save();renderBooks();
+}
+function bookDone(key){var rec=bookDoneMap()[key];return rec===1||!!(rec&&rec.legacy)||!!(rec&&rec.done&&Object.keys(rec.done).length>0&&unitProgComplete(key,rec));}
+function unitProgComplete(key,rec){
+  return rec&&rec.total>0&&Object.keys(rec.done||{}).length>=rec.total;
+}
 function toggleBookDone(key){
-  var m=bookDoneMap();
-  if(m[key])delete m[key];else m[key]=1;
+  var m=bookDoneMap(),rec=m[key];
+  if(rec===1||(rec&&rec.legacy))delete m[key];else m[key]={legacy:1};
   save();renderBooks();
 }
 function addBookUnit(){
@@ -2576,31 +2673,47 @@ function renderBooks(){
     var html='';
     units.forEach(function(u,i){
       var key=bookKey(bookSubj,vol)+'|'+bookSubj+'|'+i;
-      var dn=bookDone(key);if(dn)doneN++;
-      html+='<div class="unitrow'+(dn?' done':'')+'" data-i="'+i+'">'+
+      var pg=unitProg(key,u),full=pg.total>0&&pg.pct===100;if(full)doneN++;
+      var badge=pg.total?(full?'✓ 已学完':'已掌握 '+pg.done+'/'+pg.total):'';
+      var hasLes=!!(u.les&&u.les.length);
+      html+='<div class="unitrow'+(full?' done':'')+'" data-i="'+i+'">'+
         '<div class="uhead"><div class="unum">'+(i+1)+'</div>'+
           '<div class="uname">'+esc(u.u)+'</div>'+
+          (badge?'<div class="udone-badge">'+badge+'</div>':'')+
           '<div class="uopen">点开看课文</div>'+
           '<div class="uarrow">›</div></div>'+
+        (pg.total?'<div class="uprog"><i style="width:'+pg.pct+'%"></i></div>':'')+
         '<div class="ubody">'+
           ((u.les&&u.les.length)?u.les.map(function(L,j){
-            return '<div class="lesson" data-ls="'+i+'-'+j+'">'+
+            var mk=itemMastered(key,j);
+            return '<div class="lesson'+(mk?' mastered':'')+'" data-ls="'+i+'-'+j+'">'+
               '<div class="ltitle"><b>'+esc(L.t)+'</b>'+
                 '<span style="display:flex;gap:6px;align-items:center">'+
                 ((L.x&&L.x.replace(/\s/g,''))?'<button type="button" class="recite-btn speak-btn">🔊 跟我读</button>':'')+
-                '<button type="button" class="recite-btn" data-recite="'+i+'-'+j+'">遮住背诵</button></span></div>'+
+                '<button type="button" class="recite-btn" data-recite="'+i+'-'+j+'">遮住背诵</button>'+
+                '<button type="button" class="mchk" data-master="'+i+'-'+j+'" title="点一下表示这一课学会了">'+(mk?'✓ 已学会':'学会')+'</button></span></div>'+
               '<div class="ltext">'+esc(L.x||'')+'</div>'+
               (L.z?'<div class="lnote">'+esc(L.z)+'</div>':'')+
             '</div>';
           }).join(''):'')+
-          ((u.k&&u.k.length)?('<ul style="margin:0;padding:0">'+
-            u.k.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>'):'')+
-        '<div class="uact"><button class="btn ghost mini" data-done="'+i+'">'+(dn?'取消已学':'标记已学')+'</button></div>'+
+          ((!hasLes&&u.k&&u.k.length)?u.k.map(function(x,j){
+            var mk=itemMastered(key,j);
+            return '<div class="klearn'+(mk?' on':'')+'"><button type="button" class="mchk" data-master="'+i+'-'+j+'">'+(mk?'✓':'○')+'</button><span>'+esc(x)+'</span></div>';
+          }).join(''):'')+
+          (!pg.total?'<div class="uact"><button class="btn ghost mini" data-done="'+i+'">'+(bookDone(key)?'取消已学':'标记已学')+'</button></div>':'')+
         '</div></div>';
     });
     box.innerHTML=html;
     box.querySelectorAll('.uhead').forEach(function(h){
       h.onclick=function(){h.parentNode.classList.toggle('open');};
+    });
+    box.querySelectorAll('[data-master]').forEach(function(b){
+      b.onclick=function(e){
+        e.stopPropagation();
+        var pr=b.getAttribute('data-master').split('-'),i=parseInt(pr[0],10),j=parseInt(pr[1],10);
+        var key=bookKey(bookSubj,vol)+'|'+bookSubj+'|'+i,total=unitItems(units[i]).length;
+        toggleItem(key,j,total);
+      };
     });
     box.querySelectorAll('[data-done]').forEach(function(b){
       b.onclick=function(e){
@@ -4194,7 +4307,7 @@ function renderAdjustments(){
 }
 
 /* 绿野布局：把原有 nav / kidbar 搬进侧栏和顶栏，功能绑定不变 */
-var VIEW_TITLE={home:'今日任务',practice:'课本',mistakes:'错题整理',goals:'目标体系',shop:'积分',garden:'阳光花园',report:'成长报告',custom:'设置'};
+var VIEW_TITLE={home:'今日任务',practice:'课本',mistakes:'错题整理',solve:'拍照解题',goals:'目标体系',shop:'积分',garden:'阳光花园',report:'成长报告',custom:'设置'};
 function buildShell(){
   var wrap=document.querySelector('.wrap');
   var side=document.createElement('aside');side.id='sidebar';
@@ -4244,8 +4357,8 @@ function updateTop(){
 var curView='home';
 function setView(v){
   curView=v;
-  ['home','practice','mistakes','goals','shop','garden','report','custom'].forEach(function(x){
-    document.getElementById('v-'+x).style.display=(x===v?'':'none');});
+  ['home','practice','mistakes','solve','goals','shop','garden','report','custom'].forEach(function(x){
+    var el=document.getElementById('v-'+x);if(el)el.style.display=(x===v?'':'none');});
   document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-v')===v);});
   renderAll();updateTop();
 }
@@ -4919,6 +5032,16 @@ function plantTypes(){return [
   {t:'🌳',n:'小树',c:20},{t:'🌵',n:'仙人掌',c:8},
   {t:'🌸',n:'樱花',c:12},{t:'🍀',n:'四叶草',c:6}
 ];}
+/* 植物成长：按距种植天数分 4 阶段。当天刚种=幼苗，之后逐渐长大 */
+function plantStage(p){
+  var days=0;
+  if(p.plantedAt){var a=new Date(p.plantedAt+'T00:00:00'),b=new Date();b.setHours(0,0,0,0);
+    days=Math.max(0,Math.round((b-a)/86400000));}
+  if(days<=0)return {s:1,ico:'🌱',label:'刚发芽'};
+  if(days<=2)return {s:2,ico:'🌿',label:'幼苗'};
+  if(days<=5)return {s:3,ico:p.t,label:'成长中'};
+  return {s:4,ico:p.t,label:'开花啦'};
+}
 function zombieMode(){return kid().zombieMode||'gentle';}
 function renderGarden(){
   var grid=document.getElementById('gardenGrid');if(!grid)return;
@@ -4928,33 +5051,36 @@ function renderGarden(){
   var lp=document.getElementById('gardenLapse');if(lp)lp.textContent=plants.length?lapse:0;
   var msg=document.getElementById('gardenMsg');
   if(msg){
-    if(lapse>0&&plants.length>0){msg.className='note warn';msg.innerHTML=(mode==='fun'?'🧟 ':'')+'昨天有 <b>'+lapse+'</b> 项没打卡，'+(mode==='fun'?'僵尸来啃掉了左边 '+Math.min(lapse,plants.length)+' 棵植物！':'左边 '+Math.min(lapse,plants.length)+' 棵植物蔫了。')+'今天把任务都完成，它们就会恢复。';}
-    else if(!plants.length){msg.className='note';msg.textContent='🌱 还没有植物。完成打卡攒阳光，点下面的空地种下第一棵吧。';}
+    if(!plants.length){msg.className='note';msg.textContent='🌱 还没有植物。完成打卡攒阳光，点下面的空地种下第一棵吧。';}
+    else if(lapse>0){msg.className='note warn';msg.innerHTML=(mode==='fun'?'🧟 ':'💧 ')+'昨天有 <b>'+lapse+'</b> 项没打卡，'+(mode==='fun'?'僵尸来捣乱啦，今天补上就没事！':'记得给植物浇水哦，今天把任务都完成就好。')+'植物不会因为偶尔漏一次就枯萎，放心。';}
     else{msg.className='note safe';msg.textContent='🌻 花园很安全，植物都长得很好！';}
   }
   // 僵尸强度按钮高亮
   document.querySelectorAll('.zmBtn').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-z')===mode);});
   var map={};plants.forEach(function(p){map[p.plot]=p;});
-  var hitCount=Math.min(lapse,plants.length),hitPlots={};
-  if(lapse>0&&plants.length){var sorted=plants.slice().sort(function(a,b){return a.plot-b.plot;});for(var h=0;h<hitCount;h++)hitPlots[sorted[h].plot]=1;}
+  // 植物始终按成长阶段正常显示，不因漏打卡变灰/枯萎；僵尸只在 fun 模式做动画提醒
   var html='';
   for(var i=0;i<12;i++){
-    var p=map[i],hit=!!hitPlots[i];
-    if(p){html+='<div class="plot'+(hit?' eaten':'')+(hit&&mode==='fun'?' chomp':'')+'" title="'+esc(p.n||'植物')+'"><div>'+p.t+'</div>'+(hit?'<div class="pn">'+(mode==='fun'?'被啃':'蔫了')+'</div>':'')+'</div>';}
+    var p=map[i];
+    if(p){
+      var st=plantStage(p);
+      html+='<div class="plot" title="'+esc(p.n||'植物')+' · '+st.label+'">'+
+        '<div class="plant s'+st.s+'">'+st.ico+'</div>'+
+        '<div class="stage">'+st.label+'</div></div>';
+    }
     else{html+='<div class="plot empty" data-plot="'+i+'" title="点这里种植物">＋</div>';}
   }
   grid.innerHTML=html;
   grid.querySelectorAll('[data-plot]').forEach(function(el){
     el.onclick=function(){showPlantPicker(parseInt(el.getAttribute('data-plot'),10));};
   });
-  // 僵尸动画：好玩模式且有逾期时，僵尸走到第一棵被啃植物上方
+  // 僵尸动画：仅好玩模式且有逾期时，僵尸在花园里晃悠提醒（不改变植物外观）
   var zb=document.getElementById('zombie');
   if(zb){
-    if(mode==='fun'&&hitCount>0){
+    if(mode==='fun'&&lapse>0&&plants.length){
       zb.style.display='block';zb.classList.add('walk');
-      var firstPlot=Object.keys(hitPlots)[0];
-      zb.style.left=(6+Number(firstPlot)*23)+'%';
-      zb.style.top=((Math.floor(Number(firstPlot)/4))*10)+'px';
+      zb.style.left=(10+(lapse*7)%70)+'%';
+      zb.style.top='6px';
     }else{zb.style.display='none';zb.classList.remove('walk');}
   }
 }
@@ -4974,8 +5100,8 @@ function showPlantPicker(plot){
       if((kid().sun||0)<p.c){toast('阳光不够，先去打卡');return;}
       kid().sun-=p.c;
       if(!kid().plants)kid().plants=[];
-      kid().plants.push({plot:pickPlot,t:p.t,n:p.n});
-      save();modalClose();renderAll();toast('种下'+p.n+'！');
+      kid().plants.push({plot:pickPlot,t:p.t,n:p.n,plantedAt:dk(new Date())});
+      save();modalClose();renderAll();toast('种下'+p.n+'幼苗！坚持打卡，它会慢慢长大 🌱');
     };
   });
 }
@@ -5043,7 +5169,7 @@ function calDetail(key){
     else if(t.id==='calNow'){var n=new Date();calY=n.getFullYear();calM=n.getMonth();renderCal();}
     else if(t.classList&&t.classList.contains('zmBtn')){
       kid().zombieMode=t.getAttribute('data-z');save();renderGarden();
-      toast(kid().zombieMode==='fun'?'僵尸会来啃植物啦，快打卡保卫花园！':'已切到温和模式，逾期植物只变灰。');
+      toast(kid().zombieMode==='fun'?'僵尸会来花园晃悠啦，快打卡！':'已切到安静模式，植物安心长大。');
     }
   });
 })();
@@ -5239,6 +5365,133 @@ function renderProfile(){
   if(next)next.onclick=function(){if(ptsWeekBack>0){ptsWeekBack--;renderPtsOverview();}};
   if(now)now.onclick=function(){ptsWeekBack=0;renderPtsOverview();};
 })();
+/* ===== 拍照解题：拍照→压缩→Edge Function 视觉分析→分步指引(不给答案) ===== */
+var SOLVE_FN=AUTH_URL+'/functions/v1/solve-hint';
+var solveImg=null,solveSteps=[],solveSubject='',solveQ='',solveMoreN=0;
+var SOLVE_HIST='home edu.solveHist';
+function solveHistLoad(){try{return JSON.parse(localStorage.getItem(SOLVE_HIST)||'[]')||[];}catch(e){return [];}}
+function solveHistSave(a){try{localStorage.setItem(SOLVE_HIST,JSON.stringify(a.slice(0,8)));}catch(e){}}
+function renderSolveHist(){
+  var box=document.getElementById('solveHistory');if(!box)return;
+  var h=solveHistLoad();
+  if(!h.length){box.innerHTML='<div class="empty-hint">还没问过题，拍一张试试</div>';return;}
+  box.innerHTML=h.map(function(x,i){
+    return '<div class="solve-hist"><img src="'+x.thumb+'" alt="题目">'+
+      '<div class="hc"><div class="ht2">'+esc(x.q||'一道题')+'</div><div class="hd">'+esc(x.sub||'')+' · '+esc(x.date||'')+'</div></div>'+
+      '<button class="btn ghost mini" data-sh="'+i+'">查看</button></div>';
+  }).join('');
+  box.querySelectorAll('[data-sh]').forEach(function(b){
+    b.onclick=function(){
+      var x=solveHistLoad()[parseInt(b.getAttribute('data-sh'),10)];if(!x)return;
+      solveImg=x.thumb;solveSteps=x.steps||[];solveSubject=x.sub||'';solveQ=x.q||'';
+      document.getElementById('solvePreview').innerHTML='<img src="'+x.thumb+'" alt="题目">';
+      document.getElementById('solveAsk').disabled=false;showSolveSteps();
+    };
+  });
+}
+function showSolveSteps(){
+  var card=document.getElementById('solveResultCard');if(!card)return;
+  card.style.display='';
+  document.getElementById('solveSubject').textContent=solveSubject||'';
+  var box=document.getElementById('solveSteps');
+  if(!solveSteps.length){box.innerHTML='<div class="empty-hint">还没有提示</div>';return;}
+  box.innerHTML=solveSteps.map(function(s,i){
+    return '<div class="solve-step"><div class="sn">'+(i+1)+'</div><div class="st">'+esc(s)+'</div></div>';
+  }).join('');
+}
+function compressImg(file,maxW,cb){
+  var fr=new FileReader();
+  fr.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      var w=img.width,h=img.height,scale=Math.min(1,maxW/w);
+      var cw=Math.round(w*scale),ch=Math.round(h*scale);
+      var c=document.createElement('canvas');c.width=cw;c.height=ch;
+      c.getContext('2d').drawImage(img,0,0,cw,ch);
+      cb(c.toDataURL('image/jpeg',0.7));
+    };
+    img.onerror=function(){cb(null);};
+    img.src=fr.result;
+  };
+  fr.onerror=function(){cb(null);};
+  fr.readAsDataURL(file);
+}
+function solveAskAI(more){
+  if(!solveImg){toast('先拍一张题目照片');return;}
+  var btn=document.getElementById('solveAsk'),st=document.getElementById('solveStatus');
+  btn.disabled=true;st.innerHTML='<span class="solve-loading">💡 正在想思路…</span>';
+  var payload={image:solveImg,more:!!more,subject:solveSubject||''};
+  var headers={'apikey':AUTH_KEY,'Content-Type':'application/json'};
+  if(auth&&auth.token)headers['Authorization']='Bearer '+auth.token;
+  fetch(SOLVE_FN,{method:'POST',headers:headers,body:JSON.stringify(payload)})
+    .then(function(r){return r.text().then(function(t){
+      var j={};try{j=JSON.parse(t)||{};}catch(e){}
+      if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j;
+    });})
+    .then(function(j){
+      solveSteps=j.steps||[];solveSubject=j.subject||solveSubject;solveQ=j.q||solveQ;
+      if(more&&solveSteps.length)solveSteps=solveSteps.slice(-3);
+      showSolveSteps();st.textContent='已给出思路';
+    })
+    .catch(function(e){
+      var m=String(e&&e.message||e);
+      if(m.indexOf('404')>=0||m.toLowerCase().indexOf('function')>=0)
+        st.textContent='提示服务还没开通（云函数未部署）';
+      else st.textContent='分析失败：'+m.slice(0,30);
+      toast('暂时拿不到提示，检查网络或联系家长');
+    })
+    .then(function(){btn.disabled=false;});
+}
+function initSolve(){
+  var file=document.getElementById('solveFile');if(!file)return;
+  document.getElementById('solveShoot').onclick=function(){file.click();};
+  file.onchange=function(){
+    var f=file.files&&file.files[0];if(!f)return;
+    compressImg(f,1024,function(data){
+      if(!data){toast('图片读取失败');return;}
+      solveImg=data;solveSteps=[];solveMoreN=0;
+      document.getElementById('solvePreview').innerHTML='<img src="'+data+'" alt="题目预览">';
+      document.getElementById('solveAsk').disabled=false;
+      document.getElementById('solveAsk').textContent='💡 给我提示';
+      document.getElementById('solveStatus').textContent='图片已就绪';
+      document.getElementById('solveResultCard').style.display='none';
+    });
+    file.value='';
+  };
+  document.getElementById('solveAsk').onclick=function(){solveAskAI(false);};
+  document.getElementById('solveClear').onclick=function(){
+    solveImg=null;solveSteps=[];solveQ='';solveSubject='';
+    document.getElementById('solvePreview').innerHTML='<span>📷 点下面按钮拍照，或从相册选一张题目照片</span>';
+    document.getElementById('solveAsk').disabled=true;
+    document.getElementById('solveStatus').textContent='';
+    document.getElementById('solveResultCard').style.display='none';
+  };
+  document.getElementById('solveMore').onclick=function(){solveAskAI(true);};
+  document.getElementById('solveGot').onclick=function(){
+    if(!solveSteps.length){toast('还没有思路可保存');return;}
+    var q=solveQ||'（拍照题目）',a=solveSteps.join(' → ');
+    addMistakes(q,a,'数学');
+    // 存历史（缩略图更小）
+    compressImgFromData(solveImg,160,function(thumb){
+      var h=solveHistLoad();
+      h.unshift({q:q,sub:solveSubject||'数学',steps:solveSteps,thumb:thumb,date:today()});
+      solveHistSave(h);renderSolveHist();
+    });
+    toast('已收进错题本');
+  };
+  renderSolveHist();
+}
+function compressImgFromData(dataUrl,maxW,cb){
+  var img=new Image();
+  img.onload=function(){
+    var scale=Math.min(1,maxW/img.width),cw=Math.round(img.width*scale),ch=Math.round(img.height*scale);
+    var c=document.createElement('canvas');c.width=cw;c.height=ch;
+    c.getContext('2d').drawImage(img,0,0,cw,ch);cb(c.toDataURL('image/jpeg',0.6));
+  };
+  img.onerror=function(){cb(dataUrl);};
+  img.src=dataUrl;
+}
+initSolve();
 /* ---- 启动 ---- */
 buildShell();
 renderAll();setView('home');
