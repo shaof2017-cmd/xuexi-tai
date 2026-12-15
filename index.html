@@ -1250,7 +1250,7 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
         <button class="btn" id="pinSetBtn">设置 / 修改</button>
         <button class="btn ghost" id="pinOffBtn">取消锁</button>
       </div>
-      <div class="note" id="pinNote">未设置。设置后，打开「报告」「设置」需要输入 PIN；孩子打卡、做练习完全不受影响。</div>
+      <div class="note" id="pinNote">未设置。设置后，打开「设置」需要输入 PIN；孩子打卡、看报告、做练习完全不受影响。</div>
     </div>
     <div class="card">
       <div class="section-head"><h2>补录线下积分 <span class="hint">家长专用 · 孩子看不到入口</span></h2></div>
@@ -1317,8 +1317,8 @@ body,button,.kid,.gcard,.dchip,.subtab,.nav button{touch-action:manipulation}
 </div>
 <div class="modal" id="pinModal"><div class="mbox" style="max-width:340px">
   <div class="section-head"><h2>家长验证</h2><button class="btn ghost mini" id="pinCancel">取消</button></div>
-  <p class="note" style="margin-bottom:10px">进入「报告」「设置」需要 4 位 PIN。</p>
-  <input id="pinTry" type="tel" inputmode="numeric" maxlength="4" placeholder=""
+  <p class="note" style="margin-bottom:10px">进入「设置」需要 4 位 PIN。</p>
+  <input id="pinTry" type="password" inputmode="numeric" maxlength="4" placeholder="" autocomplete="new-password" autocapitalize="off" spellcheck="false"
     style="width:100%;font-size:29.5px;letter-spacing:14px;text-align:center;padding:12px;border:1.5px solid #e6ecdf;border-radius:12px">
   <div class="fieldrow" style="margin-top:12px"><button class="btn ok" id="pinOk" style="flex:1">确认</button></div>
   <div class="note" id="pinErr" style="color:#c94a4a;display:none;margin-top:8px">PIN 不对，再试一次</div>
@@ -4455,7 +4455,7 @@ function setView(v){
   document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-v')===v);});
   renderAll();updateTop();
 }
-/* ---- 家长 PIN 锁：只保护「报告」「设置」两个视图 ---- */
+/* ---- 家长 PIN 锁：只保护「设置」视图 ---- */
 var pinOK=false,pinPending=null;
 function pinOn(){return !!(data.settings&&data.settings.pin);}
 function askPin(cb){
@@ -4490,11 +4490,11 @@ document.getElementById('pinCancel').onclick=function(){
 };
 document.querySelectorAll('#nav button').forEach(function(b){b.onclick=function(){
   var v=b.getAttribute('data-v');
-  if((v==='report'||v==='custom')&&pinOn()&&!pinOK){askPin(function(){setView(v);});return;}
+  if(v==='custom'&&pinOn()&&!pinOK){askPin(function(){setView(v);});return;}
   setView(v);};});
 function pinTip(){
   var el=document.getElementById('pinNote');if(!el)return;
-  el.textContent=pinOn()?'已开启：进「报告」「设置」要输 PIN。孩子打卡、做练习不受影响。':'未设置。设置后，打开「报告」「设置」需要输入 PIN；孩子打卡、做练习完全不受影响。';
+  el.textContent=pinOn()?'已开启：进「设置」要输 PIN。孩子打卡、看报告、做练习不受影响。':'未设置。设置后，打开「设置」需要输入 PIN；孩子打卡、看报告、做练习完全不受影响。';
 }
 document.getElementById('pinSetBtn').onclick=function(){
   var inp=document.getElementById('pinInput');
@@ -5764,8 +5764,11 @@ function solveSend(text,img){
   }
   var solveRetryDelays=[1500,3000,6000,10000];
   function attempt(n){
-    fetch(SOLVE_FN,{method:'POST',headers:headers,body:JSON.stringify(payload)})
-      .then(function(r){return r.text().then(function(t){
+    /* 超时保护：云函数若卡住不返回，25秒后主动中断，避免一直转圈 */
+    var ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
+    var to=ctrl?setTimeout(function(){ctrl.abort();},25000):null;
+    fetch(SOLVE_FN,{method:'POST',headers:headers,body:JSON.stringify(payload),signal:ctrl?ctrl.signal:undefined})
+      .then(function(r){if(to)clearTimeout(to);return r.text().then(function(t){
         var j={};try{j=JSON.parse(t)||{};}catch(e){}
         if(!r.ok){
           var em=j.error||('HTTP '+r.status),dt=j.detail||'';
@@ -5784,6 +5787,7 @@ function solveSend(text,img){
         solveAutoSaveHist();
       })
       .catch(function(e){
+        if(to)clearTimeout(to);
         var m=String(e&&e.message||e);
         var busyHint=(e&&e.busy)||solveIsBusyText(m)||/network|failed to fetch|timeout|timed out|abort/i.test(m);
         if(busyHint&&n<solveRetryDelays.length){
